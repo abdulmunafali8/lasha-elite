@@ -1,6 +1,6 @@
-import {Fragment,useEffect,useMemo,useState} from "react";import {createPortal} from "react-dom";
+import {Fragment,useEffect,useMemo,useRef,useState} from "react";import {createPortal} from "react-dom";
 import {onAuthStateChanged,User} from "firebase/auth";
-import {collection,doc,query,orderBy,onSnapshot,addDoc,deleteDoc,updateDoc,writeBatch,serverTimestamp,arrayUnion,arrayRemove,increment,deleteField} from "firebase/firestore";
+import {collection,doc,query,orderBy,where,getDocs,onSnapshot,addDoc,deleteDoc,updateDoc,writeBatch,serverTimestamp,arrayUnion,arrayRemove,increment,deleteField} from "firebase/firestore";
 import {auth,db} from "./firebase";import {useLang} from "./i18n";import {useLive} from "./hooks";
 import Players from "./Players";import Generate from "./Generate";import Bracket from "./Bracket";import MatchSheet from "./MatchSheet";import Media from "./Media";import "./sheetStyles";import type {Mod} from "./Moderators";import ShareSheet from "./ShareSheet";import CategoriesTab from "./CategoriesTab";import {uniqueCode,linkFor} from "./linkUtil";import Messages from "./Messages";import ExportMatches from "./ExportMatches";import ExportTable from "./ExportTable";import {Competition,Stage,Round,Match,Player} from "./types";import {standings,ranking} from "./standings";
 type Tab="home"|"games"|"table"|"ranking"|"videos"|"cats";
@@ -14,6 +14,16 @@ const IC={pin:"M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 12a2.5 2.5 0
 const Ic=({d,s=22}:{d:string;s?:number})=><svg viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>;
 const safeUrl=(u?:string)=>{try{const x=new URL(u??"");return x.protocol==="https:"||x.protocol==="http:"?x.href:null}catch{return null}};
 const Crest=({url,name}:{url?:string;name:string})=>url?<img src={url} alt="" loading="lazy"/>:<span className="ph">{name.slice(0,2).toUpperCase()}</span>;
+
+/* Names stored inside matches (and in the home "New result" feed) are copies. When a team is renamed they go stale, so we find them here. */
+function nameFixes(raw:{id:string;homeId?:string|null;awayId?:string|null;homeName?:string|null;awayName?:string|null}[],players:{id:string;name?:string}[]){
+const ups:{id:string;f:Record<string,string>}[]=[];const ren=new Map<string,string|null>();
+const note=(o:string|null|undefined,n:string)=>{if(!o||o===n)return;ren.set(o,ren.has(o)&&ren.get(o)!==n?null:n)};
+for(const m of raw){const f:Record<string,string>={};const hp=players.find(p=>p.id===m.homeId),ap=players.find(p=>p.id===m.awayId);
+if(hp?.name&&hp.name!==m.homeName){f.homeName=hp.name;note(m.homeName,hp.name)}
+if(ap?.name&&ap.name!==m.awayName){f.awayName=ap.name;note(m.awayName,ap.name)}
+if(Object.keys(f).length)ups.push({id:m.id,f})}
+return{ups,pairs:[...ren].filter((x):x is [string,string]=>!!x[1])}}
 
 export default function CompetitionPage({id}:{id:string}){
 const {t}=useLang();const [user,setUser]=useState<User|null>(null);const [c,setC]=useState<Competition&{status?:string;isPrivate?:boolean;color?:string;website?:string;subhead?:string;description?:string;location?:string;mode?:string}|null>(null);const [missing,setMissing]=useState(false);const [sh,setSh]=useState(false);
@@ -31,6 +41,17 @@ const matchesRaw=useLive<Match>(useMemo(()=>query(collection(db,"competitions",i
 const players=useLive<Player>(useMemo(()=>query(collection(db,"competitions",id,"players"),orderBy("name")),[id])).d;
 // Suna da tambarin ƙungiya koyaushe suna fitowa daga bayanan ƙungiyar na yanzu, ba daga kwafin da aka adana a wasa ba
 const matches=useMemo(()=>matchesRaw.map(m=>{const hp=players.find(p=>p.id===m.homeId),ap=players.find(p=>p.id===m.awayId);const hl=hp?.logoUrl,al=ap?.logoUrl,hn=hp?.name,an=ap?.name;return (hl&&hl!==m.homeLogo)||(al&&al!==m.awayLogo)||(hn&&hn!==m.homeName)||(an&&an!==m.awayName)?{...m,homeLogo:hl??m.homeLogo,awayLogo:al??m.awayLogo,homeName:hn??m.homeName,awayName:an??m.awayName}:m}),[matchesRaw,players]);
+const syncKey=useRef("");
+useEffect(()=>{if(!user||!c||user.uid!==c.ownerId||!players.length||!matchesRaw.length)return;
+const {ups,pairs}=nameFixes(matchesRaw,players);if(!ups.length)return;
+const key=ups.map(u=>u.id+JSON.stringify(u.f)).join("|");if(syncKey.current===key)return;syncKey.current=key;
+(async()=>{try{for(let i=0;i<ups.length;i+=400){const b=writeBatch(db);ups.slice(i,i+400).forEach(u=>b.update(doc(db,"competitions",id,"matches",u.id),u.f));await b.commit()}}catch{return}
+if(!pairs.length)return;
+try{const snap=await getDocs(query(collection(db,"activity"),where("competitionId","==",id)));const b=writeBatch(db);let k=0;
+snap.forEach(d=>{const a=d.data() as {homePlayer?:string;awayPlayer?:string};const f:Record<string,string>={};
+const hn=pairs.find(x=>x[0]===a.homePlayer)?.[1],an=pairs.find(x=>x[0]===a.awayPlayer)?.[1];
+if(hn)f.homePlayer=hn;if(an)f.awayPlayer=an;if(Object.keys(f).length&&k<450){b.update(d.ref,f);k++}});
+if(k)await b.commit()}catch{/* needs the updated Firestore rules */}})()},[user,c,players,matchesRaw,id]);
 const groups=useLive<{id:string;name:string}>(useMemo(()=>query(collection(db,"competitions",id,"groups"),orderBy("order")),[id])).d;const [gid,setGid]=useState("");
 useEffect(()=>{if(!stageId&&stages[0])setStageId(stages[0].id)},[stages,stageId]);
 const sRounds=rounds.filter(r=>r.stageId===stageId);
@@ -38,12 +59,16 @@ useEffect(()=>{if(!sRounds.find(r=>r.id===roundId))setRoundId(sRounds[0]?.id??""
 if(missing)return<div className="app"><p className="muted pad">{t.err}</p></div>;if(!c)return<div className="app"><p className="muted pad">{t.loading}</p></div>;
 const mod=user?(c as unknown as {mods?:Record<string,Mod>}).mods?.[user.uid]:undefined;const owner=user?.uid===c.ownerId||!!mod?.tournament;const canRes=(x:Match)=>!!mod&&x.status!=="done"&&(!!mod.result||(!!mod.team&&(x.homeId===mod.team||x.awayId===mod.team)));const following=!!user&&c.followers?.includes(user.uid);
 const base=`competitions/${id}`;const sub=(n:string)=>collection(db,base,n);
-const champOf=(sid:string):{id?:string|null;name:string;logo?:string|null;kind:"ko"|"league"}|null=>{const sm=matches.filter(m=>m.stageId===sid);if(!sm.length)return null;
+const champOf=(sid:string,any=false):{id?:string|null;name:string;logo?:string|null;kind:"ko"|"league"}|null=>{const sm=matches.filter(m=>m.stageId===sid);if(!sm.length)return null;
 if(sm.some(m=>m.ko)){const f=sm.find(m=>m.ko&&!m.third&&(m.rIdx??0)===(m.total??0)&&m.status==="done"&&m.homeScore!=null&&m.awayScore!=null);if(!f)return null;const w=(f.homeScore??0)>(f.awayScore??0);return{id:w?f.homeId:f.awayId,name:(w?f.homeName:f.awayName)??"",logo:w?f.homeLogo:f.awayLogo,kind:"ko"}}
-if(sm.some(m=>m.groupId)||!sm.every(m=>m.status==="done")||stages.findIndex(s=>s.id===sid)<stages.length-1)return null;/* a league stage that is followed by another stage does not decide the champion */
+if(sm.some(m=>m.groupId)||!sm.every(m=>m.status==="done")||(!any&&stages.findIndex(s=>s.id===sid)<stages.length-1))return null;/* a league stage that is followed by another stage does not decide the champion */
 const ids=new Set(sm.flatMap(m=>[m.homeId,m.awayId]));const top=standings(players.filter(p=>ids.has(p.id)),sm)[0];return top?{id:top.id,name:top.name,logo:top.logoUrl,kind:"league"}:null};
 const champBanner=(ch:ReturnType<typeof champOf>)=>ch?<div className="champ"><span className="cpc"><Crest url={ch.logo??undefined} name={ch.name}/></span><div><small>🏆 {t.champ}</small><b>{ch.name}</b><em>{ch.kind==="league"?t.champLeague:t.champKo}</em></div></div>:null;
 
+const tableBanner=(ch:NonNullable<ReturnType<typeof champOf>>,stageName:string)=><div className="champ" key={stageName}><span className="cpc"><Crest url={ch.logo??undefined} name={ch.name}/></span><div><small>🥇 {stageName}</small><b>{ch.name}</b><em>{t.champLeague}</em></div></div>;
+const homeChamps=()=>{const last=stages[stages.length-1];if(!last)return null;const fin=champOf(last.id);const early=stages.slice(0,-1).map(s=>({s,ch:champOf(s.id,true)})).filter(x=>x.ch?.kind==="league");
+if(!fin&&!early.length)return null;return<div style={{display:"grid",gap:10}}>{champBanner(fin)}{early.map(x=>tableBanner(x.ch!,x.s.name))}</div>};
+const tWin=champOf(stageId,true);
 const ask=(label:string)=>{const v=prompt(label)?.trim();return v||null};
 const addStage=async()=>{const n=ask(t.stageName);if(n)await addDoc(sub("stages"),{name:n,order:stages.length+1})};
 const addRound=async()=>{if(!stageId)return setMsg(t.pickRound);const n=ask(t.roundName)??`${t.round} ${sRounds.length+1}`;await addDoc(sub("rounds"),{stageId,name:n,order:sRounds.length+1})};
@@ -64,7 +89,7 @@ return(<div className="app">
 {msg&&<p className="toast" role="alert" onClick={()=>setMsg("")}>{msg}</p>}
 {tab==="home"&&<section><div className="hero" style={c.coverUrl?{backgroundImage:`url(${c.coverUrl})`}:undefined}/>
 <div className="sheet"><div className="hrow"><div className="big"><Crest url={c.logoUrl} name={c.name}/></div><button className={"follow"+(following?" on":"")} onClick={toggleFollow}>{following?"✓ "+t.following:t.followBtn}</button></div>
-<div className="pad"><p className="muted"><span className="gdot">●</span> {c.isPrivate?t.priv:t.pub} · {c.followers?.length??0} {t.followers}</p><h2 className="title">{c.name}</h2>{c.subhead&&<p><span className="schip">{c.subhead}</span></p>}{c.description&&<p>{c.description}</p>}{champBanner(stages.length?champOf(stages[stages.length-1].id):null)}
+<div className="pad"><p className="muted"><span className="gdot">●</span> {c.isPrivate?t.priv:t.pub} · {c.followers?.length??0} {t.followers}</p><h2 className="title">{c.name}</h2>{c.subhead&&<p><span className="schip">{c.subhead}</span></p>}{c.description&&<p>{c.description}</p>}{homeChamps()}
 <dl className="info"><div className="irow"><i className="sdot"/><span><dt>{t.status}</dt><dd className="blue">{({prep:t.prep,run:t.sRun,done:t.sDone} as Record<string,string>)[c.status??"prep"]}</dd></span></div><div className="irow"><Ic d={IC.person}/><span><dt>{t.organizer}</dt><dd>{c.organizerName}</dd></span></div>{safeUrl(c.website)&&<div><a className="irow" href={safeUrl(c.website)!} target="_blank" rel="noopener noreferrer"><Ic d={IC.globe}/><span><dt>{t.site}</dt><dd>{t.site}</dd></span><Ic d={IC.ext} s={18}/></a></div>}</dl>{c.location&&<div className="loc"><div className="lochd"><span>{t.locationT}</span><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.location)}`} target="_blank" rel="noopener noreferrer">{t.openMaps} →</a></div><div className="locrow"><Ic d={IC.pin}/><span>{c.location}</span></div></div>}<Messages cid={id} user={user} t={t}/></div></div></section>}
 {tab==="games"&&<section className="pad rel">{owner&&<button className="halfpill" onClick={()=>setGp(!gp)} aria-label={t.menu} aria-expanded={gp}>+</button>}{owner&&gp&&<div className="apanel tpanel"><button onClick={addRound}><i style={{background:"#3b9cf0"}}><Ic d={IC.addRound} s={26}/></i>{t.addRound}</button><button disabled={!roundId} onClick={()=>setAdding(true)}><i style={{background:"#ff9800"}}><Ic d={IC.addMatch} s={26}/></i>{t.addMatch}</button><button disabled={!roundId} onClick={editRound}><i style={{background:"#6b7cf0"}}><Ic d={IC.editRound} s={24}/></i>{t.editRound}</button><button disabled={!stageMatches.length} onClick={()=>setEx(true)}><i style={{background:"#f5c518"}}><Ic d={IC.exportIc} s={24}/></i>{t.exportCsv}</button></div>}
 {owner&&roundId&&adding&&<AddMatch players={players} t={t} onCancel={()=>setAdding(false)} onErr={setMsg} onSave={async(h,a,date)=>{await addDoc(sub("matches"),{competitionId:id,stageId,roundId,homeId:h.id,awayId:a.id,homeName:h.name,awayName:a.name,homeLogo:h.logoUrl??null,awayLogo:a.logoUrl??null,status:"upcoming",date:date||null,createdAt:serverTimestamp()});setAdding(false)}}/>}
@@ -98,8 +123,8 @@ return<Fragment key={m.id}>{ko&&s%2===1&&!sib?mn:null}<MatchCard all={matches} m
 
 </section>}
 {tab==="table"&&<section><div className="pad rel">{owner&&<button className="halfpill" onClick={()=>setTp(!tp)} aria-label={t.menu} aria-expanded={tp}>+</button>}{tp&&<div className="apanel tpanel"><button onClick={()=>goSet("players")}><i style={{background:"#3b9cf0"}}><Ic d={IC.table} s={26}/></i>{t.players}</button><button onClick={()=>goSet("groups")}><i style={{background:"#ff9800"}}><Ic d={IC.groupsIc} s={26}/></i>{t.groups}</button><button onClick={()=>goSet("stages")}><i style={{background:"#4caf50"}}><Ic d={IC.stagesIc} s={26}/></i>{t.stage}</button><button disabled={!players.length} onClick={()=>{setTp(false);setExT(true)}}><i style={{background:"#f5c518"}}><Ic d={IC.exportIc} s={26}/></i>{t.exportCsv}</button><button onClick={()=>setMsg(t.soon)}><i style={{background:"#f44336"}}><Ic d={IC.linesIc} s={26}/></i>{label.table}</button><button onClick={()=>setMsg(t.soon)}><i style={{background:"#795548"}}><Ic d={IC.ratingIc} s={26}/></i>{t.rating}</button><button onClick={()=>setMsg(t.soon)}><i style={{background:"#00bcd4"}}><Ic d={IC.reorderIc} s={26}/></i>{t.reorder}</button></div>}<p className="eyebrow">{t.leaderboard}</p>{stageSel}{groups.length>0&&<div className="pills"><button className={"pill"+(!gid?" on":"")} onClick={()=>setGid("")}>{t.all}</button>{groups.map(g=><button key={g.id} className={"pill"+(gid===g.id?" on":"")} onClick={()=>setGid(g.id)}>{g.name}</button>)}</div>}</div>
-{(()=>{const ch=champOf(stageId);return ch?.kind==="league"?<div className="pad">{champBanner(ch)}</div>:null})()}<div className="tw"><table><thead><tr><th>#</th><th className="l">{t.players}</th>{["PTS","MP","W","D","L","GF","GA","GD"].map(h=><th key={h}>{h}</th>)}</tr></thead>
-<tbody>{standings(players.filter(p=>!gid||p.groupId===gid),stageMatches.filter(m=>!gid||m.groupId===gid)).map((r,i)=><tr key={r.id} className={champOf(stageId)?.kind==="league"&&champOf(stageId)?.id===r.id?"win":undefined}><td>{i+1}</td><td className="l"><span className="cr"><Crest url={r.logoUrl} name={r.name}/></span>{r.name}{champOf(stageId)?.kind==="league"&&champOf(stageId)?.id===r.id?" 🏆":""}</td><td><b>{r.pts}</b></td><td>{r.mp}</td><td>{r.w}</td><td>{r.d}</td><td>{r.l}</td><td>{r.gf}</td><td>{r.ga}</td><td>{r.gd}</td></tr>)}</tbody></table></div>{owner&&user&&<Players cid={id} uid={user.uid} t={t}/>}</section>}
+{(()=>{if(tWin?.kind!=="league")return null;const isLast=stages[stages.length-1]?.id===stageId;return<div className="pad">{isLast?champBanner(tWin):tableBanner(tWin,stages.find(s=>s.id===stageId)?.name??"")}</div>})()}<div className="tw"><table><thead><tr><th>#</th><th className="l">{t.players}</th>{["PTS","MP","W","D","L","GF","GA","GD"].map(h=><th key={h}>{h}</th>)}</tr></thead>
+<tbody>{standings(players.filter(p=>!gid||p.groupId===gid),stageMatches).map((r,i)=><tr key={r.id} className={tWin?.kind==="league"&&tWin.id===r.id?"win":undefined}><td>{i+1}</td><td className="l"><span className="cr"><Crest url={r.logoUrl} name={r.name}/></span>{r.name}{tWin?.kind==="league"&&tWin.id===r.id?" 🏆":""}</td><td><b>{r.pts}</b></td><td>{r.mp}</td><td>{r.w}</td><td>{r.d}</td><td>{r.l}</td><td>{r.gf}</td><td>{r.ga}</td><td>{r.gd}</td></tr>)}</tbody></table></div>{owner&&user&&<Players cid={id} uid={user.uid} t={t}/>}</section>}
 {tab==="ranking"&&(()=>{const rows=ranking(players,matches.filter(m=>!rs||m.stageId===rs),rk);return<section className="pad"><div className="pills">{(["scorers","assists","penalties","gk"] as const).map(k=><button key={k} className={"pill"+(rk===k?" on":"")} onClick={()=>setRk(k)}>{t[k]}</button>)}</div>
 <div className="sh"><select className="sel" value={rs} onChange={e=>setRs(e.target.value)} aria-label={t.stage}><option value="">{t.allStages}</option>{stages.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select><span className="muted">{rows.length} {t.players}</span></div>
 {rows.length===0?<p className="muted ctr bigmu">{t.noData}</p>:rows.map((r,i)=><div key={r.id} className="prow"><b className="rk">{i+1}</b><span className="cr">{r.logoUrl?<img src={r.logoUrl} alt=""/>:r.name.slice(0,2).toUpperCase()}</span><div className="grow"><b>{r.name}</b>{r.sub&&<p className="muted">{r.sub}</p>}</div><b className="rv">{r.value}</b></div>)}</section>})()}
@@ -126,7 +151,7 @@ return createPortal(<div className="mm-wrap" onClick={close}><div className="mm-
 <label>{t.awayP}<select value={tmA} onChange={e=>setTmA(e.target.value)} style={{width:"100%"}}><option value=""/>{players.filter(p=>p.id!==tmH).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
 <div className="r"><button className="btn sm ghost" onClick={close}>{t.cancel}</button><button className="btn sm" onClick={go}>{t.save}</button></div></div></div>,document.body)})()}
 {sheetId&&(()=>{const sm=matches.find(q=>q.id===sheetId);return sm?<MatchSheet m={sm} all={matches} players={players} base={base} owner={owner||canRes(sm)} t={t} onClose={()=>setSheetId("")} onErr={setMsg} closeMatch={(hn,an)=>closeMatch({all:matches,base,cid:id,t},sm,hn,an,[sm.homeAssists??0,sm.awayAssists??0,sm.homePens??0,sm.awayPens??0])}/>:null})()}
-{exT&&<ExportTable name={c.name} sub={[stages.find(s=>s.id===stageId)?.name,groups.find(g=>g.id===gid)?.name].filter(Boolean).join(" · ")} rows={standings(players.filter(p=>!gid||p.groupId===gid),stageMatches.filter(m=>!gid||m.groupId===gid))} coverUrl={c.coverUrl} color={c.color} t={t} onClose={()=>setExT(false)} onMsg={setMsg}/>}
+{exT&&<ExportTable name={c.name} sub={[stages.find(s=>s.id===stageId)?.name,groups.find(g=>g.id===gid)?.name].filter(Boolean).join(" · ")} rows={standings(players.filter(p=>!gid||p.groupId===gid),stageMatches)} coverUrl={c.coverUrl} color={c.color} t={t} onClose={()=>setExT(false)} onMsg={setMsg}/>}
 {ex&&<ExportMatches name={c.name} stages={stages} rounds={rounds} matches={matches} stageId={stageId} roundId={roundId} color={c.color} coverUrl={c.coverUrl} t={t} onClose={()=>setEx(false)} onMsg={setMsg}/>}
 </div>)}
 

@@ -40,7 +40,7 @@ const mod=user?(c as unknown as {mods?:Record<string,Mod>}).mods?.[user.uid]:und
 const base=`competitions/${id}`;const sub=(n:string)=>collection(db,base,n);
 const champOf=(sid:string):{id?:string|null;name:string;logo?:string|null;kind:"ko"|"league"}|null=>{const sm=matches.filter(m=>m.stageId===sid);if(!sm.length)return null;
 if(sm.some(m=>m.ko)){const f=sm.find(m=>m.ko&&!m.third&&(m.rIdx??0)===(m.total??0)&&m.status==="done"&&m.homeScore!=null&&m.awayScore!=null);if(!f)return null;const w=(f.homeScore??0)>(f.awayScore??0);return{id:w?f.homeId:f.awayId,name:(w?f.homeName:f.awayName)??"",logo:w?f.homeLogo:f.awayLogo,kind:"ko"}}
-if(sm.some(m=>m.groupId)||!sm.every(m=>m.status==="done"))return null;
+if(sm.some(m=>m.groupId)||!sm.every(m=>m.status==="done")||stages.findIndex(s=>s.id===sid)<stages.length-1)return null;/* a league stage that is followed by another stage does not decide the champion */
 const ids=new Set(sm.flatMap(m=>[m.homeId,m.awayId]));const top=standings(players.filter(p=>ids.has(p.id)),sm)[0];return top?{id:top.id,name:top.name,logo:top.logoUrl,kind:"league"}:null};
 const champBanner=(ch:ReturnType<typeof champOf>)=>ch?<div className="champ"><span className="cpc"><Crest url={ch.logo??undefined} name={ch.name}/></span><div><small>🏆 {t.champ}</small><b>{ch.name}</b><em>{ch.kind==="league"?t.champLeague:t.champKo}</em></div></div>:null;
 

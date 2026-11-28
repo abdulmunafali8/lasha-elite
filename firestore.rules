@@ -78,7 +78,9 @@ match /organizers/{id}{
     &&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers'])
     &&request.resource.data.followers.size()<=resource.data.get('followers',[]).size()+1;
 }
-match /activity/{id}{allow read:if true;allow create:if request.auth!=null;}
+match /activity/{id}{allow read:if true;allow create:if request.auth!=null;
+  // The competition owner may correct team names after a rename (names only)
+  allow update:if request.auth!=null&&get(/databases/$(d)/documents/competitions/$(resource.data.competitionId)).data.ownerId==request.auth.uid&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['homePlayer','awayPlayer']);}
 match /notifications/{id}{allow read:if true;allow create,delete:if admin();}
 match /adminLogs/{id}{allow read,create:if admin();}
 

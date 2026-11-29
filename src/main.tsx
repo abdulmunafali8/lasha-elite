@@ -1,5 +1,13 @@
 import React,{useEffect,useState} from "react";import {createRoot} from "react-dom/client";
-import Dashboard from "./Dashboard";import CompetitionPage from "./CompetitionPage";import Admin from "./Admin";import Notifications from "./Notifications";import Settings from "./Settings";import Auth from "./Auth";import Profile from "./Profile";import CreateCompetition from "./CreateCompetition";import MyTournaments from "./MyTournaments";import ShortLink from "./ShortLink";import Terms from "./Terms";import Privacy from "./Privacy";import OrganizerPage from "./OrganizerPage";import "./styles.css";
+import Dashboard from "./Dashboard";import "./styles.css";
+
+/* Only the home page is in the first download. Every other page is fetched when it is opened.
+   After a new deploy an open tab may ask for an old file name: we reload once to get the new files. */
+const RELOAD="lasha_chunk_reload";
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const lazyRetry=<T extends React.ComponentType<any>>(f:()=>Promise<{default:T}>)=>React.lazy(()=>f().then(m=>{try{sessionStorage.removeItem(RELOAD)}catch{/* private mode */}return m}).catch(e=>{try{if(!sessionStorage.getItem(RELOAD)){sessionStorage.setItem(RELOAD,"1");location.reload();return new Promise<never>(()=>{})}}catch{/* private mode */}throw e}));
+const CompetitionPage=lazyRetry(()=>import("./CompetitionPage"));const Admin=lazyRetry(()=>import("./Admin"));const Notifications=lazyRetry(()=>import("./Notifications"));const Settings=lazyRetry(()=>import("./Settings"));const Auth=lazyRetry(()=>import("./Auth"));const Profile=lazyRetry(()=>import("./Profile"));const CreateCompetition=lazyRetry(()=>import("./CreateCompetition"));const MyTournaments=lazyRetry(()=>import("./MyTournaments"));const ShortLink=lazyRetry(()=>import("./ShortLink"));const Terms=lazyRetry(()=>import("./Terms"));const Privacy=lazyRetry(()=>import("./Privacy"));const OrganizerPage=lazyRetry(()=>import("./OrganizerPage"));
+function Loading(){return<div role="status" aria-label="Loading" style={{display:"grid",placeItems:"center",minHeight:"60vh"}}><style>{"@keyframes lsp{to{transform:rotate(360deg)}}"}</style><i style={{width:34,height:34,borderRadius:"50%",border:"3px solid rgba(120,130,160,.35)",borderTopColor:"#2a4a8f",animation:"lsp .7s linear infinite"}}/></div>}
 
 class Boundary extends React.Component<{children:React.ReactNode},{err:Error|null}>{
 state:{err:Error|null}={err:null};
@@ -29,5 +37,5 @@ return m?<CompetitionPage key={m[1]} id={m[1]}/>:<Dashboard/>}
 
 function App(){const [h,setH]=useState(location.hash);
 useEffect(()=>{const f=()=>setH(location.hash);addEventListener("hashchange",f);return()=>removeEventListener("hashchange",f)},[]);
-return<Boundary key={h}><Banner/>{route(h)}</Boundary>}
+return<Boundary key={h}><Banner/><React.Suspense fallback={<Loading/>}>{route(h)}</React.Suspense></Boundary>}
 createRoot(document.getElementById("root")!).render(<App/>);

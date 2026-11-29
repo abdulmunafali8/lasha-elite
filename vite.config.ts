@@ -23,4 +23,8 @@ const pwa=()=>({
   }
 });
 
-export default defineConfig({base:"./",plugins:[react(),pwa()]});
+export default defineConfig({base:"./",plugins:[react(),pwa()],build:{chunkSizeWarningLimit:700,rollupOptions:{output:{manualChunks(id){
+  if(!id.includes("node_modules"))return;
+  if(/node_modules\/(@firebase|firebase)\//.test(id))return "firebase";
+  if(/node_modules\/(react|react-dom|scheduler)\//.test(id))return "react";
+}}}}});

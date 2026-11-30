@@ -56,11 +56,11 @@ box.current={x:L,y:T,w:R-L,h:B-T}}}
 tick(n=>n+1)};
 const up=()=>{drag.current=null};
 const go=()=>{if(!img||busy)return;setBusy(true);const b=box.current;const k=img.naturalWidth/dw;const sw=b.w*k,sh=b.h*k;
-const f=round?400/sw:Math.min(1,1600/Math.max(sw,sh));const ow=Math.max(1,Math.round(sw*f)),oh=Math.max(1,Math.round(sh*f));
+const f=round?256/sw:Math.min(1,1000/Math.max(sw,sh));const ow=Math.max(1,Math.round(sw*f)),oh=Math.max(1,Math.round(sh*f));
 const c=document.createElement("canvas");c.width=ow;c.height=oh;const g=c.getContext("2d")!;g.imageSmoothingQuality="high";
 g.drawImage(img,b.x*k,b.y*k,sw,sh,0,0,ow,oh);const type=round?"image/png":"image/jpeg";
 const tryQ=(q:number)=>c.toBlob(bl=>{if(!bl){onBad();return}if(bl.size>=1.9*1024*1024&&q>.45){tryQ(q-.15);return}if(bl.size>=2*1024*1024){onBad();return}onDone(new File([bl],round?"logo.png":"cover.jpg",{type}))},type,q);
-tryQ(.9)};
+tryQ(.8)};
 const b=box.current;
 const btn:React.CSSProperties={background:"none",border:0,font:"inherit",fontWeight:700,fontSize:20,padding:"10px 8px",cursor:"pointer"};
 const line:React.CSSProperties={position:"absolute",background:"#fff"};

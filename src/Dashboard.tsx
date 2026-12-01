@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useState} from "react";
-import {onAuthStateChanged,User} from "firebase/auth";
+import {onAuthStateChanged,signOut,User} from "firebase/auth";
 import {collection,doc,getDoc,query,where,orderBy,limit} from "firebase/firestore";
+import "./desktop.css";
 import {auth,db} from "./firebase";import {useLang} from "./i18n";import {useLive} from "./hooks";
 import "./sheetStyles";import {SUPPORT} from "./support";import {Competition,Organizer,Activity} from "./types";import {getTheme,setTheme,Theme} from "./theme";
 
@@ -12,12 +13,13 @@ const IC={trophy:"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-
 type Flt={c:boolean;cv:string;l:boolean;lv:string;k:"all"|"pub"|"org"};
 const DEF:Flt={c:false,cv:"NG",l:false,lv:"ha",k:"all"};
 const COUNTRIES:[string,string][]=[["NG","Nigeria"],["NE","Niger"],["GH","Ghana"],["CM","Cameroon"],["TD","Chad"],["SN","Senegal"],["ML","Mali"],["BF","Burkina Faso"],["CI","Côte d'Ivoire"],["TG","Togo"],["BJ","Benin"],["KE","Kenya"],["ZA","South Africa"],["EG","Egypt"],["GB","United Kingdom"],["US","United States"],["BR","Brasil"]];
-const Item=({d,label,href,onClick,badge}:{d:string;label:string;href?:string;onClick?:()=>void;badge?:number})=>{const body=<><Ico d={d}/><span className="di">{label}</span>{!!badge&&<em className="badge static">{badge}</em>}<Chev/></>;
-return href?<a className="ditem" href={href} onClick={onClick}>{body}</a>:<button type="button" className="ditem" onClick={onClick}>{body}</button>};
+const Item=({d,label,href,onClick,badge,on}:{d:string;label:string;href?:string;onClick?:()=>void;badge?:number;on?:boolean})=>{const body=<><Ico d={d}/><span className="di">{label}</span>{!!badge&&<em className="badge static">{badge}</em>}<Chev/></>;
+const cn="ditem"+(on?" on":"");return href?<a className={cn} href={href} onClick={onClick}>{body}</a>:<button type="button" className={cn} onClick={onClick}>{body}</button>};
 
 export default function Dashboard(){
 const {t,toggle,lang}=useLang();const [user,setUser]=useState<User|null>(null);const [photo,setPhoto]=useState("");const [q,setQ]=useState("");const [region,setRegion]=useState(()=>{try{return localStorage.getItem("region")||"NG"}catch{return"NG"}});const [menu,setMenu]=useState(false);const [dlg,setDlg]=useState<""|"contacts"|"loc"|"theme">("");const [moreO,setMoreO]=useState(false);const [fs,setFs]=useState(false);
-const [flt,setFlt]=useState<Flt>(()=>{try{return {...DEF,...JSON.parse(localStorage.getItem("dflt")||"{}")}}catch{return DEF}});const [dr,setDr]=useState<Flt>(DEF);const [theme,setThemeS]=useState<Theme>(getTheme());const [isAdmin,setIsAdmin]=useState(false);const [ci,setCi]=useState(0);
+const [flt,setFlt]=useState<Flt>(()=>{try{return {...DEF,...JSON.parse(localStorage.getItem("dflt")||"{}")}}catch{return DEF}});const [dr,setDr]=useState<Flt>(DEF);const [theme,setThemeS]=useState<Theme>(getTheme());const [isAdmin,setIsAdmin]=useState(false);const [ci,setCi]=useState(0);const [wide,setWide]=useState(()=>typeof matchMedia!=="undefined"&&matchMedia("(min-width:1024px)").matches);
+useEffect(()=>{if(typeof matchMedia==="undefined")return;const mq=matchMedia("(min-width:1024px)");const f=()=>setWide(mq.matches);f();mq.addEventListener("change",f);return()=>mq.removeEventListener("change",f)},[]);
 useEffect(()=>onAuthStateChanged(auth,async u=>{setUser(u);setIsAdmin(false);setPhoto("");if(u){try{const d=(await getDoc(doc(db,"users",u.uid))).data();setIsAdmin(d?.role==="superadmin");setPhoto(typeof d?.photoURL==="string"?d.photoURL:"")}catch{}}}),[]);
 const follow=useLive<Competition>(useMemo(()=>user?query(collection(db,"competitions"),where("followers","array-contains",user.uid)):null,[user]));
 const mine=useLive<Competition>(useMemo(()=>user?query(collection(db,"competitions"),where("ownerId","==",user.uid)):null,[user]));
@@ -39,9 +41,45 @@ const cards=(x:L<Competition>,dots?:boolean)=>{const list=x.d.filter(c=>f(c.name
 <div className={"cover"+(c.coverUrl?"":" stripes")} style={c.coverUrl?{backgroundImage:`url(${c.coverUrl})`}:undefined}/>
 <div className="clogo"><Logo url={c.logoUrl} name={c.name}/></div><h3>{c.name}</h3><p className="muted">🏆 {c.organizerName}</p></a>)}</div>
 {dots&&list.length>1&&<div className="dots" aria-hidden="true">{list.map((c,i)=><i key={c.id} className={i===ci?"on":""}/>)}</div>}</>};
-return(<div className="app">
-<header><button aria-label={t.menu} className="ib" onClick={()=>setMenu(true)}>☰</button><div className="brand"><b>LASHA</b><span>ELITE</span></div>
-<a aria-label={t.notifs} className="ib bell" href="#/notifications">🔔{unread>0&&<em className="badge">{unread}</em>}</a></header>
+const headEl=(<header><button aria-label={t.menu} className="ib" onClick={()=>setMenu(true)}>☰</button><div className="brand"><b>LASHA</b><span>ELITE</span></div>
+<a aria-label={t.notifs} className="ib bell" href="#/notifications">🔔{unread>0&&<em className="badge">{unread}</em>}</a></header>);
+const searchEl=(<div className="search"><input value={q} onChange={e=>setQ(e.target.value)} placeholder={t.search} aria-label={t.search}/><button className="fb" aria-label={t.flT} onClick={()=>{setDr(flt);setFs(true)}}>⚙</button></div>);
+const mainEl=(<main lang={lang}>
+<section id="follow" style={hc}><div className="sh"><h2>{t.follow}</h2><a href="#/following">{t.all} →</a></div>{user?cards(follow,true):<p className="muted">{t.login}</p>}</section>
+<section style={hc}><div className="sh"><h2>{t.flPub}</h2></div>{cards(pubc)}</section>
+<section style={hc}><div className="sh"><h2>{t.recent}</h2><a href="#/activity">{t.all} →</a></div>
+{state(act)??act.d.map(a=><a key={a.id} className="act" href={`#/competition/${a.competitionId}`}><span className="ai">⚽</span>
+<div className="grow"><b>{t.newRes}: "{a.homePlayer}" vs "{a.awayPlayer}"</b><p className="muted">{a.createdAt?ago(a.createdAt.toMillis()):""}</p></div><span className="chev">›</span></a>)}</section>
+<section id="orgs" style={ho}><p className="eyebrow">{t.discover}</p><h2>{t.orgs}</h2><button type="button" className="orgloc" onClick={()=>setDlg("loc")}>📍 {flt.c?flt.cv:region} ▾</button>
+{state(orgs)??<><div className="grid">{(moreO?orgs.d.filter(o=>f(o.name)):orgs.d.filter(o=>f(o.name)).slice(0,8)).map(o=><a key={o.id} className="org" href={`#/organizer/${o.id}`}><div className="ol"><Logo url={o.logoUrl} name={o.name}/></div><div><b>{o.name}</b><p className="muted">📍 {o.country}</p></div></a>)}</div>{!moreO&&orgs.d.filter(o=>f(o.name)).length>8&&<button type="button" className="orgmore" onClick={()=>setMoreO(true)}>{t.exploreOrgs} →</button>}</>}</section>
+{user&&<section style={hc}><div className="sh"><h2>{t.mine}</h2></div>{cards(mine)}</section>}
+</main>);
+const navInner=(<>
+<div className="dhead"><a className="dprof" href={user?"#/me":"#/signin"} onClick={close}><span className="av">{(photo||user?.photoURL)?<img src={photo||user?.photoURL||""} alt="" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%",display:"block"}}/>:<b>{ini}</b>}</span><span className="dn">{user?nm:t.btnIn}</span><Chev/></a></div>
+<div className="dbody">
+{wide&&<Item d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" label={t.home} href="#/" on/>}
+<p className="dsec">{t.tournaments}</p>
+<Item d={IC.trophy} label={t.organize} href={user?"#/organize":"#/signin"} onClick={close}/>
+<Item d={IC.bookmark} label={t.follow} onClick={()=>go("follow")}/>
+<Item d={IC.users} label={t.orgsShort} onClick={()=>go("orgs")}/>
+<Item d={IC.link} label={t.openLink} onClick={openLink}/>
+<p className="dsec">{t.helpSec}</p>
+<Item d={IC.contacts} label={t.contactsT} onClick={()=>{setMenu(false);setDlg("contacts")}}/>
+{SUPPORT.youtube&&<Item d={IC.yt} label={t.ytT} onClick={()=>{close();window.open(SUPPORT.youtube,"_blank","noopener")}}/>}
+<Item d={IC.doc} label={t.termsT} onClick={()=>{close();location.hash="#/terms"}}/>
+<Item d={IC.priv} label={t.privPolicy} onClick={()=>{close();location.hash="#/privacy"}}/>
+<p className="dsec">{t.prefs}</p>
+<Item d={IC.pin} label={`${t.locationT}: ${region}`} onClick={()=>{setMenu(false);setDlg("loc")}}/>
+<Item d={IC.globe} label={t.lang} onClick={toggle}/>
+<Item d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" label={`${t.appTheme}: ${theme==="dark"?t.themeDark:theme==="system"?t.themeSystem:t.themeLight}`} onClick={()=>{setMenu(false);setDlg("theme")}}/>
+<p className="dsec">{t.userSec}</p>
+<Item d={IC.bell} label={t.notifs} href="#/notifications" onClick={close} badge={unread}/>
+<Item d={IC.user} label={user?t.account:t.btnIn} href={user?"#/me":"#/signin"} onClick={close}/>
+{isAdmin&&<Item d={IC.shield} label={t.admin} href="#/admin" onClick={close}/>}
+{user&&<Item d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" label={t.signout} onClick={()=>{close();signOut(auth)}}/>}
+</div>
+</>);
+return(<div className={"app"+(wide?" desk":"")}>
 {fs&&<div className="sh-wrap" onClick={()=>setFs(false)}><div className="sh-sheet" role="dialog" aria-label={t.flT} onClick={e=>e.stopPropagation()}>
 <span className="sh-grab"/><div className="sh-top"><h2>{t.flT}</h2><button type="button" className="sh-x" aria-label={t.cancel} onClick={()=>setFs(false)}>✕</button></div>
 <p className="sh-sub">{t.flSub}</p>
@@ -61,36 +99,5 @@ return(<div className="app">
 {!(SUPPORT.email||SUPPORT.whatsapp||SUPPORT.telegram)&&<p className="ct-none">{t.none}</p>}</div></div>}
 {dlg==="loc"&&<div className="mo-wrap" onClick={()=>setDlg("")}><div className="mo-box" role="dialog" aria-label={t.locationT} onClick={e=>e.stopPropagation()}><h2>{t.locationT}</h2>
 {COUNTRIES.map(([k,n])=><button type="button" key={k} className="mo-row" onClick={()=>{setRegion(k);try{localStorage.setItem("region",k)}catch{/* babu ajiya */}setDlg("")}}><b>{n}</b>{region===k&&<span> ✓</span>}</button>)}</div></div>}
-{menu&&<div className="scrim" onClick={close}><nav className="drawer" onClick={e=>e.stopPropagation()}>
-<div className="dhead"><a className="dprof" href={user?"#/me":"#/signin"} onClick={close}><span className="av">{(photo||user?.photoURL)?<img src={photo||user?.photoURL||""} alt="" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%",display:"block"}}/>:<b>{ini}</b>}</span><span className="dn">{user?nm:t.btnIn}</span><Chev/></a></div>
-<div className="dbody">
-<p className="dsec">{t.tournaments}</p>
-<Item d={IC.trophy} label={t.organize} href={user?"#/organize":"#/signin"} onClick={close}/>
-<Item d={IC.bookmark} label={t.follow} onClick={()=>go("follow")}/>
-<Item d={IC.users} label={t.orgsShort} onClick={()=>go("orgs")}/>
-<Item d={IC.link} label={t.openLink} onClick={openLink}/>
-<p className="dsec">{t.helpSec}</p>
-<Item d={IC.contacts} label={t.contactsT} onClick={()=>{setMenu(false);setDlg("contacts")}}/>
-{SUPPORT.youtube&&<Item d={IC.yt} label={t.ytT} onClick={()=>{close();window.open(SUPPORT.youtube,"_blank","noopener")}}/>}
-<Item d={IC.doc} label={t.termsT} onClick={()=>{close();location.hash="#/terms"}}/>
-<Item d={IC.priv} label={t.privPolicy} onClick={()=>{close();location.hash="#/privacy"}}/>
-<p className="dsec">{t.prefs}</p>
-<Item d={IC.pin} label={`${t.locationT}: ${region}`} onClick={()=>{setMenu(false);setDlg("loc")}}/>
-<Item d={IC.globe} label={t.lang} onClick={toggle}/>
-<Item d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" label={`${t.appTheme}: ${theme==="dark"?t.themeDark:theme==="system"?t.themeSystem:t.themeLight}`} onClick={()=>{setMenu(false);setDlg("theme")}}/>
-<p className="dsec">{t.userSec}</p>
-<Item d={IC.bell} label={t.notifs} href="#/notifications" onClick={close} badge={unread}/>
-<Item d={IC.user} label={user?t.account:t.btnIn} href={user?"#/me":"#/signin"} onClick={close}/>
-{isAdmin&&<Item d={IC.shield} label={t.admin} href="#/admin" onClick={close}/>}
-</div></nav></div>}
-<div className="search"><input value={q} onChange={e=>setQ(e.target.value)} placeholder={t.search} aria-label={t.search}/><button className="fb" aria-label={t.flT} onClick={()=>{setDr(flt);setFs(true)}}>⚙</button></div>
-<main lang={lang}>
-<section id="follow" style={hc}><div className="sh"><h2>{t.follow}</h2><a href="#/following">{t.all} →</a></div>{user?cards(follow,true):<p className="muted">{t.login}</p>}</section>
-<section style={hc}><div className="sh"><h2>{t.flPub}</h2></div>{cards(pubc)}</section>
-<section style={hc}><div className="sh"><h2>{t.recent}</h2><a href="#/activity">{t.all} →</a></div>
-{state(act)??act.d.map(a=><a key={a.id} className="act" href={`#/competition/${a.competitionId}`}><span className="ai">⚽</span>
-<div className="grow"><b>{t.newRes}: "{a.homePlayer}" vs "{a.awayPlayer}"</b><p className="muted">{a.createdAt?ago(a.createdAt.toMillis()):""}</p></div><span className="chev">›</span></a>)}</section>
-<section id="orgs" style={ho}><p className="eyebrow">{t.discover}</p><h2>{t.orgs}</h2><button type="button" className="orgloc" onClick={()=>setDlg("loc")}>📍 {flt.c?flt.cv:region} ▾</button>
-{state(orgs)??<><div className="grid">{(moreO?orgs.d.filter(o=>f(o.name)):orgs.d.filter(o=>f(o.name)).slice(0,8)).map(o=><a key={o.id} className="org" href={`#/organizer/${o.id}`}><div className="ol"><Logo url={o.logoUrl} name={o.name}/></div><div><b>{o.name}</b><p className="muted">📍 {o.country}</p></div></a>)}</div>{!moreO&&orgs.d.filter(o=>f(o.name)).length>8&&<button type="button" className="orgmore" onClick={()=>setMoreO(true)}>{t.exploreOrgs} →</button>}</>}</section>
-{user&&<section style={hc}><div className="sh"><h2>{t.mine}</h2></div>{cards(mine)}</section>}
-</main></div>)}
+{wide?<div className="shell"><nav className="drawer side" aria-label={t.menu}><div className="sbrand"><b>LASHA</b><span>ELITE</span></div>{navInner}</nav><div className="dmain">{headEl}{searchEl}{mainEl}</div></div>
+:<>{headEl}{menu&&<div className="scrim" onClick={close}><nav className="drawer" onClick={e=>e.stopPropagation()}>{navInner}</nav></div>}{searchEl}{mainEl}</>}</div>)}

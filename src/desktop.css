@@ -1,0 +1,34 @@
+/* Desktop layout (>=1024px): permanent sidebar + content card. Phones are unchanged. */
+@media (min-width:1024px){
+.app.desk{max-width:none;margin:0;box-shadow:none;background:var(--bg);height:100vh;height:100dvh;padding:28px 32px;box-sizing:border-box;position:relative;overflow:hidden}
+.app.desk::before{content:"";position:absolute;left:0;right:0;top:0;height:170px;background:linear-gradient(160deg,#0b1a3d 0%,var(--navy) 55%,var(--royal) 100%)}
+.app.desk .shell{position:relative;display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1240px;height:calc(100vh - 56px);height:calc(100dvh - 56px);margin:0 auto;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 18px 60px rgba(8,16,40,.35)}
+.app.desk .drawer.side{width:auto;max-width:none;height:auto;min-height:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,#14275b,#0f2050);color:#fff;padding:22px 0 14px;display:flex;flex-direction:column;overflow-y:auto}
+.app.desk .sbrand{display:flex;gap:6px;align-items:baseline;padding:0 22px 16px;font-size:1.35rem;letter-spacing:1.5px;color:#fff}
+.app.desk .sbrand b{font-weight:800}
+.app.desk .sbrand span{color:var(--gold);font-weight:700}
+.app.desk .side .dhead{padding:0 10px 10px;border-bottom:1px solid rgba(255,255,255,.12)}
+.app.desk .side .dprof{color:#fff;text-decoration:none}
+.app.desk .side .av{background:rgba(255,255,255,.16);color:#fff}
+.app.desk .side .dbody{padding:6px 10px 16px;overflow:visible}
+.app.desk .side .dsec{color:rgba(255,255,255,.5)}
+.app.desk .side .ditem{color:#fff;padding:12px 14px;gap:14px;font-weight:600}
+.app.desk .side .ditem:hover{background:rgba(255,255,255,.08)}
+.app.desk .side .ditem.on{background:rgba(255,255,255,.16)}
+.app.desk .side .ditem .chv{display:none}
+.app.desk .side .badge.static{background:var(--gold);color:var(--navy)}
+.app.desk .dmain{min-width:0;overflow-y:auto;background:#fff}
+.app.desk header{background:none;box-shadow:none;color:var(--navy);padding:18px 26px 4px;justify-content:flex-end}
+.app.desk header .brand{display:none}
+.app.desk header>.ib:first-child{display:none}
+.app.desk header .ib{background:var(--bg);color:var(--navy);backdrop-filter:none}
+.app.desk .search{margin:6px 26px 0;max-width:560px;box-shadow:none;border:1px solid var(--line)}
+.app.desk main{padding:10px 26px 40px}
+.app.desk .hscroll{scroll-snap-type:none;padding-bottom:14px}
+.app.desk .hscroll .card{flex:0 0 250px;max-width:none}
+.app.desk .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+html[data-theme="dark"] .app.desk{background:#070e1c}
+html[data-theme="dark"] .app.desk .shell,html[data-theme="dark"] .app.desk .dmain{background:#0b1424}
+html[data-theme="dark"] .app.desk header{color:#e8edf8}
+html[data-theme="dark"] .app.desk header .ib{background:#16233b;color:#e8edf8}
+}

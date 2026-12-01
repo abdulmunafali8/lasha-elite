@@ -64,9 +64,29 @@ match /competitions/{id}{
     }
   }
 
+  // Team self-registration. Only the organizer (and permitted moderators) can list or change requests.
+  // A team can read its own request by id (unguessable), so it can see the result. Creating is allowed only while regOpen is on.
+  match /registrations/{rid}{
+    allow get:if true;
+    allow list:if owns(id)||mp(id,'tournament');
+    allow create:if comp(id).get('regOpen',false)==true
+      &&request.resource.data.keys().hasAll(['name','contact','phone','status','uid','createdAt'])
+      &&request.resource.data.keys().hasOnly(['name','contact','phone','note','logoUrl','status','uid','createdAt'])
+      &&request.resource.data.status=='pending'
+      &&request.resource.data.name is string&&request.resource.data.name.size()>=2&&request.resource.data.name.size()<=40
+      &&request.resource.data.contact is string&&request.resource.data.contact.size()>=2&&request.resource.data.contact.size()<=60
+      &&request.resource.data.phone is string&&request.resource.data.phone.size()>=7&&request.resource.data.phone.size()<=20
+      &&(!('note' in request.resource.data)||(request.resource.data.note is string&&request.resource.data.note.size()<=200))
+      &&(!('logoUrl' in request.resource.data)||(request.resource.data.logoUrl is string&&request.resource.data.logoUrl.size()<=150000))
+      &&(request.resource.data.uid==null||(request.auth!=null&&request.resource.data.uid==request.auth.uid))
+      &&request.resource.data.createdAt==request.time;
+    allow update:if (owns(id)||mp(id,'tournament'))&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','playerId']);
+    allow delete:if owns(id)||mp(id,'tournament');
+  }
+
   match /{sub}/{doc}{
-    allow read:if true;
-    allow write:if request.auth!=null&&(owns(id)||mp(id,'tournament'));
+    allow read:if sub!='registrations';
+    allow write:if sub!='registrations'&&request.auth!=null&&(owns(id)||mp(id,'tournament'));
   }
 }
 

@@ -53,6 +53,7 @@ html[data-theme="dark"] .jn{--bg:#0b1424;--card:#111d33;--ink:#e8edf8;--mu:#9aa6
 .jn .jn-f input:focus,.jn .jn-f textarea:focus{border-color:var(--royal);box-shadow:0 0 0 4px rgba(42,74,143,.18)}
 .jn-f label{position:absolute;left:16px;top:10px;font-size:.74rem;font-weight:700;color:var(--mu);pointer-events:none}
 .jn-pick{display:flex;justify-content:center;margin:4px 0 6px}
+.jn-pick .ipick{width:110px;flex:none}
 .jn-msg{margin:16px 0 0;padding:12px 14px;border-radius:14px;font-size:.92rem;font-weight:600;line-height:1.4;background:rgba(217,45,58,.1);color:var(--bad)}
 .jn-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;margin-top:20px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--navy),var(--royal));color:#fff;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 12px 24px -12px rgba(16,34,77,.8)}
 .jn-go:disabled{opacity:.7;cursor:default}

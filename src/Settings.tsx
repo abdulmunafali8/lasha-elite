@@ -1,10 +1,10 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import {onAuthStateChanged,User} from "firebase/auth";
 import {collection,doc,onSnapshot,updateDoc,addDoc,deleteDoc,getDocs,query,where,orderBy,writeBatch} from "firebase/firestore";
-import {auth,db,uploadImg} from "./firebase";import {useLang} from "./i18n";import {useLive} from "./hooks";import ImagePick from "./ImagePick";import Players from "./Players";import Teams from "./Teams";import Groups from "./Groups";import {Stage} from "./types";import {SUPPORT} from "./support";import Moderators,{Mod,FInfo} from "./Moderators";
+import {auth,db,uploadImg} from "./firebase";import {useLang} from "./i18n";import {useLive} from "./hooks";import ImagePick from "./ImagePick";import Players from "./Players";import Registrations from "./Registrations";import Teams from "./Teams";import Groups from "./Groups";import {Stage} from "./types";import {SUPPORT} from "./support";import Moderators,{Mod,FInfo} from "./Moderators";
 type C={id:string;name:string;subhead?:string;description?:string;startDate?:string|null;endDate?:string|null;mode?:string;location?:string;isPrivate?:boolean;status?:string;ownerId:string;logoUrl?:string;coverUrl?:string}&Record<string,unknown>;
 const TXT:[string,string][]=[["contacts","contacts"],["color","color"],["rules","rules"],["awards","awards"],["website","site"]];
-const IC:Record<string,string>={back:"M19 12H5M12 5l-7 7 7 7",cal:"M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 13h3v3H8z",
+const IC:Record<string,string>={reg:"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",back:"M19 12H5M12 5l-7 7 7 7",cal:"M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 13h3v3H8z",
 contacts:"M3 5h18v14H3zM8 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4M4.5 17c.5-2 2-3 3.5-3s3 1 3.5 3M14 9h4M14 13h4",color:"M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",rules:"M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7",
 awards:"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3",attach:"M21 11l-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8",
 website:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",teams:"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
@@ -16,7 +16,7 @@ status:"M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18",mods:"M12 3l8 3v6c0 5-3
 const Ic=({d,s=24}:{d:string;s?:number})=><svg viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>;
 const SOON=["referees","places","rating","regs","pRanking","tResult"];
 export default function Settings({id}:{id:string}){
-const {t}=useLang();const [user,setUser]=useState<User|null|undefined>(undefined);const [c,setC]=useState<C|null>(null);const [msg,setMsg]=useState("");const [rmBusy,setRmBusy]=useState(false);
+const {t,lang}=useLang();const [user,setUser]=useState<User|null|undefined>(undefined);const [c,setC]=useState<C|null>(null);const [msg,setMsg]=useState("");const [rmBusy,setRmBusy]=useState(false);
 const [f,setF]=useState({name:"",subhead:"",desc:"",start:"",end:"",mode:"person",place:""});const [ready,setReady]=useState(false);
 const [logo,setLogo]=useState<File|null>(null);const [cover,setCover]=useState<File|null>(null);const [busy,setBusy]=useState(false);const [open,setOpen]=useState(()=>{try{const v=sessionStorage.getItem("openSec")||"";sessionStorage.removeItem("openSec");return v}catch{return ""}});const jumped=useRef(false);const [draft,setDraft]=useState("");
 useEffect(()=>onAuthStateChanged(auth,setUser),[]);
@@ -33,7 +33,7 @@ const removeAll=async()=>{if(!confirm(t.rmSure))return;setRmBusy(true);
 const wipeSub=async(cid:string,sub:string)=>{const s=await getDocs(collection(db,"competitions",cid,sub));
 if(sub==="posts")for(const p of s.docs){try{const cs=await getDocs(collection(db,"competitions",cid,"posts",p.id,"comments"));for(const x of cs.docs)await deleteDoc(x.ref)}catch{/* babu izini */}}
 for(let i=0;i<s.docs.length;i+=400){const b=writeBatch(db);s.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}};
-const wipe=async(cid:string)=>{for(const sub of ["matches","rounds","stages","groups","players","posts","messages"])await wipeSub(cid,sub);await deleteDoc(doc(db,"competitions",cid))};
+const wipe=async(cid:string)=>{for(const sub of ["matches","rounds","stages","groups","players","posts","messages","registrations"])await wipeSub(cid,sub);await deleteDoc(doc(db,"competitions",cid))};
 try{const kids=await getDocs(query(collection(db,"competitions"),where("parentId","==",id)));for(const k of kids.docs)await wipe(k.id);await wipe(id);location.hash="#/organize"}catch{setMsg(t.err);setRmBusy(false)}};
 const upd=(d:Record<string,unknown>)=>updateDoc(doc(db,"competitions",id),d).then(()=>setMsg(t.saved)).catch(e=>{setMsg(t.err+" ("+((e as {code?:string}).code??"")+")")});
 const set=(k:string,v:string)=>setF(p=>({...p,[k]:v}));
@@ -45,7 +45,7 @@ const saveTxt=async(k:string)=>{if(k==="color"&&!/^#[0-9a-f]{6}$/i.test(draft))r
 const addStage=async()=>{const n=prompt(t.stageName)?.trim();if(n)await addDoc(collection(db,"competitions",id,"stages"),{name:n,order:Math.max(0,...stages.map(s=>s.order))+1})};
 const renameStage=async(s:Stage)=>{const n=prompt(t.stageName,s.name)?.trim();if(n)await updateDoc(doc(db,"competitions",id,"stages",s.id),{name:n})};
 const delStage=async(s:Stage)=>{const r=await getDocs(query(collection(db,"competitions",id,"rounds"),where("stageId","==",s.id)));if(!r.empty)return setMsg(t.stageUsed);if(confirm(t.sure))await deleteDoc(doc(db,"competitions",id,"stages",s.id))};
-const Row=({label,k,count,soon}:{label:string;k:string;count?:number;soon?:boolean})=><div className="srow2"><span className="ri"><Ic d={IC[k]||IC.rules}/></span><span className="rl">{label}{count!=null&&` (${count})`}</span>{soon?<em>{t.soon}</em>:<button type="button" className="lnk" onClick={()=>["players","stages","teams","groups"].includes(k)?setOpen(open===k?"":k):editTxt(k)}>{t.edit}</button>}</div>;
+const Row=({label,k,count,soon}:{label:string;k:string;count?:number;soon?:boolean})=><div className="srow2"><span className="ri"><Ic d={IC[k]||IC.rules}/></span><span className="rl">{label}{count!=null&&` (${count})`}</span>{soon?<em>{t.soon}</em>:<button type="button" className="lnk" onClick={()=>["players","stages","teams","groups","reg"].includes(k)?setOpen(open===k?"":k):editTxt(k)}>{t.edit}</button>}</div>;
 return(<div className="app">{back}{msg&&<p className={"toast"+(msg===t.saved?" ok":"")} role="alert" onClick={()=>setMsg("")}>{msg}</p>}
 <form className="sform" onSubmit={saveBasic} noValidate><p className="sec">{t.basic}</p>
 <div className="two"><ImagePick round label={t.logo} hint="200x240" file={logo} onFile={setLogo} onErr={k=>setMsg(t[k]??k)} current={c.logoUrl}/><div className="grow"><label className="fl"><span>{t.ctitle}</span><input value={f.name} onChange={e=>set("name",e.target.value)}/></label><label className="fl"><span>{t.subhead}</span><input value={f.subhead} onChange={e=>set("subhead",e.target.value)}/></label></div></div>
@@ -59,6 +59,7 @@ return(<div className="app">{back}{msg&&<p className={"toast"+(msg===t.saved?" o
 <Row label={t.attach} k="attach" soon/>
 <p className="sec" style={{marginTop:28}}>{t.tournament}</p>
 <span id="sec-players"/><Row label={t.players} k="players" count={players.length}/>{open==="players"&&<Players cid={id} uid={user.uid} t={t}/>}
+<Row label={lang==="en"?"Team registration":"Rajistar ƙungiyoyi"} k="reg"/>{open==="reg"&&<Registrations cid={id} names={players.map(p=>p.name??"")}/>}
 <Row label={t.teams} k="teams"/>{open==="teams"&&<Teams cid={id} uid={user.uid} t={t}/>}<span id="sec-groups"/><Row label={t.groups} k="groups"/>{open==="groups"&&<Groups cid={id} t={t}/>}
 <span id="sec-stages"/><Row label={t.stage} k="stages"/>{open==="stages"&&<div className="form">{stages.map(s=><div key={s.id} className="prow"><b className="grow">{s.name}</b><button className="ib sm" onClick={()=>renameStage(s)} aria-label={t.rename}>✎</button><button className="ib sm" onClick={()=>delStage(s)} aria-label={t.del}>🗑</button></div>)}<button className="btn sm" onClick={addStage}>+ {t.addStage}</button></div>}
 {SOON.map(k=><Row key={k} label={t[k]} k={k} soon/>)}

@@ -6,7 +6,7 @@ import Dashboard from "./Dashboard";import "./styles.css";
 const RELOAD="lasha_chunk_reload";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const lazyRetry=<T extends React.ComponentType<any>>(f:()=>Promise<{default:T}>)=>React.lazy(()=>f().then(m=>{try{sessionStorage.removeItem(RELOAD)}catch{/* private mode */}return m}).catch(e=>{try{if(!sessionStorage.getItem(RELOAD)){sessionStorage.setItem(RELOAD,"1");location.reload();return new Promise<never>(()=>{})}}catch{/* private mode */}throw e}));
-const CompetitionPage=lazyRetry(()=>import("./CompetitionPage"));const Admin=lazyRetry(()=>import("./Admin"));const Notifications=lazyRetry(()=>import("./Notifications"));const Settings=lazyRetry(()=>import("./Settings"));const Auth=lazyRetry(()=>import("./Auth"));const Profile=lazyRetry(()=>import("./Profile"));const CreateCompetition=lazyRetry(()=>import("./CreateCompetition"));const MyTournaments=lazyRetry(()=>import("./MyTournaments"));const ShortLink=lazyRetry(()=>import("./ShortLink"));const Terms=lazyRetry(()=>import("./Terms"));const Privacy=lazyRetry(()=>import("./Privacy"));const OrganizerPage=lazyRetry(()=>import("./OrganizerPage"));
+const CompetitionPage=lazyRetry(()=>import("./CompetitionPage"));const Admin=lazyRetry(()=>import("./Admin"));const Notifications=lazyRetry(()=>import("./Notifications"));const Settings=lazyRetry(()=>import("./Settings"));const Auth=lazyRetry(()=>import("./Auth"));const Profile=lazyRetry(()=>import("./Profile"));const CreateCompetition=lazyRetry(()=>import("./CreateCompetition"));const MyTournaments=lazyRetry(()=>import("./MyTournaments"));const ShortLink=lazyRetry(()=>import("./ShortLink"));const Terms=lazyRetry(()=>import("./Terms"));const Privacy=lazyRetry(()=>import("./Privacy"));const OrganizerPage=lazyRetry(()=>import("./OrganizerPage"));const Join=lazyRetry(()=>import("./Join"));
 function Loading(){return<div role="status" aria-label="Loading" style={{display:"grid",placeItems:"center",minHeight:"60vh"}}><style>{"@keyframes lsp{to{transform:rotate(360deg)}}"}</style><i style={{width:34,height:34,borderRadius:"50%",border:"3px solid rgba(120,130,160,.35)",borderTopColor:"#2a4a8f",animation:"lsp .7s linear infinite"}}/></div>}
 
 class Boundary extends React.Component<{children:React.ReactNode},{err:Error|null}>{
@@ -29,6 +29,7 @@ return m?<p className="toast" role="alert" onClick={()=>setM("")}>{m}</p>:null}
 
 function route(h:string){
 const og=h.match(/^#\/organizer\/([^/]+)/);if(og)return<OrganizerPage key={og[1]} id={og[1]}/>;
+const jn=h.match(/^#\/join\/([^/]+)/);if(jn)return<Join key={jn[1]} id={jn[1]}/>;
 const sl=h.match(/^#\/c\/([A-Za-z0-9]+)$/);if(sl)return<ShortLink key={sl[1]} code={sl[1].toLowerCase()}/>;
 const st=h.match(/^#\/competition\/([^/]+)\/settings/);if(st)return<Settings key={st[1]} id={st[1]}/>;
 const m=h.match(/^#\/competition\/([^/]+)/);

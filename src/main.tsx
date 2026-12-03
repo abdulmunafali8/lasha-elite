@@ -7,18 +7,21 @@ const RELOAD="lasha_chunk_reload";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const lazyRetry=<T extends React.ComponentType<any>>(f:()=>Promise<{default:T}>)=>React.lazy(()=>f().then(m=>{try{sessionStorage.removeItem(RELOAD)}catch{/* private mode */}return m}).catch(e=>{try{if(!sessionStorage.getItem(RELOAD)){sessionStorage.setItem(RELOAD,"1");location.reload();return new Promise<never>(()=>{})}}catch{/* private mode */}throw e}));
 const CompetitionPage=lazyRetry(()=>import("./CompetitionPage"));const Admin=lazyRetry(()=>import("./Admin"));const Notifications=lazyRetry(()=>import("./Notifications"));const Settings=lazyRetry(()=>import("./Settings"));const Auth=lazyRetry(()=>import("./Auth"));const Profile=lazyRetry(()=>import("./Profile"));const CreateCompetition=lazyRetry(()=>import("./CreateCompetition"));const MyTournaments=lazyRetry(()=>import("./MyTournaments"));const ShortLink=lazyRetry(()=>import("./ShortLink"));const Terms=lazyRetry(()=>import("./Terms"));const Privacy=lazyRetry(()=>import("./Privacy"));const OrganizerPage=lazyRetry(()=>import("./OrganizerPage"));const Join=lazyRetry(()=>import("./Join"));
-function Loading(){return<div role="status" aria-label="Loading" style={{display:"grid",placeItems:"center",minHeight:"60vh"}}><style>{"@keyframes lsp{to{transform:rotate(360deg)}}"}</style><i style={{width:34,height:34,borderRadius:"50%",border:"3px solid rgba(120,130,160,.35)",borderTopColor:"#2a4a8f",animation:"lsp .7s linear infinite"}}/></div>}
+function Loading(){return<div role="status" aria-label="Loading" className="lz"><style>{".lz{display:grid;place-items:center;min-height:60vh}.lz-m{position:relative;width:68px;height:68px;display:grid;place-items:center;color:inherit}.lz-m img{width:44px;height:44px;border-radius:50%;object-fit:cover}.lz-m:before,.lz-m:after{content:\"\";position:absolute;inset:0;border-radius:50%;border:3px solid rgba(128,138,168,.3)}.lz-m:after{border-color:transparent;border-top-color:#e8bd60;animation:lsp .8s linear infinite}@keyframes lsp{to{transform:rotate(360deg)}}"}</style><div className="lz-m"><img src="./icon-192.png" alt="" width={44} height={44}/></div></div>}
+
+/* English is the default language; Hausa is used only if the user picked it */
+const isEn=()=>{try{return(localStorage.getItem("lang")||"en")==="en"}catch{return true}};
 
 class Boundary extends React.Component<{children:React.ReactNode},{err:Error|null}>{
 state:{err:Error|null}={err:null};
 static getDerivedStateFromError(err:Error){return{err}}
 componentDidCatch(err:Error,info:React.ErrorInfo){console.error(err,info.componentStack)}
 render(){const e=this.state.err;if(!e)return this.props.children;
-const stack=(e.stack??"").split("\n").slice(0,6).join("\n");
-return(<div className="app"><div className="pad"><h2>Kuskure ya faru</h2><p className="muted">Ku ɗauki hoton wannan shafin ku turo.</p>
+const en=isEn();const stack=(e.stack??"").split("\n").slice(0,6).join("\n");
+return(<div className="app"><div className="pad"><h2>{en?"Something went wrong":"Kuskure ya faru"}</h2><p className="muted">{en?"Please take a screenshot of this page and send it to us.":"Ku ɗauki hoton wannan shafin ku turo."}</p>
 <p className="toast" role="alert"><b>{e.name}: {e.message}</b></p>
 <pre style={{whiteSpace:"pre-wrap",fontSize:".75rem",overflowWrap:"anywhere"}}>{stack}</pre>
-<a className="btn" href="#/" onClick={()=>setTimeout(()=>location.reload(),50)}>Koma gida</a></div></div>)}}
+<a className="btn" href="#/" onClick={()=>setTimeout(()=>location.reload(),50)}>{en?"Back home":"Koma gida"}</a></div></div>)}}
 
 function Banner(){const [m,setM]=useState("");
 useEffect(()=>{const f=(e:ErrorEvent)=>{if(!/ResizeObserver/.test(e.message))setM(e.message)};

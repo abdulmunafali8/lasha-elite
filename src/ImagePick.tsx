@@ -103,12 +103,14 @@ return createPortal(<div role="dialog" style={{position:"fixed",inset:0,zIndex:9
 
 export default function ImagePick({label,hint,file,onFile,onErr,current,round}:{label:string;hint:string;file:File|null;onFile:(f:File|null)=>void;onErr:(s:string)=>void;current?:string;round?:boolean}){
 const {t}=useLang();
-const [url,setUrl]=useState<string|undefined>(current);const [crop,setCrop]=useState<string|null>(null);const [open,setOpen]=useState(false);const [lib,setLib]=useState(false);
+const [url,setUrl]=useState<string|undefined>(current);const [crop,setCrop]=useState<string|null>(null);const [open,setOpen]=useState(false);const [lib,setLib]=useState(false);const [clubs,setClubs]=useState<{n:string;u:string}[]>([]);
 const cam=useRef<HTMLInputElement>(null);const gal=useRef<HTMLInputElement>(null);
 useEffect(()=>{if(!file){setUrl(current);return}const u=URL.createObjectURL(file);setUrl(u);return()=>URL.revokeObjectURL(u)},[file,current]);
 const n=round?PAL.length:COV.length;
 const thumbs=useMemo(()=>lib?Array.from({length:n},(_,i)=>(round?drawLogo(i,120):drawCover(i,360)).toDataURL("image/png")):[],[lib,round,n]);
+useEffect(()=>{if(lib&&round&&!clubs.length)void import("./teamLogos").then(m=>setClubs(m.CLUBS))},[lib,round,clubs.length]);
 const done=()=>{setOpen(false);setLib(false)};
+const pickClub=(u:string)=>{const im=new Image();im.onload=()=>{const S=256,c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d")!;x.fillStyle="#fff";x.fillRect(0,0,S,S);x.imageSmoothingQuality="high";const k=Math.min(S*.8/im.width,S*.8/im.height);const w=im.width*k,h=im.height*k;x.drawImage(im,(S-w)/2,(S-h)/2,w,h);c.toBlob(b=>{if(b){onFile(new File([b],"club.png",{type:"image/png"}));done()}},"image/png")};im.src=u};
 const pick=async(e:ChangeEvent<HTMLInputElement>)=>{const f=e.target.files?.[0];e.target.value="";if(!f)return;
 if(!f.type.startsWith("image/")){onErr("imgBad");return}const g=await shrink(f);if(!g){onErr("imgBad");return}done();setCrop(URL.createObjectURL(g))};
 const closeCrop=()=>{if(crop)URL.revokeObjectURL(crop);setCrop(null)};
@@ -124,6 +126,6 @@ return(<>
 <button type="button" className="irow" onClick={()=>gal.current?.click()}><Ic d={P.gallery}/><span>{t.gallery}</span></button>
 <button type="button" className="irow" onClick={()=>setLib(true)}><Ic d={P.library}/><span>{t.imgLib}</span></button></>
 :<><div className="ihead"><button type="button" className="irow" aria-label="Back" onClick={()=>setLib(false)}><Ic d={P.back}/></button><h3>{t.imgLib}</h3></div>
-<div className={"igrid"+(round?"":" wide")}>{thumbs.map((u,i)=><button key={i} type="button" className={"ith"+(round?" r":" wide")} onClick={()=>pickLib(i)}><img src={u} alt=""/></button>)}</div></>}
+<div className={"igrid"+(round?"":" wide")}>{round&&clubs.map(c=><button key={c.n} type="button" className="ith r" aria-label={c.n} title={c.n} onClick={()=>pickClub(c.u)}><img src={c.u} alt={c.n} style={{objectFit:"contain",padding:"14%",background:"#fff",boxSizing:"border-box"}}/></button>)}{thumbs.map((u,i)=><button key={i} type="button" className={"ith"+(round?" r":" wide")} onClick={()=>pickLib(i)}><img src={u} alt=""/></button>)}</div></>}
 </div></div>,document.body)}
 </>)}

@@ -1,20 +1,3 @@
-/* Open-link dialog */
-.lk-wrap{position:fixed;inset:0;z-index:90;background:rgba(3,8,20,.62);display:grid;place-items:center;padding:20px}
-.lk{width:100%;max-width:440px;background:#0f1a33;color:#fff;border:1px solid #243456;border-radius:28px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
-.lk-top{display:flex;justify-content:space-between;align-items:center}
-.lk-ic{width:52px;height:52px;border-radius:16px;background:#12285c;display:grid;place-items:center;color:#dbe4ff}
-.lk-x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:#c9d4f0;display:grid;place-items:center;cursor:pointer}
-.lk h2{margin:16px 0 6px;font-size:1.7rem;font-weight:800}
-.lk p{margin:0 0 16px;color:#b9c4e0;line-height:1.5;font-weight:600}
-.lk-in{display:flex;align-items:center;gap:12px;padding:0 16px;height:58px;border:1px solid #2a3b60;border-radius:20px;color:#9fb0d6}
-.lk-in:focus-within{border-color:#5b7bd6}.lk-in.bad{border-color:#e5484d}
-.lk-in input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:1.1rem}
-.lk-in input::placeholder{color:#7f90b8}
-.lk-err{margin-top:8px;color:#ff8a8f;font-weight:700}
-.lk-btns{display:flex;gap:12px;margin-top:18px}
-.lk-btns button{flex:1;height:54px;border-radius:18px;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-.lk-c{background:none;border:1px solid #2a3b60;color:#fff}
-.lk-o{background:#14275b;border:0;color:#fff}
 /* Desktop layout (>=1024px): permanent sidebar + content card. Phones are unchanged. */
 @media (min-width:1024px){
 .app.desk{max-width:none;margin:0;box-shadow:none;background:var(--bg);height:100vh;height:100dvh;padding:28px 32px;box-sizing:border-box;position:relative;overflow:hidden}

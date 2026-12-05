@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import {Stage,Round,Match} from "./types";
+import {drawPoster} from "./fixturePoster";
 type Props={name:string;stages:Stage[];rounds:Round[];matches:Match[];stageId:string;roundId:string;color?:string;coverUrl?:string;t:Record<string,string>;onClose:()=>void;onMsg:(s:string)=>void};
 type Lg={homeLogo?:string|null;awayLogo?:string|null};
 const SIZES={STORIES:[1080,1920],SQUAD:[1080,1080],FEED:[1080,1350],DYNAMIC:[1080,0]} as const;
@@ -37,6 +38,7 @@ const draw=async(c:HTMLCanvasElement,off:()=>boolean)=>{
 const [CW,CH]=SIZES[wk];const n=list.length;const covImg=cov?await load(coverUrl):null;
 const imgs=await Promise.all(list.map(async m=>[await load((m as Match&Lg).homeLogo),await load((m as Match&Lg).awayLogo)] as const));
 if(off())return;
+if(ty==="2"||ty==="3"){drawPoster(c,{theme:ty==="3"?"gold":"night",w:CW,h:CH,title:tt,round:rt,showTitle:showT,showRound:showR,abbr:ab,brand:"LASHA ELITE",rows:list.map((m,i)=>({home:String(m.homeName||t.tbd),away:String(m.awayName||t.tbd),homeImg:imgs[i][0],awayImg:imgs[i][1],done:m.status==="done",hs:m.homeScore??0,as:m.awayScore??0}))});return}
 const bgc=/^#[0-9a-f]{6}$/i.test(bg)?bg:"#ffffff";const k=parseInt(bgc.slice(1),16);const light=(0.299*(k>>16)+0.587*((k>>8)&255)+0.114*(k&255))/255>0.55;
 const fg=light?"#333333":"#ffffff",ln=light?"#e4e4e4":"rgba(255,255,255,.28)",gr=light?"#9a9a9a":"#cfd6e6";
 const covH=covImg?280:0;const top=covH+30+(showT?60:0)+(showR?46:0)+14;
@@ -81,8 +83,8 @@ return<div className="exfull"><header className="ch"><div className="chr"><butto
 <div className="wseg">{(Object.keys(SIZES) as WK[]).map(k=><button key={k} type="button" className={wk===k?"on":""} onClick={()=>setWk(k)}>{wk===k?"✓ ":""}{k}</button>)}</div>
 <div className="drow"><input type="checkbox" checked={showT} onChange={e=>setShowT(e.target.checked)}/><label className="fl"><span>{t.exTitle}</span><input value={tt} onChange={e=>setTt(e.target.value)}/></label></div>
 <div className="drow"><input type="checkbox" checked={showR} onChange={e=>setShowR(e.target.checked)}/><label className="fl"><span>{t.exTitle}</span><input value={rt} onChange={e=>setRt(e.target.value)}/></label></div>
-<label className="srow"><span>{t.exBg}</span><input type="color" value={/^#[0-9a-f]{6}$/i.test(bg)?bg:"#172B59"} onChange={e=>setBg(e.target.value)}/></label>
-<label className="srow"><span>{t.cover}</span><input type="checkbox" checked={cov} disabled={!coverUrl} onChange={e=>setCov(e.target.checked)}/></label>
+{ty==="1"&&<><label className="srow"><span>{t.exBg}</span><input type="color" value={/^#[0-9a-f]{6}$/i.test(bg)?bg:"#172B59"} onChange={e=>setBg(e.target.value)}/></label>
+<label className="srow"><span>{t.cover}</span><input type="checkbox" checked={cov} disabled={!coverUrl} onChange={e=>setCov(e.target.checked)}/></label></>}
 <label className="srow"><span>{t.exAbbr}</span><input type="checkbox" checked={ab} onChange={e=>setAb(e.target.checked)}/></label>
 <button className="btn" onClick={download}>{t.exDl}</button></div>
 {sd&&<div className="exscrim" onClick={()=>setSd(false)}><div className="shd" role="dialog" onClick={e=>e.stopPropagation()}><button type="button" onClick={doOpen}>{t.exOpen}</button><button type="button" onClick={doShare}>{t.share}</button></div></div>}</div>}

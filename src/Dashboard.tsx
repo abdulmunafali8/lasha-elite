@@ -1,7 +1,9 @@
-import {useEffect,useMemo,useState} from "react";
+import {useCallback,useEffect,useMemo,useState} from "react";
 import {onAuthStateChanged,signOut,User} from "firebase/auth";
 import {collection,doc,getDoc,query,where,orderBy,limit} from "firebase/firestore";
 import "./desktop.css";
+import OpenLinkDialog from "./OpenLinkDialog";
+import {resolveAppLink} from "./appLink";
 import {auth,db} from "./firebase";import {useLang} from "./i18n";import {useLive} from "./hooks";
 import "./sheetStyles";import {SUPPORT} from "./support";import {Competition,Organizer,Activity} from "./types";import {getTheme,setTheme,Theme} from "./theme";
 
@@ -17,7 +19,7 @@ const Item=({d,label,href,onClick,badge,on}:{d:string;label:string;href?:string;
 const cn="ditem"+(on?" on":"");return href?<a className={cn} href={href} onClick={onClick}>{body}</a>:<button type="button" className={cn} onClick={onClick}>{body}</button>};
 
 export default function Dashboard(){
-const {t,toggle,lang}=useLang();const [user,setUser]=useState<User|null>(null);const [photo,setPhoto]=useState("");const [q,setQ]=useState("");const [region,setRegion]=useState(()=>{try{return localStorage.getItem("region")||"NG"}catch{return"NG"}});const [menu,setMenu]=useState(false);const [dlg,setDlg]=useState<""|"contacts"|"loc"|"theme"|"link">("");const [moreO,setMoreO]=useState(false);const [fs,setFs]=useState(false);const [lv,setLv]=useState("");const [le,setLe]=useState(false);
+const {t,toggle,lang}=useLang();const [user,setUser]=useState<User|null>(null);const [photo,setPhoto]=useState("");const [q,setQ]=useState("");const [region,setRegion]=useState(()=>{try{return localStorage.getItem("region")||"NG"}catch{return"NG"}});const [menu,setMenu]=useState(false);const [dlg,setDlg]=useState<""|"contacts"|"loc"|"theme"|"link">("");const [moreO,setMoreO]=useState(false);const [fs,setFs]=useState(false);const [lv,setLv]=useState("");const [le,setLe]=useState(false);const closeLink=useCallback(()=>setDlg(""),[]);
 const [flt,setFlt]=useState<Flt>(()=>{try{return {...DEF,...JSON.parse(localStorage.getItem("dflt")||"{}")}}catch{return DEF}});const [dr,setDr]=useState<Flt>(DEF);const [theme,setThemeS]=useState<Theme>(getTheme());const [isAdmin,setIsAdmin]=useState(false);const [ci,setCi]=useState(0);const [wide,setWide]=useState(()=>typeof matchMedia!=="undefined"&&matchMedia("(min-width:1024px)").matches);
 useEffect(()=>{if(typeof matchMedia==="undefined")return;const mq=matchMedia("(min-width:1024px)");const f=()=>setWide(mq.matches);f();mq.addEventListener("change",f);return()=>mq.removeEventListener("change",f)},[]);
 useEffect(()=>onAuthStateChanged(auth,async u=>{setUser(u);setIsAdmin(false);setPhoto("");if(u){try{const d=(await getDoc(doc(db,"users",u.uid))).data();setIsAdmin(d?.role==="superadmin");setPhoto(typeof d?.photoURL==="string"?d.photoURL:"")}catch{}}}),[]);
@@ -32,9 +34,7 @@ const unread=nots.d.filter(n=>(n.createdAt?.toMillis()??0)>seen).length;
 const close=()=>setMenu(false);const go=(id:string)=>{setMenu(false);setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth"}),60)};
 const ha=lang==="ha";const LK=ha?{h:"Buɗe link",sub:"Manna link ɗin gasa, mai shirya ko rajistar ƙungiya da aka aiko maka.",ph:"Link",open:"Buɗe",bad:"Link ɗin bai dace ba"}:{h:"Open link",sub:"Paste the link to a championship, organizer or team registration shared with you.",ph:"Link",open:"Open",bad:t.linkBad};
 const openLink=()=>{setMenu(false);setLv("");setLe(false);setDlg("link")};
-const goLink=()=>{const v=lv.trim();if(!v)return;const hs=v.includes("#")?v.slice(v.indexOf("#")):"";const m=hs.match(/^#\/(competition|organizer|join)\/([^/?#\s]+)/);const sc=hs.match(/^#\/c\/([A-Za-z0-9]+)/);let to="";
-if(m)to=`#/${m[1]}/${m[2]}`;else if(sc)to=`#/c/${sc[1].toLowerCase()}`;else if(/^[A-Za-z0-9]{15,}$/.test(v))to=`#/competition/${v}`;else if(/^[A-Za-z0-9]{6}$/.test(v))to=`#/c/${v.toLowerCase()}`;
-if(!to){setLe(true);return}setDlg("");location.hash=to};
+const goLink=()=>{const to=resolveAppLink(lv);if(!to){setLe(true);return}setDlg("");location.hash=to};
 const nm=(user?.displayName||user?.email||"").trim();const ini=nm?nm.slice(0,2).toUpperCase():"?";
 const f=(s:string)=>s.toLowerCase().includes(q.toLowerCase());
 const okf=(c:unknown)=>{const z=c as {country?:string;lang?:string};return(!flt.c||!z.country||z.country===flt.cv)&&(!flt.l||!z.lang||z.lang===flt.lv)};
@@ -92,13 +92,7 @@ return(<div className={"app"+(wide?" desk":"")}>
 <h3 className="fl-h">{t.flKind}</h3><div className="fl-chips">{(["all","pub","org"] as const).map(k=><button type="button" key={k} className={"fl-chip"+(dr.k===k?" on":"")} onClick={()=>setDr({...dr,k})}>{k==="all"?t.flAllC:k==="pub"?t.flPub:t.orgsShort}</button>)}</div>
 <div className="fl-acts"><button type="button" onClick={()=>{setFlt(DEF);try{localStorage.removeItem("dflt")}catch{/* babu ajiya */}setFs(false)}}>{t.flClear}</button><button type="button" className="go" onClick={()=>{setFlt(dr);try{localStorage.setItem("dflt",JSON.stringify(dr))}catch{/* babu ajiya */}setFs(false)}}>{t.save}</button></div>
 </div></div>}
-{dlg==="link"&&<div className="lk-wrap" onClick={()=>setDlg("")}><div className="lk" role="dialog" aria-label={LK.h} onClick={e=>e.stopPropagation()}>
-<div className="lk-top"><span className="lk-ic"><Ico d={IC.link}/></span><button type="button" className="lk-x" aria-label={t.cancel} onClick={()=>setDlg("")}><Ico d="M6 6l12 12M18 6L6 18"/></button></div>
-<h2>{LK.h}</h2><p>{LK.sub}</p>
-<label className={"lk-in"+(le?" bad":"")}><Ico d={IC.link}/><input autoFocus value={lv} placeholder={LK.ph} inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} onChange={e=>{setLv(e.target.value);setLe(false)}} onKeyDown={e=>{if(e.key==="Enter")goLink();if(e.key==="Escape")setDlg("")}}/></label>
-{le&&<div className="lk-err" role="alert">{LK.bad}</div>}
-<div className="lk-btns"><button type="button" className="lk-c" onClick={()=>setDlg("")}>{t.cancel}</button><button type="button" className="lk-o" onClick={goLink}>{LK.open}<Ico d="M5 12h14M13 6l6 6-6 6"/></button></div>
-</div></div>}
+{dlg==="link"&&<OpenLinkDialog title={LK.h} sub={LK.sub} placeholder={LK.ph} cancel={t.cancel} open={LK.open} value={lv} error={le?LK.bad:""} onChange={v=>{setLv(v);setLe(false)}} onClose={closeLink} onSubmit={goLink}/>}
 {dlg==="theme"&&<div className="sh-wrap" onClick={()=>setDlg("")}><div className="sh-sheet" role="dialog" aria-label={t.appTheme} onClick={e=>e.stopPropagation()}>
 <h2 className="th-h">{t.appTheme}</h2><p className="sh-sub">{t.themeSub}</p>
 {([["system",t.themeSystem,t.themeSystemD,"M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"],["light",t.themeLight,t.themeLightD,"M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"],["dark",t.themeDark,t.themeDarkD,"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"]] as [Theme,string,string,string][]).map(([k,n,s,d])=><button type="button" key={k} className={"th-opt"+(theme===k?" on":"")} onClick={()=>{setTheme(k);setThemeS(k);setDlg("")}}><Ico d={d}/><span><b>{n}</b><small>{s}</small></span>{theme===k&&<i className="th-ck">✓</i>}</button>)}

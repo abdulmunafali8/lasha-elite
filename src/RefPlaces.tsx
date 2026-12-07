@@ -40,3 +40,10 @@ export function PlacesEditor({cid,t}:{cid:string;t:Record<string,string>}){
   {list.map(x=><div className="rp-row" key={x.id}><div className="g"><b>{x.name}</b>{x.address&&<small>{x.address}</small>}</div>
    <button type="button" className="ib sm" onClick={()=>edit(x)} aria-label={t.rename}>✎</button><button type="button" className="ib sm" onClick={()=>del(x)} aria-label={t.del}>✕</button></div>)}
  </div>}
+
+/* Suggestions for the match sheet: datalist + quick-add chips. It has its own hooks so the sheet itself stays untouched. */
+export function RefPick({base,have,ha,onPick}:{base:string;have:string[];ha:boolean;onPick:(name:string,role?:string)=>void}){
+ const list=useLive<Ref>(useMemo(()=>query(collection(db,base,"referees"),orderBy("name")),[base])).d;
+ if(!list.length)return null;
+ return<><datalist id="lp-refs">{list.map(r=><option key={r.id} value={r.name}/>)}</datalist>
+  <div className="ms-chips">{list.filter(r=>!have.some(h=>h.startsWith(r.name))).map(r=><button type="button" key={r.id} className="btn sm ghost" onClick={()=>onPick(r.name,r.role)}>+ {r.name}{r.role?` · ${roleLabel(r.role,ha)}`:""}</button>)}</div></>}

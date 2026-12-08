@@ -19,7 +19,7 @@ x.fillStyle="#10224d";x.font=`800 ${Math.round(r*0.8)}px ${FONT}`;x.textAlign="c
 export default function ExportMatches({name,stages,rounds,matches,stageId,roundId,coverUrl,t,onClose,onMsg,kind="matches",players,gid,groupName}:Props){
 const [step,setStep]=useState<"menu"|"scope"|"image">("menu");const [scope,setScope]=useState<"stage"|"round">(roundId?"round":"stage");
 const [wk,setWk]=useState<WK>("DYNAMIC");const [showT,setShowT]=useState(true);const [tt,setTt]=useState(name);const [showR,setShowR]=useState(true);const [rt,setRt]=useState("");
-const [sd,setSd]=useState(false);const [ty,setTy]=useState<"1"|"2"|"3">("1");const [bg,setBg]=useState("#ffffff");const [cov,setCov]=useState(false);const [ab,setAb]=useState(false);
+const [sd,setSd]=useState(false);const [ty,setTy]=useState<"1"|"2"|"3">("1");const [bg,setBg]=useState(kind==="table"?"#15275a":"#ffffff");const [cov,setCov]=useState(false);const [ab,setAb]=useState(false);
 const cv=useRef<HTMLCanvasElement>(null);const cache=useRef(new Map<string,HTMLImageElement|null>());
 const stage=stages.find(s=>s.id===stageId);const round=rounds.find(r=>r.id===roundId);
 const rn=(rid:string)=>rounds.find(r=>r.id===rid)?.name??"";const ri=(rid:string)=>rounds.findIndex(r=>r.id===rid);
@@ -27,7 +27,7 @@ const all=matches.filter(m=>m.stageId===stageId).sort((a,b)=>ri(a.roundId)-ri(b.
 const list=scope==="round"?all.filter(m=>m.roundId===roundId):all;
 const rows=kind==="table"?standings((players??[]).filter(p=>!gid||p.groupId===gid),all.filter(m=>!gid||m.groupId===gid)):[];
 const label=kind==="table"?[stage?.name,groupName].filter(Boolean).join(" · "):scope==="round"?round?.name??"":stage?.name??"";
-const HEAD=["PTS","MP","W","D","L","GF","GA","GD"];const nums=(r:(typeof rows)[number])=>[r.pts,r.mp,r.w,r.d,r.l,r.gf,r.ga,r.gd];
+const HEAD=["Pts","MP","W","D","L","F","A","GD","%"];const nums=(r:(typeof rows)[number])=>[r.pts,r.mp,r.w,r.d,r.l,r.gf,r.ga,r.gd,r.mp?Math.round(r.pts/(r.mp*3)*100):0];
 const tableRows=()=>`<meta charset="utf-8"><table border="1" cellpadding="6" style="border-collapse:collapse;font-family:sans-serif"><caption><b>${esc(name)} - ${esc(label)}</b></caption><tr><th>#</th><th>Team</th>${HEAD.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td>${nums(r).map(v=>`<td align="center">${v}</td>`).join("")}</tr>`).join("")}</table>`;
 useEffect(()=>{setRt(label)},[label]);
 const table=()=>kind==="table"?tableRows():`<meta charset="utf-8"><table border="1" cellpadding="6" style="border-collapse:collapse;font-family:sans-serif"><caption><b>${esc(name)} - ${esc(stage?.name)}</b></caption><tr><th>${esc(t.round)}</th><th>${esc(t.homeP)}</th><th>Score</th><th>${esc(t.awayP)}</th></tr>${all.map(m=>`<tr><td>${esc(rn(m.roundId))}</td><td>${esc(m.homeName)}</td><td align="center">${esc(score(m))}</td><td>${esc(m.awayName)}</td></tr>`).join("")}</table>`;
@@ -40,30 +40,35 @@ const drawTable=async(c:HTMLCanvasElement,off:()=>boolean)=>{
 const [CW,CH]=SIZES[wk];const n=rows.length;const covImg=cov?await load(coverUrl):null;
 const imgs=await Promise.all(rows.map(r=>load(r.logoUrl)));
 if(off())return;
-const bgc=/^#[0-9a-f]{6}$/i.test(bg)?bg:"#ffffff";const k=parseInt(bgc.slice(1),16);const light=(0.299*(k>>16)+0.587*((k>>8)&255)+0.114*(k&255))/255>0.55;
-const fg=light?"#333333":"#ffffff",ln=light?"#e4e4e4":"rgba(255,255,255,.28)",gr=light?"#8a8a8a":"#cfd6e6";
-const covH=covImg?280:0;const top=covH+30+(showT?60:0)+(showR?46:0)+14;const hdrH=64;
-const rowH=CH?Math.max(56,Math.min(110,Math.floor((CH-top-hdrH-20)/Math.max(n,1)))):ty==="2"?72:84;
-const H=CH||top+hdrH+Math.max(n,1)*rowH+30;c.width=CW;c.height=H;
+const bgc=/^#[0-9a-f]{6}$/i.test(bg)?bg:"#15275a";const kk=parseInt(bgc.slice(1),16);const barLight=(0.299*(kk>>16)+0.587*((kk>>8)&255)+0.114*(kk&255))/255>0.6;
+const s=CW/800,P=(v:number)=>v*s;
+const covH=covImg?P(220):0,barH=showT?P(46):0,cardTop=covH+barH;
+const rowsTop=cardTop+P(71);
+const pitch=CH?Math.max(P(32),Math.min(P(70),Math.floor((CH-rowsTop-P(28))/Math.max(n,1)))):P(41);
+const rh=pitch*0.855;const H=CH||Math.ceil(rowsTop+Math.max(n,1)*pitch+P(28));c.width=CW;c.height=H;
 const x=c.getContext("2d");if(!x)return;
-x.fillStyle=bgc;x.fillRect(0,0,CW,H);
-if(covImg){const s=Math.max(CW/covImg.width,covH/covImg.height);const w=covImg.width*s,h=covImg.height*s;x.save();x.beginPath();x.rect(0,0,CW,covH);x.clip();x.drawImage(covImg,(CW-w)/2,(covH-h)/2,w,h);x.restore()}
-x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle=fg;let y=covH+30;
-if(showT){y+=46;x.font=`600 48px ${FONT}`;x.fillText(tt,CW/2,y,CW-60);y+=14}
-if(showR){y+=32;x.font=`700 32px ${FONT}`;x.fillText(rt.toUpperCase(),CW/2,y,CW-60);y+=14}
-const colW=64,start=CW-24-8*colW;
-x.fillStyle=light?"rgba(0,0,0,.06)":"rgba(255,255,255,.1)";x.fillRect(0,top,CW,hdrH);
-x.fillStyle=gr;x.font=`700 24px ${FONT}`;x.textBaseline="middle";x.textAlign="center";x.fillText("#",44,top+hdrH/2);
-x.textAlign="left";x.fillText("TEAMS",150,top+hdrH/2);x.textAlign="center";HEAD.forEach((h,i)=>x.fillText(h,start+colW*(i+0.5),top+hdrH/2));
-const r0=Math.min(28,rowH*0.34),fs=Math.max(22,Math.min(30,Math.round(rowH*0.36)));
-x.strokeStyle=ln;x.lineWidth=2;
-rows.forEach((r,i)=>{const y0=top+hdrH+i*rowH,cy=y0+rowH/2;
-if(ty==="3"&&i%2===1){x.fillStyle=light?"rgba(0,0,0,.05)":"rgba(255,255,255,.08)";x.fillRect(0,y0,CW,rowH)}
-x.beginPath();x.moveTo(0,y0+rowH);x.lineTo(CW,y0+rowH);x.stroke();
-x.fillStyle=fg;x.textAlign="center";x.font=`600 ${fs}px ${FONT}`;x.fillText(String(i+1),44,cy);
-crest(x,112,cy,r0,r.name,imgs[i]);
-const nm=String(r.name||t.tbd);x.textAlign="left";x.font=`600 ${fs}px ${FONT}`;x.fillText(ab?abbr(nm):nm,156,cy,start-156-12);
-x.textAlign="center";nums(r).forEach((v,j)=>{x.font=j===0?`800 ${fs+2}px ${FONT}`:`500 ${fs}px ${FONT}`;x.fillStyle=j===0?fg:light?"#555":"#e6ebf7";x.fillText(String(v),start+colW*(j+0.5),cy)})});
+x.fillStyle="#ffffff";x.fillRect(0,0,CW,H);
+if(covImg){const k2=Math.max(CW/covImg.width,covH/covImg.height);const w=covImg.width*k2,h=covImg.height*k2;x.save();x.beginPath();x.rect(0,0,CW,covH);x.clip();x.drawImage(covImg,(CW-w)/2,(covH-h)/2,w,h);x.restore()}
+if(showT){x.fillStyle=bgc;x.fillRect(0,covH,CW,barH);x.fillStyle=barLight?"#14203f":"#ffffff";x.font=`700 ${P(22)}px ${FONT}`;x.textAlign="center";x.textBaseline="middle";x.fillText(tt,CW/2,covH+barH/2,CW-P(40))}
+x.strokeStyle="#dfe3ea";x.lineWidth=Math.max(1,s);x.strokeRect(0.5,cardTop,CW-1,H-cardTop-0.5);
+x.textBaseline="middle";x.textAlign="center";
+if(showR){x.fillStyle="#1c2a6e";x.font=`500 ${P(15)}px ${FONT}`;x.fillText((t.leaderboard.toUpperCase()+(rt?" · "+rt.toUpperCase():"")),CW/2,cardTop+P(28),CW-P(40))}
+const X0=P(17),RW=P(57),TX=P(74),NX=P(274),CWc=P(56.5);
+x.fillStyle="#1b1f3a";x.font=`700 ${P(14.5)}px ${FONT}`;
+x.fillText("Rank",X0+RW/2,cardTop+P(55));x.textAlign="left";x.fillText("TEAM",P(83),cardTop+P(55));x.textAlign="center";
+HEAD.forEach((h,j)=>x.fillText(h,NX+CWc*(j+0.5),cardTop+P(55)));
+const line="#e2e6ed";const shade=ty==="2"?"#ffffff":"#eaf3fa";
+rows.forEach((r,i)=>{const y0=rowsTop+i*pitch,cy=y0+rh/2;const zb=ty==="3"&&i%2===1?"#f4f7fb":"#ffffff";
+x.fillStyle=bgc;x.fillRect(X0,y0,RW,rh);
+x.fillStyle=zb;x.fillRect(TX,y0,NX-TX,rh);
+nums(r).forEach((v,j)=>{x.fillStyle=ty!=="2"&&ty!=="3"&&j%2===0?shade:zb;x.fillRect(NX+CWc*j,y0,CWc,rh)});
+x.strokeStyle=line;x.lineWidth=Math.max(1,s*0.8);x.beginPath();x.moveTo(TX,y0+0.5);x.lineTo(NX+CWc*9,y0+0.5);x.moveTo(TX,y0+rh);x.lineTo(NX+CWc*9,y0+rh);x.stroke();
+x.fillStyle=barLight?"#14203f":"#ffffff";x.font=`700 ${P(15)}px ${FONT}`;x.textAlign="center";x.fillText(String(i+1),X0+RW/2,cy);
+const cs=Math.min(P(30),rh*0.86),cx=P(84),im=imgs[i];
+if(im){const k3=Math.min(cs/im.width,cs/im.height);const w=im.width*k3,h=im.height*k3;x.drawImage(im,cx+(cs-w)/2,cy-h/2,w,h)}
+else{x.fillStyle="#eef1f6";x.fillRect(cx,cy-cs/2,cs,cs);x.fillStyle="#1c2a6e";x.font=`700 ${cs*0.4}px ${FONT}`;x.fillText(String(r.name||"?").slice(0,2).toUpperCase(),cx+cs/2,cy)}
+const nm=String(r.name||t.tbd);x.fillStyle="#222222";x.font=`500 ${P(15)}px ${FONT}`;x.textAlign="left";x.fillText(ab?abbr(nm):nm,P(121),cy,NX-P(121)-P(8));
+x.textAlign="center";nums(r).forEach((v,j)=>x.fillText(String(v),NX+CWc*(j+0.5),cy))});
 x.textBaseline="alphabetic"};
 const draw=async(c:HTMLCanvasElement,off:()=>boolean)=>{
 if(kind==="table")return drawTable(c,off);

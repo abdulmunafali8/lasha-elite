@@ -2,7 +2,7 @@ import {Fragment,useEffect,useMemo,useState} from "react";import {createPortal} 
 import {onAuthStateChanged,User} from "firebase/auth";
 import {collection,doc,query,orderBy,onSnapshot,addDoc,deleteDoc,updateDoc,writeBatch,serverTimestamp,arrayUnion,arrayRemove} from "firebase/firestore";
 import {auth,db} from "./firebase";import {useLang} from "./i18n";import {useLive} from "./hooks";
-import TeamPage from "./TeamPage";import Players from "./Players";import Generate from "./Generate";import Bracket from "./Bracket";import MatchSheet from "./MatchSheet";import Media from "./Media";import "./sheetStyles";import Messages from "./Messages";import ExportMatches from "./ExportMatches";import {Competition,Stage,Round,Match,Player} from "./types";import {standings,ranking} from "./standings";
+import TeamPage from "./TeamPage";import MatchView from "./MatchView";import Players from "./Players";import Generate from "./Generate";import Bracket from "./Bracket";import MatchSheet from "./MatchSheet";import Media from "./Media";import "./sheetStyles";import Messages from "./Messages";import ExportMatches from "./ExportMatches";import {Competition,Stage,Round,Match,Player} from "./types";import {standings,ranking} from "./standings";
 type Tab="home"|"games"|"table"|"ranking"|"videos";
 const TabIc=({k}:{k:Tab})=><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{k==="home"?<><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6.5 14v3a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-3"/></>
 :k==="games"?<><rect x="2.8" y="6" width="18.4" height="12" rx="3" strokeWidth="1.6"/><path d="M12 6v12" strokeWidth="1.6"/><circle cx="12" cy="12" r="2.1" strokeWidth="1.6"/><rect x="4.9" y="9.6" width="1.7" height="4.8" rx=".7" strokeWidth="1.4"/><rect x="17.4" y="9.6" width="1.7" height="4.8" rx=".7" strokeWidth="1.4"/></>
@@ -16,7 +16,7 @@ const Crest=({url,name}:{url?:string;name:string})=>url?<img src={url} alt="" lo
 
 export default function CompetitionPage({id}:{id:string}){
 const {t}=useLang();const [user,setUser]=useState<User|null>(null);const [c,setC]=useState<Competition&{status?:string;isPrivate?:boolean;color?:string;website?:string;subhead?:string;description?:string;location?:string;mode?:string}|null>(null);const [missing,setMissing]=useState(false);
-const [teamId,setTeamId]=useState("");const [tab,setTab]=useState<Tab>("home");const [stageId,setStageId]=useState("");const [roundId,setRoundId]=useState("");
+const [teamId,setTeamId]=useState("");const [viewId,setViewId]=useState("");const [tab,setTab]=useState<Tab>("home");const [stageId,setStageId]=useState("");const [roundId,setRoundId]=useState("");
 const [rk,setRk]=useState<"scorers"|"assists"|"penalties"|"gk">("scorers");const [rs,setRs]=useState("");
 const [adding,setAdding]=useState(false);const [gen,setGen]=useState(false);const [br,setBr]=useState(false);const [editing,setEditing]=useState("");const [msg,setMsg]=useState("");const [mo,setMo]=useState(false);const [ex,setEx]=useState(false);const [needP,setNeedP]=useState(false);const [tp,setTp]=useState(false);const [gp,setGp]=useState(false);const [rsOpen,setRsOpen]=useState(false);const [sheetId,setSheetId]=useState("");const [menuId,setMenuId]=useState("");const [tmId,setTmId]=useState("");const [tmH,setTmH]=useState("");const [tmA,setTmA]=useState("");
 useEffect(()=>onAuthStateChanged(auth,setUser),[]);
@@ -91,7 +91,7 @@ return<>{champBanner(champOf(stageId))}{done.length>0&&<><div className="rst"><d
 <button type="button" className="rsb" aria-expanded={rsOpen} onClick={()=>setRsOpen(!rsOpen)}><Ic d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" s={20}/>{t.sRound}<Ic d={rsOpen?"M6 15l6-6 6 6":"M6 9l6 6 6-6"} s={20}/></button>
 {rsOpen&&<div className="rsx"><div><span>{t.assists}</span><b>{sum(m=>(m.homeAssists??0)+(m.awayAssists??0))}</b></div><div><span>{t.penalties}</span><b>{sum(m=>(m.homePens??0)+(m.awayPens??0))}</b></div><div><span>{t.cs}</span><b>{sum(m=>(m.homeScore===0?1:0)+(m.awayScore===0?1:0))}</b></div><div><span>{t.sTop}</span><b>{Math.max(...done.map(m=>(m.homeScore??0)+(m.awayScore??0)))}</b></div></div>}</>}
 {list.map(m=>{const s=m.slot??0;const ko=!!m.ko&&!m.third&&(m.rIdx??0)<(m.total??0);const sib=ko&&list.some(x=>x.id!==m.id&&!x.third&&x.slot===(s^1));const mn=ko?mini(m):null;
-return<Fragment key={m.id}>{ko&&s%2===1&&!sib?mn:null}<MatchCard all={matches} m={m} owner={owner} open={editing===m.id} setOpen={o=>setEditing(o?m.id:"")} base={base} cid={id} t={t} onDel={()=>del(`${base}/matches/${m.id}`)} onErr={setMsg} hdr={hdr(m)} conn={ko?(s%2===0?"cdn":"cup"):""} fin={!!m.ko&&(m.rIdx??0)===(m.total??0)} end={ko&&(s%2===1||!sib)} onSheet={()=>setSheetId(m.id)} onMenu={()=>setMenuId(m.id)}/>{ko&&s%2===0?mn:null}</Fragment>})}</>})()}
+return<Fragment key={m.id}>{ko&&s%2===1&&!sib?mn:null}<MatchCard all={matches} m={m} owner={owner} open={editing===m.id} setOpen={o=>setEditing(o?m.id:"")} base={base} cid={id} t={t} onDel={()=>del(`${base}/matches/${m.id}`)} onErr={setMsg} hdr={hdr(m)} conn={ko?(s%2===0?"cdn":"cup"):""} fin={!!m.ko&&(m.rIdx??0)===(m.total??0)} end={ko&&(s%2===1||!sib)} onSheet={()=>setViewId(m.id)} onMenu={()=>setMenuId(m.id)}/>{ko&&s%2===0?mn:null}</Fragment>})}</>})()}
 {roundId&&!matches.some(m=>m.roundId===roundId)&&<p className="muted">{t.noMatches}</p>}
 
 </section>}
@@ -122,8 +122,9 @@ return createPortal(<div className="mm-wrap" onClick={close}><div className="mm-
 <label>{t.homeP}<select value={tmH} onChange={e=>setTmH(e.target.value)} style={{width:"100%"}}><option value=""/>{players.filter(p=>p.id!==tmA).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
 <label>{t.awayP}<select value={tmA} onChange={e=>setTmA(e.target.value)} style={{width:"100%"}}><option value=""/>{players.filter(p=>p.id!==tmH).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
 <div className="r"><button className="btn sm ghost" onClick={close}>{t.cancel}</button><button className="btn sm" onClick={go}>{t.save}</button></div></div></div>,document.body)})()}
-{sheetId&&(()=>{const sm=matches.find(q=>q.id===sheetId);return sm?<MatchSheet m={sm} all={matches} players={players} base={base} owner={owner} t={t} onClose={()=>setSheetId("")} onErr={setMsg} closeMatch={(hn,an)=>closeMatch({all:matches,base,cid:id,t},sm,hn,an,[sm.homeAssists??0,sm.awayAssists??0,sm.homePens??0,sm.awayPens??0])}/>:null})()}
-{teamId&&(()=>{const tm=players.find(p=>p.id===teamId);return tm?<TeamPage team={tm} matches={matches} groups={groups} t={t} onClose={()=>setTeamId("")} onMatch={mid=>{setTeamId("");setSheetId(mid)}}/>:null})()}
+{sheetId&&(()=>{const sm=matches.find(q=>q.id===sheetId);return sm?<MatchSheet m={sm} all={matches} players={players} base={base} owner={owner} t={t} onClose={()=>setSheetId("")} onDetails={()=>setViewId(sm.id)} onErr={setMsg} closeMatch={(hn,an)=>closeMatch({all:matches,base,cid:id,t},sm,hn,an,[sm.homeAssists??0,sm.awayAssists??0,sm.homePens??0,sm.awayPens??0])}/>:null})()}
+{teamId&&(()=>{const tm=players.find(p=>p.id===teamId);return tm?<TeamPage team={tm} matches={matches} groups={groups} t={t} onClose={()=>setTeamId("")} onMatch={mid=>{setTeamId("");setViewId(mid)}}/>:null})()}
+{viewId&&(()=>{const vm=matches.find(q=>q.id===viewId);return vm?<MatchView m={vm} players={players} sub={c.name} t={t} onClose={()=>setViewId("")}/>:null})()}
 {ex&&<ExportMatches name={c.name} stages={stages} rounds={rounds} matches={matches} stageId={stageId} roundId={roundId} color={c.color} coverUrl={c.coverUrl} t={t} onClose={()=>setEx(false)} onMsg={setMsg}/>}
 </div>)}
 

@@ -45,7 +45,7 @@ const s=CW/800,P=(v:number)=>v*s;
 const covH=covImg?P(220):0,barH=showT?P(46):0,cardTop=covH+barH;
 const rowsTop=cardTop+P(71);
 const pitch=CH?Math.max(P(32),Math.min(P(70),Math.floor((CH-rowsTop-P(28))/Math.max(n,1)))):P(41);
-const rh=pitch*0.855;const H=CH||Math.ceil(rowsTop+Math.max(n,1)*pitch+P(28));c.width=CW;c.height=H;
+const rh=pitch*0.855;const H=Math.max(CH,Math.ceil(rowsTop+Math.max(n,1)*pitch+P(28)));c.width=CW;c.height=H;
 const x=c.getContext("2d");if(!x)return;
 x.fillStyle="#ffffff";x.fillRect(0,0,CW,H);
 if(covImg){const k2=Math.max(CW/covImg.width,covH/covImg.height);const w=covImg.width*k2,h=covImg.height*k2;x.save();x.beginPath();x.rect(0,0,CW,covH);x.clip();x.drawImage(covImg,(CW-w)/2,(covH-h)/2,w,h);x.restore()}

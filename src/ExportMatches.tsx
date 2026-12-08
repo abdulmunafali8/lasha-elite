@@ -1,7 +1,6 @@
 import {useEffect,useRef,useState} from "react";
-import {Stage,Round,Match} from "./types";
-import {drawPoster} from "./fixturePoster";
-type Props={name:string;stages:Stage[];rounds:Round[];matches:Match[];stageId:string;roundId:string;color?:string;coverUrl?:string;t:Record<string,string>;onClose:()=>void;onMsg:(s:string)=>void};
+import {Stage,Round,Match,Player} from "./types";import {standings} from "./standings";
+type Props={name:string;stages:Stage[];rounds:Round[];matches:Match[];stageId:string;roundId:string;color?:string;coverUrl?:string;t:Record<string,string>;onClose:()=>void;onMsg:(s:string)=>void;kind?:"matches"|"table";players?:Player[];gid?:string;groupName?:string};
 type Lg={homeLogo?:string|null;awayLogo?:string|null};
 const SIZES={STORIES:[1080,1920],SQUAD:[1080,1080],FEED:[1080,1350],DYNAMIC:[1080,0]} as const;
 type WK=keyof typeof SIZES;
@@ -17,7 +16,7 @@ if(im){const s=Math.min(2*r*1.1/im.width,2*r*1.1/im.height);const w=im.width*s,h
 x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.closePath();x.clip();x.fillStyle="#e1e8f7";x.fillRect(cx-r,cy-r,2*r,2*r);
 x.fillStyle="#10224d";x.font=`800 ${Math.round(r*0.8)}px ${FONT}`;x.textAlign="center";x.textBaseline="middle";x.fillText(abbr(nm).slice(0,2),cx,cy);x.restore()};
 
-export default function ExportMatches({name,stages,rounds,matches,stageId,roundId,coverUrl,t,onClose,onMsg}:Props){
+export default function ExportMatches({name,stages,rounds,matches,stageId,roundId,coverUrl,t,onClose,onMsg,kind="matches",players,gid,groupName}:Props){
 const [step,setStep]=useState<"menu"|"scope"|"image">("menu");const [scope,setScope]=useState<"stage"|"round">(roundId?"round":"stage");
 const [wk,setWk]=useState<WK>("DYNAMIC");const [showT,setShowT]=useState(true);const [tt,setTt]=useState(name);const [showR,setShowR]=useState(true);const [rt,setRt]=useState("");
 const [sd,setSd]=useState(false);const [ty,setTy]=useState<"1"|"2"|"3">("1");const [bg,setBg]=useState("#ffffff");const [cov,setCov]=useState(false);const [ab,setAb]=useState(false);
@@ -26,19 +25,51 @@ const stage=stages.find(s=>s.id===stageId);const round=rounds.find(r=>r.id===rou
 const rn=(rid:string)=>rounds.find(r=>r.id===rid)?.name??"";const ri=(rid:string)=>rounds.findIndex(r=>r.id===rid);
 const all=matches.filter(m=>m.stageId===stageId).sort((a,b)=>ri(a.roundId)-ri(b.roundId));
 const list=scope==="round"?all.filter(m=>m.roundId===roundId):all;
-const label=scope==="round"?round?.name??"":stage?.name??"";
+const rows=kind==="table"?standings((players??[]).filter(p=>!gid||p.groupId===gid),all.filter(m=>!gid||m.groupId===gid)):[];
+const label=kind==="table"?[stage?.name,groupName].filter(Boolean).join(" · "):scope==="round"?round?.name??"":stage?.name??"";
+const HEAD=["PTS","MP","W","D","L","GF","GA","GD"];const nums=(r:(typeof rows)[number])=>[r.pts,r.mp,r.w,r.d,r.l,r.gf,r.ga,r.gd];
+const tableRows=()=>`<meta charset="utf-8"><table border="1" cellpadding="6" style="border-collapse:collapse;font-family:sans-serif"><caption><b>${esc(name)} - ${esc(label)}</b></caption><tr><th>#</th><th>Team</th>${HEAD.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td>${nums(r).map(v=>`<td align="center">${v}</td>`).join("")}</tr>`).join("")}</table>`;
 useEffect(()=>{setRt(label)},[label]);
-const table=()=>`<meta charset="utf-8"><table border="1" cellpadding="6" style="border-collapse:collapse;font-family:sans-serif"><caption><b>${esc(name)} - ${esc(stage?.name)}</b></caption><tr><th>${esc(t.round)}</th><th>${esc(t.homeP)}</th><th>Score</th><th>${esc(t.awayP)}</th></tr>${all.map(m=>`<tr><td>${esc(rn(m.roundId))}</td><td>${esc(m.homeName)}</td><td align="center">${esc(score(m))}</td><td>${esc(m.awayName)}</td></tr>`).join("")}</table>`;
+const table=()=>kind==="table"?tableRows():`<meta charset="utf-8"><table border="1" cellpadding="6" style="border-collapse:collapse;font-family:sans-serif"><caption><b>${esc(name)} - ${esc(stage?.name)}</b></caption><tr><th>${esc(t.round)}</th><th>${esc(t.homeP)}</th><th>Score</th><th>${esc(t.awayP)}</th></tr>${all.map(m=>`<tr><td>${esc(rn(m.roundId))}</td><td>${esc(m.homeName)}</td><td align="center">${esc(score(m))}</td><td>${esc(m.awayName)}</td></tr>`).join("")}</table>`;
 const doPrint=()=>{const f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.appendChild(f);const d=f.contentWindow?.document;if(!d)return;d.open();d.write(`<!doctype html><title>${esc(name)}</title>${table()}`);d.close();setTimeout(()=>{f.contentWindow?.focus();f.contentWindow?.print();setTimeout(()=>f.remove(),3000)},300);onClose()};
 const doExcel=()=>{save(new Blob([table()],{type:"application/vnd.ms-excel"}),`${name}.xls`);onClose()};
-const doText=()=>{let cur="";const out=[name,stage?.name??"",""];all.forEach(m=>{if(m.roundId!==cur){cur=m.roundId;out.push(`# ${rn(cur)}`)}out.push(`${m.homeName} ${score(m)} ${m.awayName}`)});save(new Blob([out.join("\n")],{type:"text/plain;charset=utf-8"}),`${name}.txt`);onClose()};
+const doText=()=>{if(kind==="table"){const o=[name,label,"",["#","Team",...HEAD].join("\t")];rows.forEach((r,i)=>o.push([i+1,r.name,...nums(r)].join("\t")));save(new Blob([o.join("\n")],{type:"text/plain;charset=utf-8"}),`${name}.txt`);onClose();return}let cur="";const out=[name,stage?.name??"",""];all.forEach(m=>{if(m.roundId!==cur){cur=m.roundId;out.push(`# ${rn(cur)}`)}out.push(`${m.homeName} ${score(m)} ${m.awayName}`)});save(new Blob([out.join("\n")],{type:"text/plain;charset=utf-8"}),`${name}.txt`);onClose()};
 const doHtml=async()=>{try{await navigator.clipboard.writeText(table());onMsg(t.exCopied)}catch{prompt("HTML",table())}onClose()};
 const load=(u?:string|null)=>new Promise<HTMLImageElement|null>(res=>{if(!u)return res(null);const k=cache.current;if(k.has(u))return res(k.get(u)??null);const i=new Image();i.crossOrigin="anonymous";i.onload=()=>{k.set(u,i);res(i)};i.onerror=()=>{k.set(u,null);res(null)};i.src=u});
+const drawTable=async(c:HTMLCanvasElement,off:()=>boolean)=>{
+const [CW,CH]=SIZES[wk];const n=rows.length;const covImg=cov?await load(coverUrl):null;
+const imgs=await Promise.all(rows.map(r=>load(r.logoUrl)));
+if(off())return;
+const bgc=/^#[0-9a-f]{6}$/i.test(bg)?bg:"#ffffff";const k=parseInt(bgc.slice(1),16);const light=(0.299*(k>>16)+0.587*((k>>8)&255)+0.114*(k&255))/255>0.55;
+const fg=light?"#333333":"#ffffff",ln=light?"#e4e4e4":"rgba(255,255,255,.28)",gr=light?"#8a8a8a":"#cfd6e6";
+const covH=covImg?280:0;const top=covH+30+(showT?60:0)+(showR?46:0)+14;const hdrH=64;
+const rowH=CH?Math.max(56,Math.min(110,Math.floor((CH-top-hdrH-20)/Math.max(n,1)))):ty==="2"?72:84;
+const H=CH||top+hdrH+Math.max(n,1)*rowH+30;c.width=CW;c.height=H;
+const x=c.getContext("2d");if(!x)return;
+x.fillStyle=bgc;x.fillRect(0,0,CW,H);
+if(covImg){const s=Math.max(CW/covImg.width,covH/covImg.height);const w=covImg.width*s,h=covImg.height*s;x.save();x.beginPath();x.rect(0,0,CW,covH);x.clip();x.drawImage(covImg,(CW-w)/2,(covH-h)/2,w,h);x.restore()}
+x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle=fg;let y=covH+30;
+if(showT){y+=46;x.font=`600 48px ${FONT}`;x.fillText(tt,CW/2,y,CW-60);y+=14}
+if(showR){y+=32;x.font=`700 32px ${FONT}`;x.fillText(rt.toUpperCase(),CW/2,y,CW-60);y+=14}
+const colW=64,start=CW-24-8*colW;
+x.fillStyle=light?"rgba(0,0,0,.06)":"rgba(255,255,255,.1)";x.fillRect(0,top,CW,hdrH);
+x.fillStyle=gr;x.font=`700 24px ${FONT}`;x.textBaseline="middle";x.textAlign="center";x.fillText("#",44,top+hdrH/2);
+x.textAlign="left";x.fillText("TEAMS",150,top+hdrH/2);x.textAlign="center";HEAD.forEach((h,i)=>x.fillText(h,start+colW*(i+0.5),top+hdrH/2));
+const r0=Math.min(28,rowH*0.34),fs=Math.max(22,Math.min(30,Math.round(rowH*0.36)));
+x.strokeStyle=ln;x.lineWidth=2;
+rows.forEach((r,i)=>{const y0=top+hdrH+i*rowH,cy=y0+rowH/2;
+if(ty==="3"&&i%2===1){x.fillStyle=light?"rgba(0,0,0,.05)":"rgba(255,255,255,.08)";x.fillRect(0,y0,CW,rowH)}
+x.beginPath();x.moveTo(0,y0+rowH);x.lineTo(CW,y0+rowH);x.stroke();
+x.fillStyle=fg;x.textAlign="center";x.font=`600 ${fs}px ${FONT}`;x.fillText(String(i+1),44,cy);
+crest(x,112,cy,r0,r.name,imgs[i]);
+const nm=String(r.name||t.tbd);x.textAlign="left";x.font=`600 ${fs}px ${FONT}`;x.fillText(ab?abbr(nm):nm,156,cy,start-156-12);
+x.textAlign="center";nums(r).forEach((v,j)=>{x.font=j===0?`800 ${fs+2}px ${FONT}`:`500 ${fs}px ${FONT}`;x.fillStyle=j===0?fg:light?"#555":"#e6ebf7";x.fillText(String(v),start+colW*(j+0.5),cy)})});
+x.textBaseline="alphabetic"};
 const draw=async(c:HTMLCanvasElement,off:()=>boolean)=>{
+if(kind==="table")return drawTable(c,off);
 const [CW,CH]=SIZES[wk];const n=list.length;const covImg=cov?await load(coverUrl):null;
 const imgs=await Promise.all(list.map(async m=>[await load((m as Match&Lg).homeLogo),await load((m as Match&Lg).awayLogo)] as const));
 if(off())return;
-if(ty==="2"||ty==="3"){drawPoster(c,{theme:ty==="3"?"gold":"night",w:CW,h:CH,title:tt,round:rt,showTitle:showT,showRound:showR,abbr:ab,brand:"LASHA ELITE",rows:list.map((m,i)=>({home:String(m.homeName||t.tbd),away:String(m.awayName||t.tbd),homeImg:imgs[i][0],awayImg:imgs[i][1],done:m.status==="done",hs:m.homeScore??0,as:m.awayScore??0}))});return}
 const bgc=/^#[0-9a-f]{6}$/i.test(bg)?bg:"#ffffff";const k=parseInt(bgc.slice(1),16);const light=(0.299*(k>>16)+0.587*((k>>8)&255)+0.114*(k&255))/255>0.55;
 const fg=light?"#333333":"#ffffff",ln=light?"#e4e4e4":"rgba(255,255,255,.28)",gr=light?"#9a9a9a":"#cfd6e6";
 const covH=covImg?280:0;const top=covH+30+(showT?60:0)+(showR?46:0)+14;
@@ -63,18 +94,18 @@ const dn=m.status==="done";x.fillStyle=dn?fg:gr;x.font=dn?`800 50px ${FONT}`:`40
 const sides:[number,string,HTMLImageElement|null][]=[[cx1,String(m.homeName||t.tbd),imgs[i][0]],[cx2,String(m.awayName||t.tbd),imgs[i][1]]];
 sides.forEach(([cx,nm,im])=>{crest(x,cx,cy,r,nm,im);x.fillStyle=fg;x.font=`500 ${fs}px ${FONT}`;x.textAlign="center";x.textBaseline="alphabetic";x.fillText(ab?abbr(nm):nm,cx,y0+rowH*0.82,CW*0.3)});
 const done=m.status==="done";x.fillStyle=done?fg:gr;x.font=done?`800 52px ${FONT}`:`400 26px ${FONT}`;x.textAlign="center";x.textBaseline="middle";x.fillText(score(m),CW/2,y0+rowH*0.52);x.textBaseline="alphabetic"})};
-useEffect(()=>{if(step!=="image")return;let off=false;const c=cv.current;if(c)void draw(c,()=>off);return()=>{off=true}},[step,wk,ty,showT,tt,showR,rt,bg,cov,ab,scope,matches]);
+useEffect(()=>{if(step!=="image")return;let off=false;const c=cv.current;if(c)void draw(c,()=>off);return()=>{off=true}},[step,wk,ty,showT,tt,showR,rt,bg,cov,ab,scope,matches,kind,players,gid]);
 const blob=()=>new Promise<Blob|null>(res=>{const c=cv.current;if(!c)return res(null);try{c.toBlob(b=>res(b),"image/png")}catch{res(null)}});
 const doOpen=async()=>{const w=window.open("","_blank");const b=await blob();if(!b){w?.close();return onMsg(t.err)}if(w)w.location.href=URL.createObjectURL(b);else save(b,`${name}-${label}.png`);setSd(false)};
 const doShare=async()=>{const b=await blob();if(!b)return onMsg(t.err);const f=new File([b],`${name}-${label}.png`,{type:"image/png"});try{if(typeof navigator.canShare==="function"&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:name});else save(b,f.name)}catch{/* an soke */}setSd(false)};
 const download=()=>{try{cv.current?.toBlob(b=>{if(b)save(b,`${name}-${label}.png`)},"image/png")}catch{onMsg(t.err)}};
 if(step==="menu")return<div className="exscrim" onClick={onClose}><div className="exmenu" onClick={e=>e.stopPropagation()}>
-<button onClick={doPrint}><Ic d={IC.print}/>{t.exPrint}</button><button onClick={()=>setStep("scope")}><Ic d={IC.image}/>{t.exImage}</button><button onClick={doExcel}><Ic d={IC.excel}/>Excel</button><button onClick={doText}><Ic d={IC.text}/>{t.exText}</button><button onClick={doHtml}><Ic d={IC.html}/>{t.exHtml}</button></div></div>;
+<button onClick={doPrint}><Ic d={IC.print}/>{t.exPrint}</button><button onClick={()=>{if(kind==="table"){setScope("stage");setStep("image")}else setStep("scope")}}><Ic d={IC.image}/>{t.exImage}</button><button onClick={doExcel}><Ic d={IC.excel}/>Excel</button><button onClick={doText}><Ic d={IC.text}/>{t.exText}</button><button onClick={doHtml}><Ic d={IC.html}/>{t.exHtml}</button></div></div>;
 if(step==="scope")return<div className="exscrim" onClick={onClose}><div className="exdlg" onClick={e=>e.stopPropagation()}><h3>{t.exImage}</h3>
 <label className="chk"><input type="radio" checked={scope==="stage"} onChange={()=>setScope("stage")}/>{stage?.name}</label>
 {roundId&&<label className="chk"><input type="radio" checked={scope==="round"} onChange={()=>setScope("round")}/>{round?.name}</label>}
 <div className="exact"><button className="btn sm" onClick={()=>setStep("image")}>{t.exImage}</button></div></div></div>;
-return<div className="exfull"><header className="ch"><div className="chr"><button className="ib" onClick={onClose} aria-label={t.cancel}><Ic d={IC.back}/></button><h1>{t.games}</h1><button className="ib" onClick={()=>setSd(true)} aria-label={t.share}><Ic d={IC.share}/></button></div></header>
+return<div className="exfull"><header className="ch"><div className="chr"><button className="ib" onClick={onClose} aria-label={t.cancel}><Ic d={IC.back}/></button><h1>{kind==="table"?t.leaderboard:t.games}</h1><button className="ib" onClick={()=>setSd(true)} aria-label={t.share}><Ic d={IC.share}/></button></div></header>
 <div className="expv"><canvas ref={cv}/></div>
 <div className="sform">
 <p className="sec dark">{t.exType}</p>
@@ -83,8 +114,8 @@ return<div className="exfull"><header className="ch"><div className="chr"><butto
 <div className="wseg">{(Object.keys(SIZES) as WK[]).map(k=><button key={k} type="button" className={wk===k?"on":""} onClick={()=>setWk(k)}>{wk===k?"✓ ":""}{k}</button>)}</div>
 <div className="drow"><input type="checkbox" checked={showT} onChange={e=>setShowT(e.target.checked)}/><label className="fl"><span>{t.exTitle}</span><input value={tt} onChange={e=>setTt(e.target.value)}/></label></div>
 <div className="drow"><input type="checkbox" checked={showR} onChange={e=>setShowR(e.target.checked)}/><label className="fl"><span>{t.exTitle}</span><input value={rt} onChange={e=>setRt(e.target.value)}/></label></div>
-{ty==="1"&&<><label className="srow"><span>{t.exBg}</span><input type="color" value={/^#[0-9a-f]{6}$/i.test(bg)?bg:"#172B59"} onChange={e=>setBg(e.target.value)}/></label>
-<label className="srow"><span>{t.cover}</span><input type="checkbox" checked={cov} disabled={!coverUrl} onChange={e=>setCov(e.target.checked)}/></label></>}
+<label className="srow"><span>{t.exBg}</span><input type="color" value={/^#[0-9a-f]{6}$/i.test(bg)?bg:"#172B59"} onChange={e=>setBg(e.target.value)}/></label>
+<label className="srow"><span>{t.cover}</span><input type="checkbox" checked={cov} disabled={!coverUrl} onChange={e=>setCov(e.target.checked)}/></label>
 <label className="srow"><span>{t.exAbbr}</span><input type="checkbox" checked={ab} onChange={e=>setAb(e.target.checked)}/></label>
 <button className="btn" onClick={download}>{t.exDl}</button></div>
 {sd&&<div className="exscrim" onClick={()=>setSd(false)}><div className="shd" role="dialog" onClick={e=>e.stopPropagation()}><button type="button" onClick={doOpen}>{t.exOpen}</button><button type="button" onClick={doShare}>{t.share}</button></div></div>}</div>}

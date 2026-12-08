@@ -91,7 +91,7 @@ return<>{champBanner(champOf(stageId))}{done.length>0&&<><div className="rst"><d
 <button type="button" className="rsb" aria-expanded={rsOpen} onClick={()=>setRsOpen(!rsOpen)}><Ic d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" s={20}/>{t.sRound}<Ic d={rsOpen?"M6 15l6-6 6 6":"M6 9l6 6 6-6"} s={20}/></button>
 {rsOpen&&<div className="rsx"><div><span>{t.assists}</span><b>{sum(m=>(m.homeAssists??0)+(m.awayAssists??0))}</b></div><div><span>{t.penalties}</span><b>{sum(m=>(m.homePens??0)+(m.awayPens??0))}</b></div><div><span>{t.cs}</span><b>{sum(m=>(m.homeScore===0?1:0)+(m.awayScore===0?1:0))}</b></div><div><span>{t.sTop}</span><b>{Math.max(...done.map(m=>(m.homeScore??0)+(m.awayScore??0)))}</b></div></div>}</>}
 {list.map(m=>{const s=m.slot??0;const ko=!!m.ko&&!m.third&&(m.rIdx??0)<(m.total??0);const sib=ko&&list.some(x=>x.id!==m.id&&!x.third&&x.slot===(s^1));const mn=ko?mini(m):null;
-return<Fragment key={m.id}>{ko&&s%2===1&&!sib?mn:null}<MatchCard all={matches} m={m} owner={owner} open={editing===m.id} setOpen={o=>setEditing(o?m.id:"")} base={base} cid={id} t={t} onDel={()=>del(`${base}/matches/${m.id}`)} onErr={setMsg} hdr={hdr(m)} conn={ko?(s%2===0?"cdn":"cup"):""} fin={!!m.ko&&(m.rIdx??0)===(m.total??0)} end={ko&&(s%2===1||!sib)} onSheet={()=>setViewId(m.id)} onMenu={()=>setMenuId(m.id)}/>{ko&&s%2===0?mn:null}</Fragment>})}</>})()}
+return<Fragment key={m.id}>{ko&&s%2===1&&!sib?mn:null}<MatchCard all={matches} m={m} owner={owner} open={editing===m.id} setOpen={o=>setEditing(o?m.id:"")} base={base} cid={id} t={t} onDel={()=>del(`${base}/matches/${m.id}`)} onErr={setMsg} hdr={hdr(m)} conn={ko?(s%2===0?"cdn":"cup"):""} fin={!!m.ko&&(m.rIdx??0)===(m.total??0)} end={ko&&(s%2===1||!sib)} onSheet={()=>owner?setSheetId(m.id):setViewId(m.id)} onMenu={()=>setMenuId(m.id)}/>{ko&&s%2===0?mn:null}</Fragment>})}</>})()}
 {roundId&&!matches.some(m=>m.roundId===roundId)&&<p className="muted">{t.noMatches}</p>}
 
 </section>}
@@ -108,9 +108,9 @@ const nx=mm.ko?matches.find(q=>q.id===`${mm.stageId}_r${(mm.rIdx??0)+1}_s${(mm.s
 const restore=()=>{close();if(nx&&(nx.status as string)==="done")return setMsg(t.lockedKO);if(!confirm(t.sure))return;updateDoc(doc(db,base,"matches",mm.id),{status:"upcoming",homeScore:null,awayScore:null,homeAssists:null,awayAssists:null,homePens:null,awayPens:null,clock:{run:false,base:0,at:0}}).catch(()=>setMsg(t.err))};
 const shareM=async()=>{close();const txt=`${mm.homeName} ${st==="done"||st==="live"?`${mm.homeScore??0} : ${mm.awayScore??0}`:"vs"} ${mm.awayName}`;try{if(typeof navigator.share==="function")await navigator.share({title:c.name,text:txt,url:location.href});else{await navigator.clipboard.writeText(txt+" "+location.href);setMsg(t.exCopied)}}catch{/* an soke */}};
 return createPortal(<div className="mm-wrap" onClick={close}><div className="mm" role="menu" onClick={e=>e.stopPropagation()}>
-<button type="button" onClick={()=>{close();setSheetId(mm.id)}}><Ic d={IC.groupsIc}/>{t.mmView}</button>
+<button type="button" onClick={()=>{close();setViewId(mm.id)}}><Ic d={IC.groupsIc}/>{t.mmView}</button>
 <button type="button" onClick={()=>{close();if(st==="done")return setMsg(t.reopenFirst);setTmH(mm.homeId??"");setTmA(mm.awayId??"");setTmId(mm.id)}}><Ic d={IC.person}/>{t.mmTeams}</button>
-<button type="button" onClick={()=>{close();setEditing(mm.id)}}><Ic d="M5 13l4 4L19 7"/>{t.mmResult}</button>
+<button type="button" onClick={()=>{close();setSheetId(mm.id)}}><Ic d="M5 13l4 4L19 7"/>{t.mmResult}</button>
 <button type="button" onClick={()=>{close();setEditing(mm.id)}}><Ic d={IC.editRound}/>{t.mmEdit}</button>
 <button type="button" onClick={shareM}><Ic d={IC.exportIc}/>{t.mmShare}</button>
 <div className="lt"><button type="button" disabled={st==="upcoming"} onClick={restore}><Ic d="M4 4v6h6M4.5 15a8 8 0 1 0 2-8L4 10"/>{t.mmRestore}</button>

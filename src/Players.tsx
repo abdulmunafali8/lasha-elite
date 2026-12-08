@@ -1,3 +1,4 @@
+import {askConfirm,askPrompt} from "./dialog";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {collection,doc,query,orderBy,addDoc,updateDoc,deleteDoc} from "firebase/firestore";
@@ -19,7 +20,7 @@ const gotFile=(f:File)=>{setLogo(f);setTeamId("")};
 const badImg=()=>setMsg(t.imgBad);
 const gotLib=(id:string)=>{if(teams.some(z=>z.id===id)){setTeamId(id);setLogo(null)}};
 const prev=logo?lp:teams.find(x=>x.id===teamId)?.logoUrl??edit?.logoUrl;
-const delAll=()=>{if(confirm(t.sure))list.forEach(p=>void deleteDoc(doc(db,"competitions",cid,"players",p.id)))};
+const delAll=async()=>{if(await askConfirm(t.sure,{danger:true}))list.forEach(p=>void deleteDoc(doc(db,"competitions",cid,"players",p.id)))};
 const start=(p:P|null)=>{setEdit(p);setName(p?.name??"");setTag(p?.gamertag??"");setPhone(p?.phone??"");setTeamId(p?.teamId??"");setGroupId(p?.groupId??"");setLogo(null);setMsg("");setOpen(true)};
 const save=async(e:React.FormEvent)=>{e.preventDefault();const n=name.trim();if(n.length<2)return setMsg(t.req+": "+t.playerName);
 if(phone&&!/^[+\d][\d\s-]{6,16}$/.test(phone))return setMsg(t.phone);
@@ -28,7 +29,7 @@ setBusy(true);try{const team=teams.find(x=>x.id===teamId);const data:Record<stri
 const ref=edit?doc(db,"competitions",cid,"players",edit.id):await addDoc(collection(db,"competitions",cid,"players"),{...data,createdAt:Date.now()});
 let own=edit?.ownLogo??(edit&&!edit.teamId?edit.logoUrl:undefined);if(logo)own=await uploadImg(`competitions/${uid}/${cid}/players/${ref.id}`,logo);data.ownLogo=own??null;data.logoUrl=team?.logoUrl??own??null;
 await updateDoc(ref,data);setOpen(false)}catch{setMsg(t.err)}finally{setBusy(false)}};
-const del=(p:P)=>confirm(t.sure)&&deleteDoc(doc(db,"competitions",cid,"players",p.id));
+const del=async(p:P)=>{if(await askConfirm(t.sure,{danger:true}))await deleteDoc(doc(db,"competitions",cid,"players",p.id))};
 return(<div className="pad"><form className="qadd" onSubmit={quickAdd} noValidate><input value={qn} onChange={e=>setQn(e.target.value)} placeholder={t.playerName} aria-label={t.playerName}/><button className="btn sm" disabled={busy}>{t.qAdd}</button></form>
 {qm&&<p className="toast" role="alert">{qm}</p>}
 <div className="tot"><span>{t.qTotal}: {list.length}</span><span className="tact"><button type="button" className="tbtn" onClick={()=>start(null)} aria-label={t.addPlayer}>+</button>{list.length>0&&<button type="button" className="tbtn" onClick={delAll} aria-label={t.del}><Ic d={IC.trash}/></button>}</span></div>
@@ -39,6 +40,6 @@ return(<div className="pad"><form className="qadd" onSubmit={quickAdd} noValidat
 <label className="fl"><span>{t.phone}</span><input type="tel" value={phone} onChange={e=>setPhone(e.target.value)}/></label>
 {groups.length>0&&<div className="pm-sel"><select aria-label={t.groups} value={groupId} onChange={e=>setGroupId(e.target.value)}><option value="">{t.groups}</option>{groups.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select><Ic d={IC.layers}/></div>}
 {msg&&<p className="toast" role="alert">{msg}</p>}
-<div className="pm-foot">{edit?<button type="button" className="pm-rm" onClick={()=>{if(confirm(t.sure)){void del(edit);setOpen(false)}}}>{t.del}</button>:<span/>}<button className="pm-save" disabled={busy}>{busy?t.saving:t.save}</button></div></form></div>,document.body)}
+<div className="pm-foot">{edit?<button type="button" className="pm-rm" onClick={async()=>{if(await askConfirm(t.sure,{danger:true})){void deleteDoc(doc(db,"competitions",cid,"players",edit.id));setOpen(false)}}}>{t.del}</button>:<span/>}<button className="pm-save" disabled={busy}>{busy?t.saving:t.save}</button></div></form></div>,document.body)}
 {src&&<ImageSource t={t} library={teams.filter(x=>x.logoUrl)} onFile={gotFile} onBad={badImg} onLibrary={gotLib} onClose={()=>setSrc(null)}/>}
 {list.map(p=><button type="button" key={p.id} className="trow" onClick={()=>start(p)}><span className={"tcr"+(p.logoUrl?" img":"")}>{p.logoUrl?<img src={p.logoUrl} alt=""/>:p.name.slice(0,2).toUpperCase()}</span><span className="grow tn"><b>{p.name}</b>{p.gamertag&&<small className="muted">{p.gamertag}</small>}</span><i className="tch">›</i></button>)}</div>)}

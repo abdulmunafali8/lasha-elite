@@ -1,3 +1,4 @@
+import {askConfirm,askPrompt} from "./dialog";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {onAuthStateChanged,User} from "firebase/auth";
 import {collection,doc,onSnapshot,updateDoc,addDoc,deleteDoc,getDocs,query,where,orderBy,writeBatch} from "firebase/firestore";
@@ -30,7 +31,7 @@ const back=<header className="ch"><div className="chr"><a className="ib" href={`
 if(user===undefined||!c)return<div className="app">{back}<p className="muted pad">{t.loading}</p></div>;
 const modP=user?(c.mods as Record<string,Mod>|undefined)?.[user.uid]:undefined;
 if(!user||(user.uid!==c.ownerId&&!modP?.tournament))return<div className="app">{back}<p className="toast">{t.notOwner}</p></div>;
-const removeAll=async()=>{if(!confirm(t.rmSure))return;setRmBusy(true);
+const removeAll=async()=>{if(!(await askConfirm(t.rmSure)))return;setRmBusy(true);
 const wipeSub=async(cid:string,sub:string)=>{const s=await getDocs(collection(db,"competitions",cid,sub));
 if(sub==="posts")for(const p of s.docs){try{const cs=await getDocs(collection(db,"competitions",cid,"posts",p.id,"comments"));for(const x of cs.docs)await deleteDoc(x.ref)}catch{/* babu izini */}}
 for(let i=0;i<s.docs.length;i+=400){const b=writeBatch(db);s.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}};
@@ -43,9 +44,9 @@ setBusy(true);try{const base=`competitions/${user.uid}/${id}`;const d:Record<str
 if(logo)d.logoUrl=await uploadImg(`${base}/logo`,logo);if(cover)d.coverUrl=await uploadImg(`${base}/cover`,cover);await upd(d);setLogo(null);setCover(null)}catch(e){const x=e as {code?:string;message?:string};setMsg(t.err+" ("+(x.code||x.message||"")+")")}finally{setBusy(false)}};
 const editTxt=(k:string)=>{setOpen(open===k?"":k);setDraft(String(c[k]??(k==="color"?"#172B59":"")))};
 const saveTxt=async(k:string)=>{if(k==="color"&&!/^#[0-9a-f]{6}$/i.test(draft))return setMsg(t.badColor);await upd({[k]:draft.trim()});setOpen("")};
-const addStage=async()=>{const n=prompt(t.stageName)?.trim();if(n)await addDoc(collection(db,"competitions",id,"stages"),{name:n,order:Math.max(0,...stages.map(s=>s.order))+1})};
-const renameStage=async(s:Stage)=>{const n=prompt(t.stageName,s.name)?.trim();if(n)await updateDoc(doc(db,"competitions",id,"stages",s.id),{name:n})};
-const delStage=async(s:Stage)=>{const r=await getDocs(query(collection(db,"competitions",id,"rounds"),where("stageId","==",s.id)));if(!r.empty)return setMsg(t.stageUsed);if(confirm(t.sure))await deleteDoc(doc(db,"competitions",id,"stages",s.id))};
+const addStage=async()=>{const n=(await askPrompt(t.stageName))?.trim();if(n)await addDoc(collection(db,"competitions",id,"stages"),{name:n,order:Math.max(0,...stages.map(s=>s.order))+1})};
+const renameStage=async(s:Stage)=>{const n=(await askPrompt(t.stageName,s.name))?.trim();if(n)await updateDoc(doc(db,"competitions",id,"stages",s.id),{name:n})};
+const delStage=async(s:Stage)=>{const r=await getDocs(query(collection(db,"competitions",id,"rounds"),where("stageId","==",s.id)));if(!r.empty)return setMsg(t.stageUsed);if((await askConfirm(t.sure)))await deleteDoc(doc(db,"competitions",id,"stages",s.id))};
 const Row=({label,k,count,soon}:{label:string;k:string;count?:number;soon?:boolean})=><div className="srow2"><span className="ri"><Ic d={IC[k]||IC.rules}/></span><span className="rl">{label}{count!=null&&` (${count})`}</span>{soon?<em>{t.soon}</em>:<button type="button" className="lnk" onClick={()=>["players","stages","teams","groups","reg","referees","places"].includes(k)?setOpen(open===k?"":k):editTxt(k)}>{t.edit}</button>}</div>;
 return(<div className="app">{back}{msg&&<p className={"toast"+(msg===t.saved?" ok":"")} role="alert" onClick={()=>setMsg("")}>{msg}</p>}
 <form className="sform" onSubmit={saveBasic} noValidate><p className="sec">{t.basic}</p>

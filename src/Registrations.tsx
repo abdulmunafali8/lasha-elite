@@ -1,3 +1,4 @@
+import {askConfirm,askPrompt} from "./dialog";
 import {useEffect,useRef,useState} from "react";
 import {collection,deleteDoc,doc,onSnapshot,orderBy,query,serverTimestamp,updateDoc,writeBatch} from "firebase/firestore";
 import {db} from "./firebase";
@@ -63,16 +64,16 @@ useEffect(()=>onSnapshot(query(collection(db,"competitions",cid,"registrations")
 useEffect(()=>()=>window.clearTimeout(tm.current),[]);
 const flash=(m:string,bad=false)=>{setToast({m,bad});window.clearTimeout(tm.current);tm.current=window.setTimeout(()=>setToast(null),2800)};
 const link=`${location.origin}${location.pathname}#/join/${cid}`;
-const copy=async()=>{try{await navigator.clipboard.writeText(link);flash(L.copied)}catch{prompt(L.link,link)}};
+const copy=async()=>{try{await navigator.clipboard.writeText(link);flash(L.copied)}catch{(await askPrompt(L.link,link))}};
 const share=async()=>{if(navigator.share){try{await navigator.share({title:L.link,url:link})}catch{/* an soke */}}else copy()};
 const toggle=async(v:boolean)=>{try{await updateDoc(doc(db,"competitions",cid),{regOpen:v})}catch{flash(L.err,true)}};
-const approve=async(r:Reg)=>{if(names.some(n=>n.trim().toLowerCase()===r.name.trim().toLowerCase())&&!confirm(L.dup))return;setBusy(r.id);
+const approve=async(r:Reg)=>{if(names.some(n=>n.trim().toLowerCase()===r.name.trim().toLowerCase())&&!(await askConfirm(L.dup)))return;setBusy(r.id);
 try{const pref=doc(collection(db,"competitions",cid,"players"));const b=writeBatch(db);
 b.set(pref,{name:r.name.trim(),...(r.logoUrl?{logoUrl:r.logoUrl}:{}),createdAt:serverTimestamp()});
 b.update(doc(db,"competitions",cid,"registrations",r.id),{status:"approved",playerId:pref.id});await b.commit();flash(L.ok)}
 catch{flash(L.err,true)}finally{setBusy("")}};
 const reject=async(r:Reg)=>{setBusy(r.id);try{await updateDoc(doc(db,"competitions",cid,"registrations",r.id),{status:"rejected"})}catch{flash(L.err,true)}finally{setBusy("")}};
-const remove=async(r:Reg)=>{if(!confirm(L.delQ))return;try{await deleteDoc(doc(db,"competitions",cid,"registrations",r.id))}catch{flash(L.err,true)}};
+const remove=async(r:Reg)=>{if(!(await askConfirm(L.delQ)))return;try{await deleteDoc(doc(db,"competitions",cid,"registrations",r.id))}catch{flash(L.err,true)}};
 const pend=regs.filter(r=>r.status==="pending"),hist=regs.filter(r=>r.status!=="pending");
 const av=(r:Reg)=><span className="rg-av">{r.logoUrl?<img src={r.logoUrl} alt=""/>:(r.name.match(/\p{L}|\p{N}/u)?.[0]??"?").toUpperCase()}</span>;
 return(<div className="rg"><style>{CSS}</style>

@@ -1,3 +1,4 @@
+import {askConfirm,askPrompt} from "./dialog";
 import {useMemo,useState,ReactNode} from "react";
 import {createPortal} from "react-dom";
 import {collection,doc,query,orderBy,addDoc,updateDoc,deleteDoc,writeBatch} from "firebase/firestore";
@@ -33,7 +34,7 @@ const [n,setN]=useState<number|null>(null);const [msg,setMsg]=useState("");const
 const cur=n??list.length;const off=cur<1;
 const apply=async():Promise<G[]>=>{let g=[...list];
 if(cur<g.length){const drop=g.slice(cur);const ids=new Set(drop.map(x=>x.id));const aff=players.filter(p=>p.groupId&&ids.has(p.groupId));
-if(aff.length&&!confirm(t.sure))throw new Error("cancel");
+if(aff.length&&!(await askConfirm(t.sure)))throw new Error("cancel");
 for(let i=0;i<aff.length;i+=400){const b=writeBatch(db);aff.slice(i,i+400).forEach(p=>b.update(doc(db,"competitions",cid,"players",p.id),{groupId:null}));await b.commit()}
 for(const x of drop)await deleteDoc(doc(db,"competitions",cid,"groups",x.id));g=g.slice(0,cur)}
 else if(cur>g.length){const used=new Set(g.map(x=>x.name.toLowerCase()));let ord=Math.max(0,...g.map(x=>x.order));
@@ -41,7 +42,7 @@ for(let i=g.length;i<cur;i++){let k=0,nm="";do{nm=`${t.gPfx} - ${k<MAX?String.fr
 return g};
 const run=async(f:()=>Promise<void>)=>{setBusy(true);setMsg("");try{await f()}catch(x){if((x as Error).message!=="cancel")setMsg(errTxt(t,x))}finally{setBusy(false)}};
 const save=()=>run(async()=>{await apply();setN(null);setMsg(t.gSaved)});
-const random=()=>{if(off||!confirm(t.sure))return;run(async()=>{const g=await apply();setN(null);if(!g.length)return;const a=[...players];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+const random=async()=>{if(off||!(await askConfirm(t.sure)))return;run(async()=>{const g=await apply();setN(null);if(!g.length)return;const a=[...players];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
 for(let i=0;i<a.length;i+=400){const b=writeBatch(db);a.slice(i,i+400).forEach((p,k)=>b.update(doc(db,"competitions",cid,"players",p.id),{groupId:g[(i+k)%g.length].id}));await b.commit()}setMsg(t.gSaved)})};
 const open=(k:"set"|"name")=>{if(off)return;run(async()=>{await apply();setN(null);setPanel(k)})};
 const share=async()=>{const txt=list.map(g=>g.name+": "+players.filter(p=>p.groupId===g.id).map(p=>p.name).join(", ")).join("\n");try{if(typeof navigator.share==="function")await navigator.share({title:t.groups,text:txt});else{await navigator.clipboard.writeText(txt);setMsg(t.exCopied)}}catch{/* an soke */}};

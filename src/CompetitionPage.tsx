@@ -1,3 +1,4 @@
+import {askConfirm,askPrompt} from "./dialog";
 import {Fragment,useEffect,useMemo,useState} from "react";import {createPortal} from "react-dom";
 import {onAuthStateChanged,User} from "firebase/auth";
 import {collection,doc,query,orderBy,onSnapshot,addDoc,deleteDoc,updateDoc,writeBatch,serverTimestamp,arrayUnion,arrayRemove} from "firebase/firestore";
@@ -42,16 +43,16 @@ if(sm.some(m=>m.groupId)||!sm.every(m=>m.status==="done"))return null;
 const ids=new Set(sm.flatMap(m=>[m.homeId,m.awayId]));const top=standings(players.filter(p=>ids.has(p.id)),sm)[0];return top?{id:top.id,name:top.name,logo:top.logoUrl,kind:"league"}:null};
 const champBanner=(ch:ReturnType<typeof champOf>)=>ch?<div className="champ"><span className="cpc"><Crest url={ch.logo??undefined} name={ch.name}/></span><div><small>🏆 {t.champ}</small><b>{ch.name}</b><em>{ch.kind==="league"?t.champLeague:t.champKo}</em></div></div>:null;
 
-const ask=(label:string)=>{const v=prompt(label)?.trim();return v||null};
-const addStage=async()=>{const n=ask(t.stageName);if(n)await addDoc(sub("stages"),{name:n,order:stages.length+1})};
-const addRound=async()=>{if(!stageId)return setMsg(t.pickRound);const n=ask(t.roundName)??`${t.round} ${sRounds.length+1}`;await addDoc(sub("rounds"),{stageId,name:n,order:sRounds.length+1})};
+const ask=async(label:string)=>{const v=(await askPrompt(label))?.trim();return v||null};
+const addStage=async()=>{const n=await ask(t.stageName);if(n)await addDoc(sub("stages"),{name:n,order:stages.length+1})};
+const addRound=async()=>{if(!stageId)return setMsg(t.pickRound);const n=(await ask(t.roundName))??`${t.round} ${sRounds.length+1}`;await addDoc(sub("rounds"),{stageId,name:n,order:sRounds.length+1})};
 const toggleFollow=()=>{if(!user)return setMsg(t.signin);return updateDoc(doc(db,"competitions",id),{followers:following?arrayRemove(user.uid):arrayUnion(user.uid)})};
 const share=()=>navigator.share?.({title:c.name,url:location.href}).catch(()=>{});
-const del=async(path:string)=>{if(confirm(t.sure))await deleteDoc(doc(db,path))};
-const resetStage=async()=>{if(!confirm(t.sure))return;try{const refs=[...matches.filter(m=>m.stageId===stageId).map(m=>doc(db,base,"matches",m.id)),...sRounds.map(r=>doc(db,base,"rounds",r.id))];for(let i=0;i<refs.length;i+=400){const b=writeBatch(db);refs.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}setRoundId("")}catch{setMsg(t.err)}};
+const del=async(path:string)=>{if(await askConfirm(t.sure,{danger:true}))await deleteDoc(doc(db,path))};
+const resetStage=async()=>{if(!(await askConfirm(t.sure)))return;try{const refs=[...matches.filter(m=>m.stageId===stageId).map(m=>doc(db,base,"matches",m.id)),...sRounds.map(r=>doc(db,base,"rounds",r.id))];for(let i=0;i<refs.length;i+=400){const b=writeBatch(db);refs.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}setRoundId("")}catch{setMsg(t.err)}};
 const stageMatches=matches.filter(m=>m.stageId===stageId);
 const goSet=(k:string)=>{try{sessionStorage.setItem("openSec",k)}catch{}location.hash=`#/competition/${id}/settings`};
-const editRound=async()=>{const r=sRounds.find(x=>x.id===roundId);if(!r)return;const n=prompt(t.roundName,r.name)?.trim();if(n&&n!==r.name)try{await updateDoc(doc(db,`${base}/rounds/${roundId}`),{name:n})}catch{setMsg(t.err)}};
+const editRound=async()=>{const r=sRounds.find(x=>x.id===roundId);if(!r)return;const n=(await askPrompt(t.roundName,r.name))?.trim();if(n&&n!==r.name)try{await updateDoc(doc(db,`${base}/rounds/${roundId}`),{name:n})}catch{setMsg(t.err)}};
 const stageSel=<select className="sel" value={stageId} onChange={e=>setStageId(e.target.value)} aria-label={t.stage}>{stages.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>;
 const tabs:Tab[]=["home","games","table","ranking","videos"];
 const label:Record<Tab,string>={home:t.home,games:t.games,table:t.table,ranking:t.ranking,videos:t.mediaT};
@@ -105,7 +106,7 @@ return<Fragment key={m.id}>{ko&&s%2===1&&!sib?mn:null}<MatchCard all={matches} m
 {needP&&<div className="exscrim" onClick={()=>setNeedP(false)}><div className="exdlg alert" onClick={e=>e.stopPropagation()}><p className="atitle">{t.noPlayers}</p><div className="exact"><a className="alink" href={`#/competition/${id}/settings`} onClick={()=>{try{sessionStorage.setItem("openSec","players")}catch{}setNeedP(false)}}>{t.addPlayers}</a></div></div></div>}
 {menuId&&(()=>{const mm=matches.find(q=>q.id===menuId);if(!mm)return null;const st=mm.status as string;const close=()=>setMenuId("");
 const nx=mm.ko?matches.find(q=>q.id===`${mm.stageId}_r${(mm.rIdx??0)+1}_s${(mm.slot??0)>>1}`):undefined;
-const restore=()=>{close();if(nx&&(nx.status as string)==="done")return setMsg(t.lockedKO);if(!confirm(t.sure))return;updateDoc(doc(db,base,"matches",mm.id),{status:"upcoming",homeScore:null,awayScore:null,homeAssists:null,awayAssists:null,homePens:null,awayPens:null,clock:{run:false,base:0,at:0}}).catch(()=>setMsg(t.err))};
+const restore=async()=>{close();if(nx&&(nx.status as string)==="done")return setMsg(t.lockedKO);if(!(await askConfirm(t.sure)))return;updateDoc(doc(db,base,"matches",mm.id),{status:"upcoming",homeScore:null,awayScore:null,homeAssists:null,awayAssists:null,homePens:null,awayPens:null,clock:{run:false,base:0,at:0}}).catch(()=>setMsg(t.err))};
 const shareM=async()=>{close();const txt=`${mm.homeName} ${st==="done"||st==="live"?`${mm.homeScore??0} : ${mm.awayScore??0}`:"vs"} ${mm.awayName}`;try{if(typeof navigator.share==="function")await navigator.share({title:c.name,text:txt,url:location.href});else{await navigator.clipboard.writeText(txt+" "+location.href);setMsg(t.exCopied)}}catch{/* an soke */}};
 return createPortal(<div className="mm-wrap" onClick={close}><div className="mm" role="menu" onClick={e=>e.stopPropagation()}>
 <button type="button" onClick={()=>{close();setViewId(mm.id)}}><Ic d={IC.groupsIc}/>{t.mmView}</button>

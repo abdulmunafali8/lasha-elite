@@ -1,3 +1,4 @@
+import {askConfirm,askPrompt} from "./dialog";
 import {useMemo,useState} from "react";
 import {User} from "firebase/auth";
 import {collection,doc,query,orderBy,limit,addDoc,deleteDoc,serverTimestamp} from "firebase/firestore";
@@ -12,4 +13,4 @@ return(<section className="msgs"><p className="eyebrow">{t.messages}</p>
 <form className="msgbox" onSubmit={send}><span className="cr">{(user?.displayName??"?").slice(0,2).toUpperCase()}</span><input value={v} maxLength={500} onChange={e=>setV(e.target.value)} placeholder={t.msgPh} aria-label={t.msgPh}/><button aria-label={t.send} className="lnk">➤</button></form>
 {err&&<p className="toast" role="alert">{err}</p>}
 {r.d.map(m=><div key={m.id} className="prow"><span className="cr">{m.name.slice(0,2).toUpperCase()||"?"}</span><div className="grow"><b>{m.name}</b><p>{m.text}</p>{m.createdAt&&<p className="muted">{new Date(m.createdAt.toMillis()).toLocaleString()}</p>}</div>
-{user?.uid===m.uid&&<button className="ib sm" aria-label={t.del} onClick={()=>confirm(t.sure)&&deleteDoc(doc(db,"competitions",cid,"messages",m.id))}>🗑</button>}</div>)}</section>)}
+{user?.uid===m.uid&&<button className="ib sm" aria-label={t.del} onClick={async()=>{if(await askConfirm(t.sure,{danger:true}))void deleteDoc(doc(db,"competitions",cid,"messages",m.id))}}>🗑</button>}</div>)}</section>)}

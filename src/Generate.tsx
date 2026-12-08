@@ -1,3 +1,4 @@
+import {askConfirm,askPrompt} from "./dialog";
 import {useState} from "react";
 import {collection,doc,writeBatch,serverTimestamp} from "firebase/firestore";
 import {db} from "./firebase";import {Player,Match,Stage} from "./types";import {roundRobin,knockout,seededSlots,leaguePhase,Pair} from "./fixtures";import {standings} from "./standings";
@@ -8,7 +9,7 @@ const fail=(m:string)=>{setErr(m);onErr(m)};const codeOf=(x:unknown)=>((x as {co
 const fields=(by:Map<string,Player>,h:string,a:string)=>{const H=by.get(h)!,A=by.get(a)!;return{homeId:h,awayId:a,homeName:H.name,awayName:A.name,homeLogo:H.logoUrl??null,awayLogo:A.logoUrl??null}};
 const goKO=async(slots:string[][],size:number,by:Map<string,Player>,seedOf?:Map<string,number>,first?:{name:string;compact?:boolean})=>{const R=Math.log2(size);
 const nm=(r:number)=>{const n=size/2**(r-1);return n===2?t.final:n===4?t.sf:n===8?t.qf:n===16?t.ro16:`${t.round} ${r}`};
-if(!confirm(t.genConfirm))return;const b=writeBatch(db);const mc=(id:string)=>doc(db,"competitions",cid,"matches",id);setBusy(true);
+if(!(await askConfirm(t.genConfirm)))return;const b=writeBatch(db);const mc=(id:string)=>doc(db,"competitions",cid,"matches",id);setBusy(true);
 try{for(let r=1;r<=R;r++)b.set(doc(db,"competitions",cid,"rounds",`${stageId}_r${r}`),{stageId,name:r===1&&first?first.name:nm(r),order:r,ko:true,...(r===1&&first?.compact?{compact:true}:{})});
 const common={competitionId:cid,stageId,ko:true,total:R,status:"upcoming",date:null,createdAt:serverTimestamp()};
 slots.forEach((sl,s)=>{if(sl.length===2)b.set(mc(`${stageId}_r1_s${s}`),{...common,...fields(by,sl[0],sl[1]),...(seedOf?{homeSeed:seedOf.get(sl[0])??null,awaySeed:seedOf.get(sl[1])??null}:{}),roundId:`${stageId}_r1`,slot:s,rIdx:1},{merge:true});
@@ -33,7 +34,7 @@ const ops:[ReturnType<typeof doc>,Record<string,unknown>][]=[];
 rounds.forEach((r,i)=>{const rr=doc(collection(db,"competitions",cid,"rounds"));ops.push([rr,{stageId,name:r.name,order:i+1}]);
 for(const [h,a,g] of r.pairs){const H=by.get(h)!,A=by.get(a)!;ops.push([doc(collection(db,"competitions",cid,"matches")),{competitionId:cid,stageId,roundId:rr.id,groupId:g||null,homeId:h,awayId:a,homeName:H.name,awayName:A.name,homeLogo:H.logoUrl??null,awayLogo:A.logoUrl??null,status:"upcoming",date:null,createdAt:serverTimestamp()}])}});
 if(ops.length>2000)return fail(t.tooMany);
-if(!confirm(t.genConfirm))return;
+if(!(await askConfirm(t.genConfirm)))return;
 setBusy(true);
 try{for(let i=0;i<ops.length;i+=450){const b=writeBatch(db);ops.slice(i,i+450).forEach(([ref,d])=>b.set(ref,d));await b.commit()}onDone()}catch(x){fail(t.err+" ("+codeOf(x)+")");setBusy(false)}};
 const go=async()=>{setErr("");

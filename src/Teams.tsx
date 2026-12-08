@@ -1,3 +1,4 @@
+import {askConfirm,askPrompt} from "./dialog";
 import {useMemo,useState,FormEvent,ReactNode} from "react";
 import {createPortal} from "react-dom";
 import {collection,doc,query,orderBy,addDoc,updateDoc,deleteDoc} from "firebase/firestore";
@@ -19,7 +20,7 @@ const quickAdd=async(e:FormEvent)=>{e.preventDefault();const n=quick.trim();if(n
 try{await addDoc(collection(db,"competitions",cid,"teams"),{name:n});setQuick("")}catch(x){setMsg(errTxt(t,x))}};
 const save=async(e:FormEvent)=>{e.preventDefault();if(!edit)return;const n=name.trim();if(n.length<2)return setMsg(t.req+": "+t.teamName);if(dup(n,edit.id))return setMsg(t.dupName);
 setBusy(true);try{const d:Record<string,unknown>={name:n};if(logo)d.logoUrl=await uploadImg(`competitions/${uid}/${cid}/teams/${edit.id}`,logo);await updateDoc(doc(db,"competitions",cid,"teams",edit.id),d);setOpen(false)}catch(x){setMsg(errTxt(t,x))}finally{setBusy(false)}};
-const remove=async()=>{if(!edit)return;if(cnt(edit.id)>0)return setMsg(t.teamUsed);if(!confirm(t.sure))return;try{await deleteDoc(doc(db,"competitions",cid,"teams",edit.id));setOpen(false)}catch(x){setMsg(errTxt(t,x))}};
+const remove=async()=>{if(!edit)return;if(cnt(edit.id)>0)return setMsg(t.teamUsed);if(!(await askConfirm(t.sure)))return;try{await deleteDoc(doc(db,"competitions",cid,"teams",edit.id));setOpen(false)}catch(x){setMsg(errTxt(t,x))}};
 return(<div className="tl">
 <form className="tadd" onSubmit={quickAdd}><input value={quick} onChange={e=>setQuick(e.target.value)} placeholder={t.teamName} aria-label={t.teamName}/><button className="btn sm">{t.qAdd}</button></form>
 <p className="ttot">{t.qTotal}: {list.length}</p>{msg&&!open&&<p className="toast" role="alert">{msg}</p>}

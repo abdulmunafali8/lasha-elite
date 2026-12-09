@@ -40,7 +40,7 @@ const drawStyled=async(c:HTMLCanvasElement,off:()=>boolean)=>{
 const [CW,CH]=SIZES[wk];const n=rows.length;
 const covImg=cov?await load(coverUrl):null;const imgs=await Promise.all(rows.map(r=>load(r.logoUrl)));
 if(off())return;
-const v=ty;const yr=new Date().getFullYear();const season=`${yr}/${String(yr+1).slice(2)}`;
+const v=ty;const yr=new Date().getFullYear();const season=`${yr}/${yr+1}`;
 const form=new Map<string,string[]>();
 for(const m of all){if(m.status!=="done"||m.homeScore==null||m.awayScore==null)continue;if(gid&&m.groupId!==gid)continue;
 const h=m.homeScore,a=m.awayScore;const put=(id:string,r:string)=>{const l=form.get(id)??[];l.push(r);form.set(id,l)};put(m.homeId,h>a?"W":h===a?"D":"L");put(m.awayId,a>h?"W":a===h?"D":"L")}

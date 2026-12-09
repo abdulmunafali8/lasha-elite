@@ -19,7 +19,7 @@ x.fillStyle="#10224d";x.font=`800 ${Math.round(r*0.8)}px ${FONT}`;x.textAlign="c
 export default function ExportMatches({name,stages,rounds,matches,stageId,roundId,coverUrl,t,onClose,onMsg,kind="matches",players,gid,groupName}:Props){
 const [step,setStep]=useState<"menu"|"scope"|"image">("menu");const [scope,setScope]=useState<"stage"|"round">(roundId?"round":"stage");
 const [wk,setWk]=useState<WK>("DYNAMIC");const [showT,setShowT]=useState(true);const [tt,setTt]=useState(name);const [showR,setShowR]=useState(true);const [rt,setRt]=useState("");
-const [sd,setSd]=useState(false);const [ty,setTy]=useState<"1"|"2"|"3">("1");const [bg,setBg]=useState(kind==="table"?"#15275a":"#ffffff");const [cov,setCov]=useState(false);const [ab,setAb]=useState(false);
+const [sd,setSd]=useState(false);const [ty,setTy]=useState<"1"|"2"|"3"|"4">("1");const [bg,setBg]=useState(kind==="table"?"#15275a":"#ffffff");const [cov,setCov]=useState(false);const [ab,setAb]=useState(false);
 const cv=useRef<HTMLCanvasElement>(null);const cache=useRef(new Map<string,HTMLImageElement|null>());
 const stage=stages.find(s=>s.id===stageId);const round=rounds.find(r=>r.id===roundId);
 const rn=(rid:string)=>rounds.find(r=>r.id===rid)?.name??"";const ri=(rid:string)=>rounds.findIndex(r=>r.id===rid);
@@ -36,7 +36,78 @@ const doExcel=()=>{save(new Blob([table()],{type:"application/vnd.ms-excel"}),`$
 const doText=()=>{if(kind==="table"){const o=[name,label,"",["#","Team",...HEAD].join("\t")];rows.forEach((r,i)=>o.push([i+1,r.name,...nums(r)].join("\t")));save(new Blob([o.join("\n")],{type:"text/plain;charset=utf-8"}),`${name}.txt`);onClose();return}let cur="";const out=[name,stage?.name??"",""];all.forEach(m=>{if(m.roundId!==cur){cur=m.roundId;out.push(`# ${rn(cur)}`)}out.push(`${m.homeName} ${score(m)} ${m.awayName}`)});save(new Blob([out.join("\n")],{type:"text/plain;charset=utf-8"}),`${name}.txt`);onClose()};
 const doHtml=async()=>{try{await navigator.clipboard.writeText(table());onMsg(t.exCopied)}catch{prompt("HTML",table())}onClose()};
 const load=(u?:string|null)=>new Promise<HTMLImageElement|null>(res=>{if(!u)return res(null);const k=cache.current;if(k.has(u))return res(k.get(u)??null);const i=new Image();i.crossOrigin="anonymous";i.onload=()=>{k.set(u,i);res(i)};i.onerror=()=>{k.set(u,null);res(null)};i.src=u});
+const drawStyled=async(c:HTMLCanvasElement,off:()=>boolean)=>{
+const [CW,CH]=SIZES[wk];const n=rows.length;
+const covImg=cov?await load(coverUrl):null;const imgs=await Promise.all(rows.map(r=>load(r.logoUrl)));
+if(off())return;
+const v=ty;const yr=new Date().getFullYear();const season=`${yr}/${String(yr+1).slice(2)}`;
+const form=new Map<string,string[]>();
+for(const m of all){if(m.status!=="done"||m.homeScore==null||m.awayScore==null)continue;if(gid&&m.groupId!==gid)continue;
+const h=m.homeScore,a=m.awayScore;const put=(id:string,r:string)=>{const l=form.get(id)??[];l.push(r);form.set(id,l)};put(m.homeId,h>a?"W":h===a?"D":"L");put(m.awayId,a>h?"W":a===h?"D":"L")}
+const TH=({"2":{bg0:"#0a0a10",bg1:"#240609",hd0:"#e3131b",hd1:"#9b0b11",row:["#ffffff","#eef0f4"],txt:"#111111",pts:"#0d0d14",ptsTxt:"#ffffff",title:"#ffffff",sub:"#ffffff",foot0:"#e3131b",foot1:"#7d090f",tag:"#ffffff"},
+"3":{bg0:"#1a0638",bg1:"#43107a",hd0:"#4b13a0",hd1:"#2a0a63",row:["#ffffff","#f3effc"],txt:"#14102a",pts:"#3a0e8a",ptsTxt:"#ffffff",title:"#ffffff",sub:"#f6c431",foot0:"#3a0e8a",foot1:"#c2188f",tag:"#f6c431"},
+"4":{bg0:"#040a30",bg1:"#0b2fb0",hd0:"#0a1a63",hd1:"#0a1a63",row:["#0a1450","#0f1c66"],txt:"#ffffff",pts:"",ptsTxt:"#ffe600",title:"#ffd23a",sub:"#ffffff",foot0:"#070f45",foot1:"#070f45",tag:"#ffd23a"}} as Record<string,{bg0:string;bg1:string;hd0:string;hd1:string;row:string[];txt:string;pts:string;ptsTxt:string;title:string;sub:string;foot0:string;foot1:string;tag:string}>)[v];
+const ZC:Record<string,string>={a:v==="4"?"#1fae3a":"#1565ff",b:v==="4"?"#1e5bff":"#f4cf00",r:"#e41d27"};
+const zone=(i:number)=>n>=16?(i<4?"a":i<6?"b":i>=n-3?"r":""):n>=8?(i<2?"a":i>=n-2?"r":""):(i<1?"a":"");
+const ZL:Record<string,string>={a:"Qualification",b:"Next places",r:"Relegation Zone"};
+const HH=v==="3"?340:300,hdr=64,legH=72,footH=100,tabTop=HH+20;
+const pitch=CH?Math.max(40,Math.min(64,Math.floor((CH-tabTop-hdr-legH-footH-10)/Math.max(n,1)))):56;
+const H=Math.max(CH,Math.ceil(tabTop+hdr+Math.max(n,1)*pitch+legH+footH+10));c.width=CW;c.height=H;
+const x=c.getContext("2d");if(!x)return;
+const lg=(y0:number,y1:number,a:string,b:string)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g};
+const rr=(a:number,b:number,w:number,h:number,r:number)=>{x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)};
+x.fillStyle=lg(0,H,TH.bg0,TH.bg1);x.fillRect(0,0,CW,H);
+x.globalAlpha=0.16;x.fillStyle=v==="4"?"#4aa3ff":v==="3"?"#b05cff":"#ff2b36";x.beginPath();x.arc(CW*0.15,HH*0.3,260,0,Math.PI*2);x.fill();x.beginPath();x.arc(CW*0.9,HH*0.2,220,0,Math.PI*2);x.fill();x.globalAlpha=1;
+if(covImg){const k2=Math.max(CW/covImg.width,HH/covImg.height);const w=covImg.width*k2,h=covImg.height*k2;x.save();x.beginPath();x.rect(0,0,CW,HH);x.clip();x.drawImage(covImg,(CW-w)/2,(HH-h)/2,w,h);x.fillStyle="rgba(0,0,0,0.55)";x.fillRect(0,0,CW,HH);x.restore()}
+x.textAlign="center";x.textBaseline="middle";
+const fit=(txt:string,st:string,max:number,w:number)=>{let f=max;x.font=`${st} ${f}px ${FONT}`;while(x.measureText(txt).width>w&&f>30){f-=4;x.font=`${st} ${f}px ${FONT}`}return f};
+const T0=tt.toUpperCase();
+if(v==="2"){if(showT){fit(T0,"italic 900",100,CW-90);x.fillStyle=TH.title;x.fillText(T0,CW/2,HH*0.4,CW-90)}
+x.fillStyle="#e3131b";x.fillRect(60,HH*0.72,200,5);x.fillRect(CW-260,HH*0.72,200,5);x.fillStyle=TH.sub;x.font=`italic 800 56px ${FONT}`;x.fillText(`Season ${season}`,CW/2,HH*0.72)}
+else if(v==="3"){if(showT){fit(T0,"900",86,CW-90);x.fillStyle=TH.title;x.fillText(T0,CW/2,HH*0.3,CW-90)}
+x.fillStyle=TH.sub;x.font=`900 76px ${FONT}`;x.fillText(season,CW/2,HH*0.6);x.fillStyle=TH.tag;x.font=`italic 600 36px ${FONT}`;x.fillText("Dream • Compete • Win",CW/2,HH*0.79)}
+else{if(showT){fit(T0,"italic 900",92,CW-90);x.fillStyle=TH.title;x.fillText(T0,CW/2,HH*0.38,CW-90)}
+x.fillStyle="#0a1560";rr(CW/2-330,HH*0.62,660,84,42);x.fill();x.fillStyle="#ffffff";x.font=`italic 800 50px ${FONT}`;x.fillText(`SEASON ${yr}/${yr+1}`,CW/2,HH*0.62+42)}
+if(showR&&rt){x.fillStyle="rgba(255,255,255,0.85)";x.font=`600 28px ${FONT}`;x.fillText(rt.toUpperCase(),CW/2,HH-18,CW-80)}
+const left=v==="4"?30:20;const R=CW-left;
+const lab=v==="4"?["Pts","MP","W","D","L","F","A","GD","%"]:["MP","W","D","L","GF","GA","GD"];
+const posW=v==="4"?90:76,clubW=v==="4"?300:270;const numStart=left+posW+clubW;
+const nc=v==="4"?9:7;const colW=v==="4"?(R-numStart)/9:62;
+const ptsX=numStart+7*colW,ptsW=86,lastX=ptsX+ptsW;
+x.fillStyle=lg(tabTop,tabTop+hdr,TH.hd0,TH.hd1);x.fillRect(left,tabTop,R-left,hdr);
+x.fillStyle="#ffffff";x.font=`800 26px ${FONT}`;x.textAlign="center";
+x.fillText(v==="4"?"RANK":"Pos",left+posW/2,tabTop+hdr/2);x.textAlign="left";x.fillText(v==="4"?"TEAM":"Club",left+posW+16,tabTop+hdr/2);x.textAlign="center";
+lab.forEach((h,j)=>x.fillText(h,numStart+colW*(j+0.5),tabTop+hdr/2));
+if(v!=="4"){x.fillText("Pts",ptsX+ptsW/2,tabTop+hdr/2);x.fillText("Last 5",lastX+(R-lastX)/2,tabTop+hdr/2)}
+const pct=(r:(typeof rows)[number])=>r.mp?Math.round(r.pts/(r.mp*3)*100):0;
+rows.forEach((r,i)=>{const y0=tabTop+hdr+i*pitch+4,h=pitch-4,cy=y0+h/2,z=zone(i);
+x.fillStyle=v==="3"&&z==="r"?"#fde4ea":TH.row[i%2];x.fillRect(left,y0,R-left,h);
+if(z){x.fillStyle=ZC[z];x.fillRect(left,y0,posW,h)}else if(v==="3"&&i>=6&&i<8){}
+if(v==="3"&&z==="b"){x.fillStyle=ZC.b;x.fillRect(left,y0,6,h)}
+x.fillStyle=z?"#ffffff":TH.txt;x.font=`800 ${Math.min(32,h*0.62)}px ${FONT}`;x.textAlign="center";x.fillText(String(i+1),left+posW/2,cy);
+const cs=Math.min(h*0.8,46),im=imgs[i],cX=left+posW+14;
+if(im){const k3=Math.min(cs/im.width,cs/im.height);const w=im.width*k3,hh2=im.height*k3;x.drawImage(im,cX+(cs-w)/2,cy-hh2/2,w,hh2)}
+else{x.fillStyle=v==="4"?"#ffffff":"#e7eaf1";x.fillRect(cX,cy-cs/2,cs,cs);x.fillStyle="#1c2a6e";x.font=`800 ${cs*0.4}px ${FONT}`;x.fillText(String(r.name||"?").slice(0,2).toUpperCase(),cX+cs/2,cy)}
+const nm=String(r.name||t.tbd);x.fillStyle=TH.txt;x.font=`700 ${Math.min(30,h*0.58)}px ${FONT}`;x.textAlign="left";x.fillText(ab?abbr(nm):nm,cX+cs+14,cy,clubW-cs-34);
+x.textAlign="center";
+const vals=v==="4"?[r.pts,r.mp,r.w,r.d,r.l,r.gf,r.ga,r.gd,pct(r)]:[r.mp,r.w,r.d,r.l,r.gf,r.ga,r.gd>0?`+${r.gd}`:r.gd];
+vals.forEach((val,j)=>{x.fillStyle=v==="4"&&j===0?TH.ptsTxt:TH.txt;x.font=v==="4"&&j===0?`900 ${Math.min(32,h*0.64)}px ${FONT}`:`600 ${Math.min(30,h*0.58)}px ${FONT}`;x.fillText(String(val),numStart+colW*(j+0.5),cy)});
+if(v!=="4"){x.fillStyle=TH.pts;rr(ptsX+4,cy-h*0.42,ptsW-8,h*0.84,10);x.fill();x.fillStyle=TH.ptsTxt;x.font=`900 ${Math.min(32,h*0.64)}px ${FONT}`;x.fillText(String(r.pts),ptsX+ptsW/2,cy);
+const fl=(form.get(r.id)??[]).slice(-5),ic=Math.min(14,h*0.34),sp=(R-lastX)/5;
+fl.forEach((res,k)=>{const px=lastX+sp*(k+0.5);x.fillStyle=res==="W"?"#2ecc40":res==="D"?"#9aa3ad":"#e53935";x.beginPath();x.arc(px,cy,ic,0,Math.PI*2);x.fill();x.strokeStyle="#ffffff";x.lineWidth=3;x.beginPath();
+if(res==="W"){x.moveTo(px-ic*0.45,cy);x.lineTo(px-ic*0.1,cy+ic*0.4);x.lineTo(px+ic*0.5,cy-ic*0.4)}else if(res==="D"){x.moveTo(px-ic*0.5,cy);x.lineTo(px+ic*0.5,cy)}else{x.moveTo(px-ic*0.4,cy-ic*0.4);x.lineTo(px+ic*0.4,cy+ic*0.4);x.moveTo(px+ic*0.4,cy-ic*0.4);x.lineTo(px-ic*0.4,cy+ic*0.4)}x.stroke()})}
+if(v==="4"){x.strokeStyle="rgba(120,160,255,0.45)";x.lineWidth=1;x.beginPath();for(let j=0;j<=nc;j++){const gx=numStart+colW*j;x.moveTo(gx,y0);x.lineTo(gx,y0+h)}x.moveTo(left,y0+h);x.lineTo(R,y0+h);x.stroke()}});
+const used=["a","b","r"].filter(k=>rows.some((_,i)=>zone(i)===k));
+const ly=tabTop+hdr+n*pitch+4+legH/2+4;x.font=`700 28px ${FONT}`;x.textBaseline="middle";
+const wd=used.map(k=>40+x.measureText(ZL[k]).width+36);let lx=(CW-wd.reduce((a,b)=>a+b,0)+36)/2;
+used.forEach((k,j)=>{x.fillStyle=ZC[k];x.fillRect(lx,ly-15,30,30);x.fillStyle="#ffffff";x.textAlign="left";x.fillText(ZL[k],lx+42,ly);lx+=wd[j]});
+x.fillStyle=lg(H-footH,H,TH.foot0,TH.foot1);x.fillRect(0,H-footH,CW,footH);
+x.textAlign="left";x.fillStyle="#ffffff";x.font=`italic 900 44px ${FONT}`;x.fillText("LASHA ELITE",36,H-footH/2);
+x.textAlign="center";x.fillStyle=TH.tag;x.font=`italic 700 34px ${FONT}`;x.fillText(v==="4"?"The Best Always!":"Football Unites Us",CW*0.62,H-footH/2);
+x.textAlign="right";x.fillStyle="#ffffff";x.font=`800 30px ${FONT}`;x.fillText(season,CW-36,H-footH/2);
+x.textBaseline="alphabetic"};
 const drawTable=async(c:HTMLCanvasElement,off:()=>boolean)=>{
+if(ty!=="1")return drawStyled(c,off);
 const [CW,CH]=SIZES[wk];const n=rows.length;const covImg=cov?await load(coverUrl):null;
 const imgs=await Promise.all(rows.map(r=>load(r.logoUrl)));
 if(off())return;
@@ -114,7 +185,7 @@ return<div className="exfull"><header className="ch"><div className="chr"><butto
 <div className="expv"><canvas ref={cv}/></div>
 <div className="sform">
 <p className="sec dark">{t.exType}</p>
-<select className="tsel" value={ty} onChange={e=>setTy(e.target.value as "1"|"2"|"3")} aria-label={t.exType}>{["1","2","3"].map(k=><option key={k} value={k}>{t.exOpt} {k}</option>)}</select>
+<select className="tsel" value={ty} onChange={e=>setTy(e.target.value as "1"|"2"|"3"|"4")} aria-label={t.exType}>{(kind==="table"?["1","2","3","4"]:["1","2","3"]).map(k=><option key={k} value={k}>{t.exOpt} {k}</option>)}</select>
 <p className="sec dark">{t.exWidth}</p>
 <div className="wseg">{(Object.keys(SIZES) as WK[]).map(k=><button key={k} type="button" className={wk===k?"on":""} onClick={()=>setWk(k)}>{wk===k?"✓ ":""}{k}</button>)}</div>
 <div className="drow"><input type="checkbox" checked={showT} onChange={e=>setShowT(e.target.checked)}/><label className="fl"><span>{t.exTitle}</span><input value={tt} onChange={e=>setTt(e.target.value)}/></label></div>

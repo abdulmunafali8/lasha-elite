@@ -79,6 +79,7 @@ const css=`
 .sk-b1,.sk-b2,.sk-cv{display:block;border-radius:999px;background:rgba(120,140,190,.35)}.sk-b1{height:14px;width:90%}.sk-b2{height:10px;width:52%;background:rgba(120,140,190,.2)}
 .sk-card{flex:0 0 45%;min-width:150px;border:1px solid rgba(120,140,190,.28);border-radius:20px;padding:12px;background:rgba(120,140,190,.08);display:grid;gap:10px}.sk-cv{height:84px;border-radius:14px}
 .sk-org i,.sk-card i{animation:skp 1.3s ease-in-out infinite}@keyframes skp{0%,100%{opacity:.55}50%{opacity:1}}
+.nh{margin:20px 0 8px;font-size:1.35rem}
 .rmbtn{display:block;margin:22px auto 8px;background:#ff5252;color:#fff;border:0;border-radius:999px;padding:14px 26px;font:inherit;font-weight:800;font-size:1.2rem;cursor:pointer}.rmbtn:disabled{opacity:.6}
 .sup{text-align:center;margin:20px 0 28px;color:var(--navy)}.sup h3{margin:0 0 10px;font-size:1.5rem}.sup a{display:block;margin:10px 0;color:inherit;font-weight:700;font-size:1.1rem;text-decoration:none}
 .shd{background:#121b33;border-radius:28px;padding:34px 40px;display:grid;gap:16px;justify-items:center;min-width:min(70vw,300px);box-shadow:0 12px 40px #000a}

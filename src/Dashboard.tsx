@@ -30,7 +30,7 @@ const orgs=useLive<Organizer>(useMemo(()=>query(collection(db,"organizers"),wher
 const pubc=useLive<Competition>(useMemo(()=>query(collection(db,"competitions"),where("isPrivate","==",false),limit(60)),[]));
 const nots=useLive<{id:string;createdAt?:{toMillis():number}}>(useMemo(()=>query(collection(db,"notifications"),orderBy("createdAt","desc"),limit(20)),[]));
 let seen=0;try{seen=Number(localStorage.getItem("seenN")||0)}catch{}
-const unread=nots.d.filter(n=>(n.createdAt?.toMillis()??0)>seen).length;
+const unread=nots.d.filter(n=>(n.createdAt?.toMillis()??0)>seen).length+act.d.filter(x=>(x.createdAt?.toMillis()??0)>seen).length;
 const close=()=>setMenu(false);const go=(id:string)=>{setMenu(false);setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth"}),60)};
 const ha=lang==="ha";const LK=ha?{h:"Buɗe link",sub:"Manna link ɗin gasa, mai shirya ko rajistar ƙungiya da aka aiko maka.",ph:"Link",open:"Buɗe",bad:"Link ɗin bai dace ba"}:{h:"Open link",sub:"Paste the link to a championship, organizer or team registration shared with you.",ph:"Link",open:"Open",bad:t.linkBad};
 const openLink=()=>{setMenu(false);setLv("");setLe(false);setDlg("link")};
@@ -51,7 +51,7 @@ const searchEl=(<div className="search ds"><svg className="si" viewBox="0 0 24 2
 const mainEl=(<main lang={lang}>
 <section id="follow" style={hc}><div className="sh"><h2>{t.follow}</h2><a href="#/following">{t.all} →</a></div>{user?cards(follow,true):<p className="muted">{t.login}</p>}</section>
 <section style={hc}><div className="sh"><h2>{t.flPub}</h2></div>{cards(pubc)}</section>
-<section style={hc}><div className="sh"><h2>{t.recent}</h2><a href="#/activity">{t.all} →</a></div>
+<section style={hc}><div className="sh"><h2>{t.recent}</h2><a href="#/notifications">{t.all} →</a></div>
 {state(act)??act.d.map(a=><a key={a.id} className="act" href={`#/competition/${a.competitionId}`}><span className="ai">⚽</span>
 <div className="grow"><b>{t.newRes}: "{a.homePlayer}" vs "{a.awayPlayer}"</b><p className="muted">{a.createdAt?ago(a.createdAt.toMillis()):""}</p></div><span className="chev">›</span></a>)}</section>
 <section id="orgs" style={ho}><p className="eyebrow">{t.discover}</p><h2>{t.orgs}</h2><button type="button" className="orgloc" onClick={()=>setDlg("loc")}>📍 {flt.c?flt.cv:region} ▾</button>

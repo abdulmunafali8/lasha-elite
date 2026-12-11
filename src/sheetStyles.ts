@@ -102,12 +102,12 @@ const css=`
 .ms-top{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 10px 10px;background:#10224d;color:#fff}
 .ms-top>button{background:none;border:0;color:#fff;padding:8px;cursor:pointer;display:grid;place-items:center}
 .ms-st{flex:1;display:flex;justify-content:center}
-.ms-dd{position:relative;width:min(210px,52vw);height:46px}
-.ms-ddb{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:46px;box-sizing:border-box;border:2px solid #fff;border-radius:14px;padding:0 16px;font:inherit;font-weight:800;font-size:1.1rem;background:#10224d;color:#fff;text-transform:uppercase;cursor:pointer}
-span.ms-ddb{width:min(210px,52vw);justify-content:center;cursor:default}
+.ms-dd{position:relative;width:min(178px,46vw);height:40px}
+.ms-ddb{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:40px;box-sizing:border-box;border:1.6px solid #fff;border-radius:12px;padding:0 14px;font:inherit;font-weight:800;font-size:.98rem;background:#10224d;color:#fff;text-transform:uppercase;cursor:pointer}
+span.ms-ddb{width:min(178px,46vw);justify-content:center;cursor:default}
 .ms-ddx{position:fixed;inset:0;z-index:4}
 .ms-ddm{position:absolute;left:0;right:-8px;top:-4px;z-index:5;background:#14295e;border-radius:14px;box-shadow:0 10px 30px #0009;overflow:hidden;padding:4px 0}
-.ms-ddm button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;font-weight:800;font-size:1.1rem;padding:16px 18px;text-transform:uppercase;cursor:pointer}
+.ms-ddm button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;font-weight:800;font-size:.98rem;padding:13px 16px;text-transform:uppercase;cursor:pointer}
 .ms-ddm button.on{background:#2d4177}
 .ms-card{position:relative;margin:14px 12px 0;background:#111a33;border-radius:16px;box-shadow:0 2px 8px #0006;overflow:hidden;color:#fff}
 .ms-h{background:#14296b;color:#fff;text-align:center;font-weight:800;font-size:1.45rem;padding:16px 14px;text-transform:uppercase}

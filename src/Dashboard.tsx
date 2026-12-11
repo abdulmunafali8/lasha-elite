@@ -5,7 +5,7 @@ import "./desktop.css";
 import OpenLinkDialog from "./OpenLinkDialog";
 import {resolveAppLink} from "./appLink";
 import {auth,db} from "./firebase";import {useLang} from "./i18n";import {useLive} from "./hooks";
-import "./sheetStyles";import {SUPPORT} from "./support";import {Competition,Organizer,Activity} from "./types";import {getTheme,setTheme,Theme} from "./theme";
+import "./sheetStyles";import {useRelevantIds} from "./useRelevant";import {SUPPORT} from "./support";import {Competition,Organizer,Activity} from "./types";import {getTheme,setTheme,Theme} from "./theme";
 
 const Logo=({url,name}:{url?:string;name:string})=>url?<img src={url} alt="" loading="lazy"/>:<span className="ph">{name.slice(0,2).toUpperCase()}</span>;
 type L<T>={d:T[];loading:boolean;err:boolean};
@@ -25,12 +25,13 @@ useEffect(()=>{if(typeof matchMedia==="undefined")return;const mq=matchMedia("(m
 useEffect(()=>onAuthStateChanged(auth,async u=>{setUser(u);setIsAdmin(false);setPhoto("");if(u){try{const d=(await getDoc(doc(db,"users",u.uid))).data();setIsAdmin(d?.role==="superadmin");setPhoto(typeof d?.photoURL==="string"?d.photoURL:"")}catch{}}}),[]);
 const follow=useLive<Competition>(useMemo(()=>user?query(collection(db,"competitions"),where("followers","array-contains",user.uid)):null,[user]));
 const mine=useLive<Competition>(useMemo(()=>user?query(collection(db,"competitions"),where("ownerId","==",user.uid)):null,[user]));
-const act=useLive<Activity>(useMemo(()=>query(collection(db,"activity"),orderBy("createdAt","desc"),limit(5)),[]));
+const act=useLive<Activity>(useMemo(()=>query(collection(db,"activity"),orderBy("createdAt","desc"),limit(60)),[]));
+const rel=useRelevantIds(user?.uid);const actMine={loading:act.loading||rel.loading,err:act.err,d:act.d.filter(a=>rel.ids.has(a.competitionId)).slice(0,5)};
 const orgs=useLive<Organizer>(useMemo(()=>query(collection(db,"organizers"),where("country","==",flt.c?flt.cv:region),limit(60)),[region,flt.c,flt.cv]));
 const pubc=useLive<Competition>(useMemo(()=>query(collection(db,"competitions"),where("isPrivate","==",false),limit(60)),[]));
 const nots=useLive<{id:string;createdAt?:{toMillis():number}}>(useMemo(()=>query(collection(db,"notifications"),orderBy("createdAt","desc"),limit(20)),[]));
 let seen=0;try{seen=Number(localStorage.getItem("seenN")||0)}catch{}
-const unread=nots.d.filter(n=>(n.createdAt?.toMillis()??0)>seen).length+act.d.filter(x=>(x.createdAt?.toMillis()??0)>seen).length;
+const unread=nots.d.filter(n=>(n.createdAt?.toMillis()??0)>seen).length+act.d.filter(x=>rel.ids.has(x.competitionId)&&(x.createdAt?.toMillis()??0)>seen).length;
 const close=()=>setMenu(false);const go=(id:string)=>{setMenu(false);setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth"}),60)};
 const ha=lang==="ha";const LK=ha?{h:"Buɗe link",sub:"Manna link ɗin gasa, mai shirya ko rajistar ƙungiya da aka aiko maka.",ph:"Link",open:"Buɗe",bad:"Link ɗin bai dace ba"}:{h:"Open link",sub:"Paste the link to a championship, organizer or team registration shared with you.",ph:"Link",open:"Open",bad:t.linkBad};
 const openLink=()=>{setMenu(false);setLv("");setLe(false);setDlg("link")};
@@ -52,7 +53,7 @@ const mainEl=(<main lang={lang}>
 <section id="follow" style={hc}><div className="sh"><h2>{t.follow}</h2><a href="#/following">{t.all} →</a></div>{user?cards(follow,true):<p className="muted">{t.login}</p>}</section>
 <section style={hc}><div className="sh"><h2>{t.flPub}</h2></div>{cards(pubc)}</section>
 <section style={hc}><div className="sh"><h2>{t.recent}</h2><a href="#/notifications">{t.all} →</a></div>
-{state(act)??act.d.map(a=><a key={a.id} className="act" href={`#/competition/${a.competitionId}`}><span className="ai">⚽</span>
+{state(actMine)??actMine.d.map(a=><a key={a.id} className="act" href={`#/competition/${a.competitionId}`}><span className="ai">⚽</span>
 <div className="grow"><b>{t.newRes}: "{a.homePlayer}" vs "{a.awayPlayer}"</b><p className="muted">{a.createdAt?ago(a.createdAt.toMillis()):""}</p></div><span className="chev">›</span></a>)}</section>
 <section id="orgs" style={ho}><p className="eyebrow">{t.discover}</p><h2>{t.orgs}</h2><button type="button" className="orgloc" onClick={()=>setDlg("loc")}>📍 {flt.c?flt.cv:region} ▾</button>
 {state(orgs,"g")??<><div className="grid">{(moreO?orgs.d.filter(o=>f(o.name)):orgs.d.filter(o=>f(o.name)).slice(0,8)).map(o=><a key={o.id} className="org" href={`#/organizer/${o.id}`}><div className="ol"><Logo url={o.logoUrl} name={o.name}/></div><div><b>{o.name}</b><p className="muted">📍 {o.country}</p></div></a>)}</div>{!moreO&&orgs.d.filter(o=>f(o.name)).length>8&&<button type="button" className="orgmore" onClick={()=>setMoreO(true)}>{t.exploreOrgs} →</button>}</>}</section>

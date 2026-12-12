@@ -5,7 +5,7 @@ import "./desktop.css";
 import OpenLinkDialog from "./OpenLinkDialog";
 import {resolveAppLink} from "./appLink";
 import {auth,db} from "./firebase";import {useLang} from "./i18n";import {useLive} from "./hooks";
-import "./sheetStyles";import {useRelevantIds} from "./useRelevant";import {SUPPORT} from "./support";import {Competition,Organizer,Activity} from "./types";import {getTheme,setTheme,Theme} from "./theme";
+import "./sheetStyles";import {useRelevantIds} from "./useRelevant";import {useSupportUnread,useInboxUnread} from "./supportHooks";import SupportChat from "./SupportChat";import SupportInbox from "./SupportInbox";import {SUPPORT} from "./support";import {Competition,Organizer,Activity} from "./types";import {getTheme,setTheme,Theme} from "./theme";
 
 const Logo=({url,name}:{url?:string;name:string})=>url?<img src={url} alt="" loading="lazy"/>:<span className="ph">{name.slice(0,2).toUpperCase()}</span>;
 type L<T>={d:T[];loading:boolean;err:boolean};
@@ -19,8 +19,8 @@ const Item=({d,label,href,onClick,badge,on}:{d:string;label:string;href?:string;
 const cn="ditem"+(on?" on":"");return href?<a className={cn} href={href} onClick={onClick}>{body}</a>:<button type="button" className={cn} onClick={onClick}>{body}</button>};
 
 export default function Dashboard(){
-const {t,toggle,lang}=useLang();const [user,setUser]=useState<User|null>(null);const [photo,setPhoto]=useState("");const [q,setQ]=useState("");const [region,setRegion]=useState(()=>{try{return localStorage.getItem("region")||"NG"}catch{return"NG"}});const [menu,setMenu]=useState(false);const [dlg,setDlg]=useState<""|"contacts"|"loc"|"theme"|"link">("");const [moreO,setMoreO]=useState(false);const [fs,setFs]=useState(false);const [lv,setLv]=useState("");const [le,setLe]=useState(false);const closeLink=useCallback(()=>setDlg(""),[]);
-const [flt,setFlt]=useState<Flt>(()=>{try{return {...DEF,...JSON.parse(localStorage.getItem("dflt")||"{}")}}catch{return DEF}});const [dr,setDr]=useState<Flt>(DEF);const [theme,setThemeS]=useState<Theme>(getTheme());const [isAdmin,setIsAdmin]=useState(false);const [ci,setCi]=useState(0);const [wide,setWide]=useState(()=>typeof matchMedia!=="undefined"&&matchMedia("(min-width:1024px)").matches);
+const {t,toggle,lang}=useLang();const [user,setUser]=useState<User|null>(null);const [photo,setPhoto]=useState("");const [q,setQ]=useState("");const [region,setRegion]=useState(()=>{try{return localStorage.getItem("region")||"NG"}catch{return"NG"}});const [menu,setMenu]=useState(false);const [dlg,setDlg]=useState<""|"contacts"|"loc"|"theme"|"link"|"chat"|"inbox">("");const [moreO,setMoreO]=useState(false);const [fs,setFs]=useState(false);const [lv,setLv]=useState("");const [le,setLe]=useState(false);const closeLink=useCallback(()=>setDlg(""),[]);
+const [flt,setFlt]=useState<Flt>(()=>{try{return {...DEF,...JSON.parse(localStorage.getItem("dflt")||"{}")}}catch{return DEF}});const [dr,setDr]=useState<Flt>(DEF);const [theme,setThemeS]=useState<Theme>(getTheme());const [isAdmin,setIsAdmin]=useState(false);const supUnread=useSupportUnread(user?.uid);const inboxN=useInboxUnread(isAdmin);const [ci,setCi]=useState(0);const [wide,setWide]=useState(()=>typeof matchMedia!=="undefined"&&matchMedia("(min-width:1024px)").matches);
 useEffect(()=>{if(typeof matchMedia==="undefined")return;const mq=matchMedia("(min-width:1024px)");const f=()=>setWide(mq.matches);f();mq.addEventListener("change",f);return()=>mq.removeEventListener("change",f)},[]);
 useEffect(()=>onAuthStateChanged(auth,async u=>{setUser(u);setIsAdmin(false);setPhoto("");if(u){try{const d=(await getDoc(doc(db,"users",u.uid))).data();setIsAdmin(d?.role==="superadmin");setPhoto(typeof d?.photoURL==="string"?d.photoURL:"")}catch{}}}),[]);
 const follow=useLive<Competition>(useMemo(()=>user?query(collection(db,"competitions"),where("followers","array-contains",user.uid)):null,[user]));
@@ -80,7 +80,7 @@ const navInner=(<>
 <p className="dsec">{t.userSec}</p>
 <Item d={IC.bell} label={t.notifs} href="#/notifications" onClick={close} badge={unread}/>
 <Item d={IC.user} label={user?t.account:t.btnIn} href={user?"#/me":"#/signin"} onClick={close}/>
-{isAdmin&&<Item d={IC.shield} label={t.admin} href="#/admin" onClick={close}/>}
+{isAdmin&&<Item d={IC.shield} label={t.admin} href="#/admin" onClick={close}/>}{isAdmin&&<Item d={IC.contacts} label={t.spInbox} badge={inboxN||undefined} onClick={()=>{setMenu(false);setDlg("inbox")}}/>}
 {user&&<Item d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" label={t.signout} onClick={()=>{close();signOut(auth)}}/>}
 </div>
 </>);
@@ -98,7 +98,10 @@ return(<div className={"app"+(wide?" desk":"")}>
 <h2 className="th-h">{t.appTheme}</h2><p className="sh-sub">{t.themeSub}</p>
 {([["system",t.themeSystem,t.themeSystemD,"M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"],["light",t.themeLight,t.themeLightD,"M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"],["dark",t.themeDark,t.themeDarkD,"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"]] as [Theme,string,string,string][]).map(([k,n,s,d])=><button type="button" key={k} className={"th-opt"+(theme===k?" on":"")} onClick={()=>{setTheme(k);setThemeS(k);setDlg("")}}><Ico d={d}/><span><b>{n}</b><small>{s}</small></span>{theme===k&&<i className="th-ck">✓</i>}</button>)}
 </div></div>}
+{dlg==="chat"&&<SupportChat user={user} onClose={()=>setDlg("")}/>}
+{dlg==="inbox"&&<SupportInbox user={user} isAdmin={isAdmin} onClose={()=>setDlg("")}/>}
 {dlg==="contacts"&&<div className="mo-wrap" onClick={()=>setDlg("")}><div className="ct-box" role="dialog" aria-label={t.contactsT} onClick={e=>e.stopPropagation()}><h2>{t.contactsT}</h2>
+<button type="button" className="ct-row ct-chat" onClick={()=>setDlg("chat")}><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="#d9d4e5" d="M5 3h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-5 4V4a1 1 0 0 1 1-1z"/><path fill="#2a2a33" d="M8 8h8v1.6H8zM8 11.5h5v1.6H8z"/></svg><span><b>{t.chatSupport}</b><small>{t.chatHere}</small></span>{supUnread&&<i className="ct-dot"/>}</button>
 {SUPPORT.email&&<a className="ct-row" href={"mailto:"+SUPPORT.email}><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="#d9d4e5" d="M3 5h18a1 1 0 0 1 1 1v.6l-10 6-10-6V6a1 1 0 0 1 1-1zM2 8.9l10 6 10-6V18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg><span>{SUPPORT.email}</span></a>}
 {SUPPORT.whatsapp&&<a className="ct-row" href={"https://wa.me/"+SUPPORT.whatsapp.replace(/\D/g,"")} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="#3dbb4a" d="M5 3h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-5 4V4a1 1 0 0 1 1-1z"/></svg><span>WhatsApp</span></a>}
 {SUPPORT.telegram&&<a className="ct-row" href={SUPPORT.telegram} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="#1e88e5" d="M5 3h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-5 4V4a1 1 0 0 1 1-1z"/></svg><span>Telegram</span></a>}

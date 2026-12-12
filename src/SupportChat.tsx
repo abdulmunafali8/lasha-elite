@@ -26,12 +26,12 @@ try{const hist=msgs.d.slice(-9).map(m=>({role:m.from==="user"?"user":"assistant"
 const lastM=msgs.d[msgs.d.length-1];if(!(lastM&&lastM.from==="user"&&lastM.text===x))hist.push({role:"user",text:x});
 const tok=await user.getIdToken();
 const r=await fetch("/api/support-bot",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({messages:hist})});
-if(!r.ok)throw new Error("bot");
+if(!r.ok)throw new Error("bot "+r.status);
 const j=await r.json() as {reply?:string;human?:boolean};
-if(!j.reply)throw new Error("bot");
+if(!j.reply)throw new Error("bot empty");
 await addDoc(collection(db,"supportChats",user.uid,"messages"),{text:j.reply,from:"bot",uid:user.uid,createdAt:serverTimestamp()});
 await setDoc(ref,{lastText:j.reply.slice(0,120),lastAt:serverTimestamp(),userUnread:false,adminUnread:!!j.human,needsHuman:!!j.human},{merge:true})}
-catch{await setDoc(ref,{adminUnread:true,needsHuman:true},{merge:true}).catch(()=>{});setErr(t.spBotFail)}
+catch(e){await setDoc(ref,{adminUnread:true,needsHuman:true},{merge:true}).catch(()=>{});setErr(t.spBotFail+" ("+((e as Error).message||"bot")+")")}
 }catch(e){setErr(t.err+" ("+((e as {code?:string}).code??"")+")")}finally{setBot(false);setBusy(false)}};
 const cls=(m:Msg)=>"sp-bub "+(m.from==="user"?"me":m.from==="bot"?"them bot":"them");
 return<div className="sp" role="dialog" aria-label={t.chatSupport}>

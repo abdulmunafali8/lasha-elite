@@ -11,3 +11,8 @@ export function useInboxUnread(on:boolean){
 const [n,setN]=useState(0);
 useEffect(()=>{if(!on){setN(0);return}return onSnapshot(query(collection(db,"supportChats"),where("adminUnread","==",true)),s=>setN(s.size),()=>setN(0))},[on]);
 return n}
+/** Bayanan tattaunawar tallafi ta mai amfani (misali ko ma'aikaci ya shiga). */
+export function useChatDoc(uid?:string){
+const [d,setD]=useState<{human?:boolean;humanAt?:{toMillis():number}|null}|null>(null);
+useEffect(()=>{if(!uid){setD(null);return}return onSnapshot(doc(db,"supportChats",uid),s=>setD(s.exists()?(s.data() as {human?:boolean;humanAt?:{toMillis():number}|null}):null),()=>setD(null))},[uid]);
+return d}

@@ -83,7 +83,7 @@ match /supportChats/{uid}{
   match /messages/{m}{
     allow read:if request.auth!=null&&(request.auth.uid==uid||admin());
     allow create:if request.auth!=null
-      &&((request.auth.uid==uid&&request.resource.data.from=='user')||(admin()&&request.resource.data.from=='admin'))
+      &&((request.auth.uid==uid&&request.resource.data.from in ['user','bot'])||(admin()&&request.resource.data.from=='admin'))
       &&request.resource.data.text is string&&request.resource.data.text.size()>0&&request.resource.data.text.size()<=1000;
   }
 }

@@ -5,7 +5,13 @@
 //   SUPPORT_BOT_MODEL   (optional: a Groq model id; if it fails we try the fallbacks below)
 declare const process:{env:Record<string,string|undefined>};
 
-const MODELS=[process.env.SUPPORT_BOT_MODEL,"llama-3.3-70b-versatile","llama-3.1-8b-instant"].filter(Boolean) as string[];
+// Maye gurbin tsoffin model din da sabbin model din Groq na yanzu
+const MODELS = [
+  process.env.SUPPORT_BOT_MODEL, 
+  "openai/gpt-oss-120b", // Sabon model mai karfi
+  "openai/gpt-oss-20b"   // Sabon model mai sauri
+].filter(Boolean) as string[];
+
 const SYSTEM=`You are "Lasha AI", the friendly support assistant inside the Lasha Elite League Manager app (a tournament/league manager for football and other sports).
 Reply in the language the user writes in (Hausa or English; if unsure use Hausa). Be short, warm and practical: at most 5 short sentences, simple steps.
 
@@ -72,7 +78,6 @@ export default async function handler(req:any,res:any){
     
     for(const model of MODELS){
       try{
-        // Saka Timeout na seconds 8 (AbortController) don gudun Vercel ya yanke haɗin
         const controller=new AbortController();
         const timeoutId=setTimeout(()=>controller.abort(),8000);
         
@@ -97,13 +102,10 @@ export default async function handler(req:any,res:any){
         try{msg=String((await r.json())?.error?.message??"")}catch{/* babu JSON */}
         detail=`${r.status} ${model}: ${msg}`.slice(0,200);
         
-        // Idan 429 ne (yawan bukatu), kar mu tsaya, mu gwada wani model
         if(r.status===401||r.status===403)break;
         
       }catch(e){
-        // Idan lokaci ya kare (timeout) ko an sami matsala ta netwok
         detail=`error ${model}: ${(e as Error).message}`;
-        // Mu ci gaba da gwada sauran models a maimakon mu tsaya
       }
     }
     
@@ -113,7 +115,6 @@ export default async function handler(req:any,res:any){
     return res.status(200).json({reply:text.replace(/\[\[HUMAN\]\]/g,"").trim(),human});
     
   }catch(e){
-    // Kama duk wani babban kuskure da zai iya faruwa
     return res.status(500).json({error:"server", detail:(e as Error).message});
   }
 }

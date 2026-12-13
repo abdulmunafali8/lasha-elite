@@ -80,7 +80,7 @@ const css=`
 .sk-card{flex:0 0 45%;min-width:150px;border:1px solid rgba(120,140,190,.28);border-radius:20px;padding:12px;background:rgba(120,140,190,.08);display:grid;gap:10px}.sk-cv{height:84px;border-radius:14px}
 .sk-org i,.sk-card i{animation:skp 1.3s ease-in-out infinite}@keyframes skp{0%,100%{opacity:.55}50%{opacity:1}}
 .nh{margin:20px 0 8px;font-size:1.35rem}
-.sp{position:fixed;inset:0;z-index:85;background:#02131f;display:flex;flex-direction:column;color:#fff}
+.spc{position:fixed;inset:0;z-index:85;background:#02131f;display:flex;flex-direction:column;color:#fff}
 .sp-h{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:#10224d}.sp-h h2{margin:0;font-size:1.3rem}
 .sp-b{width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.14);color:#fff;font-size:1.4rem;cursor:pointer}
 .sp-m{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}.sp-note{color:#cbd3ea;font-weight:600;text-align:center;margin-top:20px}.sp-note a{color:#7fb2ff}

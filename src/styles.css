@@ -426,7 +426,7 @@ button.trow{width:100%;background:none;border:0;border-bottom:1px solid var(--li
 .sf-info b { font-size: 1.1rem; font-weight: 700; }
 .sf-info input, .sf-info select { background: transparent; border: none; color: #fff; font-weight: 700; font-size: 1.1rem; outline: none; padding: 0; width: 100%; appearance: none; }
 .sf-info option { color: #000; }
-.sf-chev { color: #64748b; }
+.sf-chev { color: #64748b; font-size: 1.2rem;}
 .sf-toggle-card { background: #111c38; border: 1px solid #1c2842; border-radius: 16px; padding: 16px; margin-bottom: 24px; }
 .sf-toggle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
 .sf-toggle-row b { font-size: 1.1rem; }
@@ -442,7 +442,7 @@ button.trow{width:100%;background:none;border:0;border-bottom:1px solid var(--li
 .sf-btn { border-radius: 12px; padding: 16px; font-size: 1.1rem; font-weight: 700; cursor: pointer; border: 1px solid #334155; background: transparent; color: #fff; }
 .sf-btn.primary { background: #1e3a8a; border-color: #1e3a8a; }
 
-/* Custom Range Slider don Max Distance */
+/* Custom Range Slider don Max Distance (Yadda yake a hoton) */
 .sf-slider {
   -webkit-appearance: none;
   width: 100%;
@@ -455,15 +455,15 @@ button.trow{width:100%;background:none;border:0;border-bottom:1px solid var(--li
 .sf-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #1e3a8a; /* Launin shudi */
   cursor: pointer;
 }
 .sf-slider::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #1e3a8a;
   cursor: pointer;

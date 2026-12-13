@@ -18,14 +18,11 @@ const DEF:Flt={c:false,cv:"NG",l:false,lv:"ha",k:"all",r:false,rv:"",loc:false,l
 const COUNTRIES:[string,string][]=[["NG","Nigeria"],["NE","Niger"],["GH","Ghana"],["CM","Cameroon"],["TD","Chad"],["SN","Senegal"],["ML","Mali"],["BF","Burkina Faso"],["CI","Côte d'Ivoire"],["TG","Togo"],["BJ","Benin"],["KE","Kenya"],["ZA","South Africa"],["EG","Egypt"],["GB","United Kingdom"],["US","United States"],["BR","Brasil"]];
 const NG_STATES=["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT - Abuja","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
 
-// Lissafin nisa tsakanin lat/lng guda biyu (Haversine Formula)
 function getDistanceFromLatLonInKm(lat1: number, lon1: number, lat2: number, lon2: number) {
-  const R = 6371; // Radius na Duniya a km
+  const R = 6371;
   const dLat = (lat2 - lat1) * (Math.PI / 180);
   const dLon = (lon2 - lon1) * (Math.PI / 180);
-  const a = 
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c; 
 }
@@ -61,7 +58,6 @@ const cards=(x:L<Competition>,dots?:boolean)=>{const list=x.d.filter(c=>!(c as u
 <div className="clogo"><Logo url={c.logoUrl} name={c.name}/></div><h3>{c.name}</h3><p className="muted">🏆 {c.organizerName}</p></a>)}</div>
 {dots&&list.length>1&&<div className="dots" aria-hidden="true">{list.map((c,i)=><i key={c.id} className={i===ci?"on":""}/>)}</div>}</>};
 
-// REAL-TIME FILTERING LOGIC
 const matchesFilter = (item: any, isOrg: boolean) => {
     const text = (item.name || "").toLowerCase();
     if (q && !text.includes(q.toLowerCase())) return false;
@@ -73,11 +69,9 @@ const matchesFilter = (item: any, isOrg: boolean) => {
     if (flt.r && flt.rv && !(item.region || "").toLowerCase().includes(flt.rv.toLowerCase())) return false;
     
     if (flt.loc && flt.locv && !coords) {
-        // Idan an saka text ne kawai (ba GPS ba)
         if(!(item.location || item.region || "").toLowerCase().includes(flt.locv.toLowerCase())) return false;
     }
 
-    // Binciken Nisa (Distance)
     if (flt.d && coords) {
         if (item.lat && item.lng) {
             const dist = getDistanceFromLatLonInKm(coords.lat, coords.lng, item.lat, item.lng);
@@ -91,7 +85,6 @@ const matchesFilter = (item: any, isOrg: boolean) => {
 const filteredPubc = { ...pubc, d: pubc.d.filter(c => matchesFilter(c, false)) };
 const filteredOrgs = { ...orgs, d: orgs.d.filter(o => matchesFilter(o, true)) };
 
-// Aikin gano inda mai amfani yake
 const detectLocation = () => {
     if (!navigator.geolocation) {
         alert("Wayar ka ba ta da fasalin GPS (Geolocation).");
@@ -212,7 +205,7 @@ return(<div className={"app"+(wide?" desk":"")}>
     <Chev />
   </div>
 
-  {/* Location (Wanda ya dace da hoton) */}
+  {/* Location */}
   <div className="sf-card">
     <div className="sf-card-left">
       <div className={`sf-checkbox ${dr.loc?'on':''}`} onClick={()=>setDr({...dr,loc:!dr.loc})}/>
@@ -225,7 +218,7 @@ return(<div className={"app"+(wide?" desk":"")}>
     <button className="sf-chev" onClick={detectLocation} style={{background:"none", border:"none", cursor:"pointer", fontSize:"1.2rem", color:"#fff"}}>↻</button>
   </div>
 
-  {/* Max Distance (Tare da Slider) */}
+  {/* Max Distance */}
   <div className="sf-toggle-card">
     <div className="sf-toggle-row">
       <b>{t.maxDistance}</b>

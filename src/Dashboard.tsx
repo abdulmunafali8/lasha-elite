@@ -16,6 +16,19 @@ const IC={trophy:"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-
 type Flt={c:boolean;cv:string;l:boolean;lv:string;k:"all"|"pub"|"org";r:boolean;rv:string;loc:boolean;locv:string;d:boolean;dv:number};
 const DEF:Flt={c:false,cv:"NG",l:false,lv:"ha",k:"all",r:false,rv:"",loc:false,locv:"",d:false,dv:50};
 const COUNTRIES:[string,string][]=[["NG","Nigeria"],["NE","Niger"],["GH","Ghana"],["CM","Cameroon"],["TD","Chad"],["SN","Senegal"],["ML","Mali"],["BF","Burkina Faso"],["CI","Côte d'Ivoire"],["TG","Togo"],["BJ","Benin"],["KE","Kenya"],["ZA","South Africa"],["EG","Egypt"],["GB","United Kingdom"],["US","United States"],["BR","Brasil"]];
+const NG_STATES=["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT - Abuja","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
+
+// Lissafin nisa tsakanin lat/lng guda biyu (Haversine Formula)
+function getDistanceFromLatLonInKm(lat1: number, lon1: number, lat2: number, lon2: number) {
+  const R = 6371; // Radius na Duniya a km
+  const dLat = (lat2 - lat1) * (Math.PI / 180);
+  const dLon = (lon2 - lon1) * (Math.PI / 180);
+  const a = 
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c; 
+}
 
 const Item=({d,label,href,onClick,badge,on}:{d:string;label:string;href?:string;onClick?:()=>void;badge?:number;on?:boolean})=>{const body=<><Ico d={d}/><span className="di">{label}</span>{!!badge&&<em className="badge static">{badge}</em>}<Chev/></>;
 const cn="ditem"+(on?" on":"");return href?<a className={cn} href={href} onClick={onClick}>{body}</a>:<button type="button" className={cn} onClick={onClick}>{body}</button>};
@@ -23,13 +36,15 @@ const cn="ditem"+(on?" on":"");return href?<a className={cn} href={href} onClick
 export default function Dashboard(){
 const {t,toggle,lang}=useLang();const [user,setUser]=useState<User|null>(null);const [photo,setPhoto]=useState("");const [q,setQ]=useState("");const [region,setRegion]=useState(()=>{try{return localStorage.getItem("region")||"NG"}catch{return"NG"}});const [menu,setMenu]=useState(false);const [dlg,setDlg]=useState<""|"contacts"|"loc"|"theme"|"link"|"chat"|"inbox">("");const [moreO,setMoreO]=useState(false);const [fs,setFs]=useState(false);const [lv,setLv]=useState("");const [le,setLe]=useState(false);const closeLink=useCallback(()=>setDlg(""),[]);
 const [flt,setFlt]=useState<Flt>(()=>{try{return {...DEF,...JSON.parse(localStorage.getItem("dflt")||"{}")}}catch{return DEF}});const [dr,setDr]=useState<Flt>(flt);const [theme,setThemeS]=useState<Theme>(getTheme());const [isAdmin,setIsAdmin]=useState(false);const supUnread=useSupportUnread(user?.uid);const inboxN=useInboxUnread(isAdmin);const [ci,setCi]=useState(0);const [wide,setWide]=useState(()=>typeof matchMedia!=="undefined"&&matchMedia("(min-width:1024px)").matches);
+const [coords,setCoords]=useState<{lat:number,lng:number}|null>(null);
+
 useEffect(()=>{if(typeof matchMedia==="undefined")return;const mq=matchMedia("(min-width:1024px)");const f=()=>setWide(mq.matches);f();mq.addEventListener("change",f);return()=>mq.removeEventListener("change",f)},[]);
 useEffect(()=>onAuthStateChanged(auth,async u=>{setUser(u);setIsAdmin(false);setPhoto("");if(u){try{const d=(await getDoc(doc(db,"users",u.uid))).data();setIsAdmin(d?.role==="superadmin");setPhoto(typeof d?.photoURL==="string"?d.photoURL:"")}catch{}}}),[]);
 const follow=useLive<Competition>(useMemo(()=>user?query(collection(db,"competitions"),where("followers","array-contains",user.uid)):null,[user]));
 const mine=useLive<Competition>(useMemo(()=>user?query(collection(db,"competitions"),where("ownerId","==",user.uid)):null,[user]));
 const act=useLive<Activity>(useMemo(()=>query(collection(db,"activity"),orderBy("createdAt","desc"),limit(60)),[]));
 const rel=useRelevantIds(user?.uid);const actMine={loading:act.loading||rel.loading,err:act.err,d:act.d.filter(a=>rel.ids.has(a.competitionId)).slice(0,5)};
-const orgs=useLive<Organizer>(useMemo(()=>query(collection(db,"organizers"),limit(60)),[])); // Cire where("country") don bincike ya zama gama gari
+const orgs=useLive<Organizer>(useMemo(()=>query(collection(db,"organizers"),limit(60)),[])); 
 const pubc=useLive<Competition>(useMemo(()=>query(collection(db,"competitions"),where("isPrivate","==",false),limit(60)),[]));
 const nots=useLive<{id:string;createdAt?:{toMillis():number}}>(useMemo(()=>query(collection(db,"notifications"),orderBy("createdAt","desc"),limit(20)),[]));
 let seen=0;try{seen=Number(localStorage.getItem("seenN")||0)}catch{}
@@ -51,24 +66,43 @@ const matchesFilter = (item: any, isOrg: boolean) => {
     const text = (item.name || "").toLowerCase();
     if (q && !text.includes(q.toLowerCase())) return false;
     
-    // Filter by Kind (All, Public, Organizers)
     if (flt.k === "org" && !isOrg) return false;
     if (flt.k === "pub" && isOrg) return false;
     
-    // Filter by Country
-    if (flt.c && item.country && item.country !== flt.cv) return false;
-    
-    // Filter by Region
-    if (flt.r && flt.rv && item.region && !item.region.toLowerCase().includes(flt.rv.toLowerCase())) return false;
-    
-    // Filter by Location
-    if (flt.loc && flt.locv && item.location && !item.location.toLowerCase().includes(flt.locv.toLowerCase())) return false;
+    if (flt.c && (item.country || "").toUpperCase() !== flt.cv) return false;
+    if (flt.r && flt.rv && !(item.region || "").toLowerCase().includes(flt.rv.toLowerCase())) return false;
+    if (flt.loc && flt.locv && !(item.location || item.region || "").toLowerCase().includes(flt.locv.toLowerCase())) return false;
+
+    // Binciken Nisa (Distance)
+    if (flt.d && coords) {
+        if (item.lat && item.lng) {
+            const dist = getDistanceFromLatLonInKm(coords.lat, coords.lng, item.lat, item.lng);
+            if (dist > flt.dv) return false;
+        }
+    }
 
     return true;
 };
 
 const filteredPubc = { ...pubc, d: pubc.d.filter(c => matchesFilter(c, false)) };
 const filteredOrgs = { ...orgs, d: orgs.d.filter(o => matchesFilter(o, true)) };
+
+// Aikin gano inda mai amfani yake
+const detectLocation = () => {
+    if (!navigator.geolocation) {
+        alert("Wayar ka ba ta da fasalin GPS (Geolocation).");
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+            setDr(prev => ({ ...prev, d: true }));
+        },
+        () => {
+            alert("An kasa gano inda kake. Ka tabbatar ka kunna GPS sannan ka bai wa browser izini.");
+        }
+    );
+};
 
 const headEl=(<header className="dh"><button aria-label={t.menu} className="ib" onClick={()=>setMenu(true)}><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div className="brand"><svg viewBox="0 0 48 40" width="44" height="37" aria-hidden="true"><path d="M3 12c0 14 8 22 19 24-4-5-6-11-5-18z" fill="#17c25b"/><path d="M45 12c0 14-8 22-19 24 4-5 6-11 5-18z" fill="#17c25b"/><path d="M16 14h16l-1 8c-.6 4-3 6-7 6s-6.4-2-7-6zM21 28h6v4h4v3H17v-3h4z" fill="#fff"/><path d="M17 11l3-5 4 4 4-4 3 5z" fill="#f5c542"/></svg><b>LASHA</b><span>ELITE</span></div>
 <a aria-label={t.notifs} className="ib bell" href="#/notifications"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2H9.6A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.7V3.5a2 2 0 0 0-4 0v.8A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>{unread>0&&<em className="badge">{unread}</em>}</a></header>);
@@ -81,7 +115,7 @@ const mainEl=(<main lang={lang}>
 {state(actMine)??actMine.d.map(a=><a key={a.id} className="act" href={`#/competition/${a.competitionId}`}><span className="ai">⚽</span>
 <div className="grow"><b>{t.newRes}: "{a.homePlayer}" vs "{a.awayPlayer}"</b><p className="muted">{a.createdAt?ago(a.createdAt.toMillis()):""}</p></div><span className="chev">›</span></a>)}</section>
 <section id="orgs" style={{display: flt.k==="pub" ? "none" : "block"}}><p className="eyebrow">{t.discover}</p><h2>{t.orgs}</h2><button type="button" className="orgloc" onClick={()=>setDlg("loc")}>📍 {flt.c?flt.cv:region} ▾</button>
-{state(filteredOrgs,"g")??<><div className="grid">{(moreO?filteredOrgs.d:filteredOrgs.d.slice(0,8)).map(o=><a key={o.id} className="org" href={`#/organizer/${o.id}`}><div className="ol"><Logo url={o.logoUrl} name={o.name}/></div><div><b>{o.name}</b><p className="muted">📍 {o.country}</p></div></a>)}</div>{!moreO&&filteredOrgs.d.length>8&&<button type="button" className="orgmore" onClick={()=>setMoreO(true)}>{t.exploreOrgs} →</button>}</>}</section>
+{state(filteredOrgs,"g")??<><div className="grid">{(moreO?filteredOrgs.d:filteredOrgs.d.slice(0,8)).map(o=><a key={o.id} className="org" href={`#/organizer/${o.id}`}><div className="ol"><Logo url={o.logoUrl} name={o.name}/></div><div><b>{o.name}</b><p className="muted">📍 {o.country} {o.region ? `- ${o.region}` : ""}</p></div></a>)}</div>{!moreO&&filteredOrgs.d.length>8&&<button type="button" className="orgmore" onClick={()=>setMoreO(true)}>{t.exploreOrgs} →</button>}</>}</section>
 {user&&<section style={{display: flt.k==="org" ? "none" : "block"}}><div className="sh"><h2>{t.mine}</h2></div>{cards(mine)}</section>}
 </main>);
 
@@ -121,13 +155,14 @@ return(<div className={"app"+(wide?" desk":"")}>
     <button className="sf-x" onClick={()=>setFs(false)}>✕</button>
   </div>
 
+  {/* Country */}
   <div className="sf-card">
     <div className="sf-card-left">
       <div className={`sf-checkbox ${dr.c?'on':''}`} onClick={()=>setDr({...dr,c:!dr.c})}/>
       <span className="sf-icon">🌍</span>
       <div className="sf-info">
         <small>{t.flCountry}</small>
-        <select value={dr.cv} onChange={e=>setDr({...dr,cv:e.target.value,c:true})}>
+        <select value={dr.cv} onChange={e=>setDr({...dr,cv:e.target.value,c:true, rv:""})}>
           {COUNTRIES.map(([k,n])=><option key={k} value={k}>{n}</option>)}
         </select>
       </div>
@@ -135,18 +170,27 @@ return(<div className={"app"+(wide?" desk":"")}>
     <Chev />
   </div>
 
+  {/* Region */}
   <div className="sf-card">
     <div className="sf-card-left">
       <div className={`sf-checkbox ${dr.r?'on':''}`} onClick={()=>setDr({...dr,r:!dr.r})}/>
       <span className="sf-icon">🗺️</span>
       <div className="sf-info">
         <small>{t.region}</small>
-        <input value={dr.rv} onChange={e=>setDr({...dr,rv:e.target.value,r:true})} placeholder="e.g. Katsina State" />
+        {dr.cv === 'NG' ? (
+          <select value={dr.rv} onChange={e=>setDr({...dr,rv:e.target.value,r:true})}>
+            <option value="">Duk Jihohi</option>
+            {NG_STATES.map(s=><option key={s} value={s}>{s}</option>)}
+          </select>
+        ) : (
+          <input value={dr.rv} onChange={e=>setDr({...dr,rv:e.target.value,r:true})} placeholder="e.g. Region" />
+        )}
       </div>
     </div>
     <Chev />
   </div>
 
+  {/* Language */}
   <div className="sf-card">
     <div className="sf-card-left">
       <div className={`sf-checkbox ${dr.l?'on':''}`} onClick={()=>setDr({...dr,l:!dr.l})}/>
@@ -162,24 +206,31 @@ return(<div className={"app"+(wide?" desk":"")}>
     <Chev />
   </div>
 
+  {/* Location */}
   <div className="sf-card">
     <div className="sf-card-left">
       <div className={`sf-checkbox ${dr.loc?'on':''}`} onClick={()=>setDr({...dr,loc:!dr.loc})}/>
       <span className="sf-icon">📍</span>
       <div className="sf-info">
         <small>{t.location}</small>
-        <input value={dr.locv} onChange={e=>setDr({...dr,locv:e.target.value,loc:true})} placeholder="-" />
+        <input value={dr.locv} onChange={e=>setDr({...dr,locv:e.target.value,loc:true})} placeholder="e.g. Daura" />
       </div>
     </div>
-    <span className="sf-chev">↻</span>
+    <button className="sf-chev" onClick={detectLocation} style={{background:"none", border:"none", cursor:"pointer"}}>↻</button>
   </div>
 
+  {/* Max Distance */}
   <div className="sf-toggle-card">
     <div className="sf-toggle-row">
       <b>{t.maxDistance}</b>
-      <button className={`sf-switch ${dr.d?'on':''}`} onClick={()=>setDr({...dr,d:!dr.d})}/>
+      <button className={`sf-switch ${dr.d?'on':''}`} onClick={()=>{ if(!dr.d && !coords) detectLocation(); else setDr({...dr,d:!dr.d}) }}/>
     </div>
     <small style={{color:"#94a3b8"}}>{t.enableLoc}</small>
+    {coords && (
+      <div style={{marginTop:8, fontSize:"0.75rem", color:"#3b82f6"}}>
+        GPS: {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}
+      </div>
+    )}
   </div>
 
   <h3 style={{fontSize:"1.2rem",margin:"0 0 16px", color:"#fff"}}>{t.tournamentAndOrganizers}</h3>

@@ -26,7 +26,7 @@ try{const hist=msgs.d.slice(-9).map(m=>({role:m.from==="user"?"user":"assistant"
 const lastM=msgs.d[msgs.d.length-1];if(!(lastM&&lastM.from==="user"&&lastM.text===x))hist.push({role:"user",text:x});
 const tok=await user.getIdToken();
 const r=await fetch("/api/support-bot",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({messages:hist})});
-if(!r.ok)throw new Error("bot "+r.status);
+if(!r.ok){const d=await r.json().catch(()=>null) as {detail?:string}|null;throw new Error("bot "+r.status+(d?.detail?": "+d.detail:""))}
 const j=await r.json() as {reply?:string;human?:boolean};
 if(!j.reply)throw new Error("bot empty");
 await addDoc(collection(db,"supportChats",user.uid,"messages"),{text:j.reply,from:"bot",uid:user.uid,createdAt:serverTimestamp()});
@@ -34,7 +34,7 @@ await setDoc(ref,{lastText:j.reply.slice(0,120),lastAt:serverTimestamp(),userUnr
 catch(e){await setDoc(ref,{adminUnread:true,needsHuman:true},{merge:true}).catch(()=>{});setErr(t.spBotFail+" ("+((e as Error).message||"bot")+")")}
 }catch(e){setErr(t.err+" ("+((e as {code?:string}).code??"")+")")}finally{setBot(false);setBusy(false)}};
 const cls=(m:Msg)=>"sp-bub "+(m.from==="user"?"me":m.from==="bot"?"them bot":"them");
-return<div className="sp" role="dialog" aria-label={t.chatSupport}>
+return<div className="spc" role="dialog" aria-label={t.chatSupport}>
 <header className="sp-h"><button type="button" className="sp-b" onClick={onClose} aria-label={t.home}>←</button><h2>{t.chatSupport}</h2></header>
 {!user?<div className="sp-m"><p className="sp-note">{t.signin} <a href="#/signin" onClick={onClose}>→</a></p></div>:<>
 <div className="sp-m"><div className="sp-bub them bot"><span className="sp-who">🤖 Lasha AI</span>{t.spWelcome}</div>

@@ -12,22 +12,24 @@ type L<T>={d:T[];loading:boolean;err:boolean};
 const Ico=({d}:{d:string})=><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>;
 const Chev=()=><svg className="chv" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>;
 const IC={trophy:"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3",bookmark:"M6 3h12v18l-6-4-6 4V3z",users:"M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1M10 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 19v-1a4 4 0 0 0-3-3.9M15 5.1a3 3 0 0 1 0 5.8",link:"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",bell:"M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0",user:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8",globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z",contacts:"M3 5h18v14H3zM8.5 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5.5 17c.5-2 2-3 3-3s2.5 1 3 3M14 9h5M14 13h4",yt:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M10 8.5v7l6-3.5z",doc:"M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",priv:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 11v5M12 8h.01",pin:"M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4"};
-type Flt={c:boolean;cv:string;l:boolean;lv:string;k:"all"|"pub"|"org"};
-const DEF:Flt={c:false,cv:"NG",l:false,lv:"ha",k:"all"};
+
+type Flt={c:boolean;cv:string;l:boolean;lv:string;k:"all"|"pub"|"org";r:boolean;rv:string;loc:boolean;locv:string;d:boolean;dv:number};
+const DEF:Flt={c:false,cv:"NG",l:false,lv:"ha",k:"all",r:false,rv:"",loc:false,locv:"",d:false,dv:50};
 const COUNTRIES:[string,string][]=[["NG","Nigeria"],["NE","Niger"],["GH","Ghana"],["CM","Cameroon"],["TD","Chad"],["SN","Senegal"],["ML","Mali"],["BF","Burkina Faso"],["CI","Côte d'Ivoire"],["TG","Togo"],["BJ","Benin"],["KE","Kenya"],["ZA","South Africa"],["EG","Egypt"],["GB","United Kingdom"],["US","United States"],["BR","Brasil"]];
+
 const Item=({d,label,href,onClick,badge,on}:{d:string;label:string;href?:string;onClick?:()=>void;badge?:number;on?:boolean})=>{const body=<><Ico d={d}/><span className="di">{label}</span>{!!badge&&<em className="badge static">{badge}</em>}<Chev/></>;
 const cn="ditem"+(on?" on":"");return href?<a className={cn} href={href} onClick={onClick}>{body}</a>:<button type="button" className={cn} onClick={onClick}>{body}</button>};
 
 export default function Dashboard(){
 const {t,toggle,lang}=useLang();const [user,setUser]=useState<User|null>(null);const [photo,setPhoto]=useState("");const [q,setQ]=useState("");const [region,setRegion]=useState(()=>{try{return localStorage.getItem("region")||"NG"}catch{return"NG"}});const [menu,setMenu]=useState(false);const [dlg,setDlg]=useState<""|"contacts"|"loc"|"theme"|"link"|"chat"|"inbox">("");const [moreO,setMoreO]=useState(false);const [fs,setFs]=useState(false);const [lv,setLv]=useState("");const [le,setLe]=useState(false);const closeLink=useCallback(()=>setDlg(""),[]);
-const [flt,setFlt]=useState<Flt>(()=>{try{return {...DEF,...JSON.parse(localStorage.getItem("dflt")||"{}")}}catch{return DEF}});const [dr,setDr]=useState<Flt>(DEF);const [theme,setThemeS]=useState<Theme>(getTheme());const [isAdmin,setIsAdmin]=useState(false);const supUnread=useSupportUnread(user?.uid);const inboxN=useInboxUnread(isAdmin);const [ci,setCi]=useState(0);const [wide,setWide]=useState(()=>typeof matchMedia!=="undefined"&&matchMedia("(min-width:1024px)").matches);
+const [flt,setFlt]=useState<Flt>(()=>{try{return {...DEF,...JSON.parse(localStorage.getItem("dflt")||"{}")}}catch{return DEF}});const [dr,setDr]=useState<Flt>(flt);const [theme,setThemeS]=useState<Theme>(getTheme());const [isAdmin,setIsAdmin]=useState(false);const supUnread=useSupportUnread(user?.uid);const inboxN=useInboxUnread(isAdmin);const [ci,setCi]=useState(0);const [wide,setWide]=useState(()=>typeof matchMedia!=="undefined"&&matchMedia("(min-width:1024px)").matches);
 useEffect(()=>{if(typeof matchMedia==="undefined")return;const mq=matchMedia("(min-width:1024px)");const f=()=>setWide(mq.matches);f();mq.addEventListener("change",f);return()=>mq.removeEventListener("change",f)},[]);
 useEffect(()=>onAuthStateChanged(auth,async u=>{setUser(u);setIsAdmin(false);setPhoto("");if(u){try{const d=(await getDoc(doc(db,"users",u.uid))).data();setIsAdmin(d?.role==="superadmin");setPhoto(typeof d?.photoURL==="string"?d.photoURL:"")}catch{}}}),[]);
 const follow=useLive<Competition>(useMemo(()=>user?query(collection(db,"competitions"),where("followers","array-contains",user.uid)):null,[user]));
 const mine=useLive<Competition>(useMemo(()=>user?query(collection(db,"competitions"),where("ownerId","==",user.uid)):null,[user]));
 const act=useLive<Activity>(useMemo(()=>query(collection(db,"activity"),orderBy("createdAt","desc"),limit(60)),[]));
 const rel=useRelevantIds(user?.uid);const actMine={loading:act.loading||rel.loading,err:act.err,d:act.d.filter(a=>rel.ids.has(a.competitionId)).slice(0,5)};
-const orgs=useLive<Organizer>(useMemo(()=>query(collection(db,"organizers"),where("country","==",flt.c?flt.cv:region),limit(60)),[region,flt.c,flt.cv]));
+const orgs=useLive<Organizer>(useMemo(()=>query(collection(db,"organizers"),limit(60)),[])); // Cire where("country") don bincike ya zama gama gari
 const pubc=useLive<Competition>(useMemo(()=>query(collection(db,"competitions"),where("isPrivate","==",false),limit(60)),[]));
 const nots=useLive<{id:string;createdAt?:{toMillis():number}}>(useMemo(()=>query(collection(db,"notifications"),orderBy("createdAt","desc"),limit(20)),[]));
 let seen=0;try{seen=Number(localStorage.getItem("seenN")||0)}catch{}
@@ -37,35 +39,59 @@ const ha=lang==="ha";const LK=ha?{h:"Buɗe link",sub:"Manna link ɗin gasa, mai 
 const openLink=()=>{setMenu(false);setLv("");setLe(false);setDlg("link")};
 const goLink=()=>{const to=resolveAppLink(lv);if(!to){setLe(true);return}setDlg("");location.hash=to};
 const nm=(user?.displayName||user?.email||"").trim();const ini=nm?nm.slice(0,2).toUpperCase():"?";
-const f=(s:string)=>s.toLowerCase().includes(q.toLowerCase());
-const okf=(c:unknown)=>{const z=c as {country?:string;lang?:string};return(!flt.c||!z.country||z.country===flt.cv)&&(!flt.l||!z.lang||z.lang===flt.lv)};
-const hc=flt.k==="org"?{display:"none"}:undefined;const ho=flt.k==="pub"?{display:"none"}:undefined;
 const ago=(ms:number)=>{const m=Math.floor((Date.now()-ms)/60000);return m<1?t.now:m<60?`${m} ${t.min} ${t.ago}`:`${Math.floor(m/60)} ${t.hr} ${t.ago}`};
 const state=(x:{loading:boolean;err:boolean;d:unknown[]},sk?:"g"|"c")=>x.loading?(sk==="g"?<div className="grid" aria-busy="true">{[0,1,2,3].map(i=><div key={i} className="sk-org"><i className="sk-img"/><span><i className="sk-b1"/><i className="sk-b2"/></span></div>)}</div>:sk==="c"?<div className="hscroll" aria-busy="true">{[0,1].map(i=><div key={i} className="sk-card"><i className="sk-cv"/><i className="sk-b1"/><i className="sk-b2"/></div>)}</div>:<p className="muted">{t.loading}</p>):x.err?<p className="muted">{t.err}</p>:x.d.length===0?<p className="muted">{t.none}</p>:null;
-const cards=(x:L<Competition>,dots?:boolean)=>{const list=x.d.filter(c=>f(c.name)&&!(c as unknown as {parentId?:string}).parentId&&okf(c));return state({...x,d:list},"c")??<><div className="hscroll" onScroll={e=>{const el=e.currentTarget;const c=el.firstElementChild as HTMLElement|null;if(c)setCi(Math.round(el.scrollLeft/(c.offsetWidth+12)))}}>{list.map(c=><a key={c.id} className="card" href={`#/competition/${c.id}`}>
+const cards=(x:L<Competition>,dots?:boolean)=>{const list=x.d.filter(c=>!(c as unknown as {parentId?:string}).parentId);return state({...x,d:list},"c")??<><div className="hscroll" onScroll={e=>{const el=e.currentTarget;const c=el.firstElementChild as HTMLElement|null;if(c)setCi(Math.round(el.scrollLeft/(c.offsetWidth+12)))}}>{list.map(c=><a key={c.id} className="card" href={`#/competition/${c.id}`}>
 <div className={"cover"+(c.coverUrl?"":" stripes")} style={c.coverUrl?{backgroundImage:`url(${c.coverUrl})`}:undefined}/>
 <div className="clogo"><Logo url={c.logoUrl} name={c.name}/></div><h3>{c.name}</h3><p className="muted">🏆 {c.organizerName}</p></a>)}</div>
 {dots&&list.length>1&&<div className="dots" aria-hidden="true">{list.map((c,i)=><i key={c.id} className={i===ci?"on":""}/>)}</div>}</>};
+
+// REAL-TIME FILTERING LOGIC
+const matchesFilter = (item: any, isOrg: boolean) => {
+    const text = (item.name || "").toLowerCase();
+    if (q && !text.includes(q.toLowerCase())) return false;
+    
+    // Filter by Kind (All, Public, Organizers)
+    if (flt.k === "org" && !isOrg) return false;
+    if (flt.k === "pub" && isOrg) return false;
+    
+    // Filter by Country
+    if (flt.c && item.country && item.country !== flt.cv) return false;
+    
+    // Filter by Region
+    if (flt.r && flt.rv && item.region && !item.region.toLowerCase().includes(flt.rv.toLowerCase())) return false;
+    
+    // Filter by Location
+    if (flt.loc && flt.locv && item.location && !item.location.toLowerCase().includes(flt.locv.toLowerCase())) return false;
+
+    return true;
+};
+
+const filteredPubc = { ...pubc, d: pubc.d.filter(c => matchesFilter(c, false)) };
+const filteredOrgs = { ...orgs, d: orgs.d.filter(o => matchesFilter(o, true)) };
+
 const headEl=(<header className="dh"><button aria-label={t.menu} className="ib" onClick={()=>setMenu(true)}><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div className="brand"><svg viewBox="0 0 48 40" width="44" height="37" aria-hidden="true"><path d="M3 12c0 14 8 22 19 24-4-5-6-11-5-18z" fill="#17c25b"/><path d="M45 12c0 14-8 22-19 24 4-5 6-11 5-18z" fill="#17c25b"/><path d="M16 14h16l-1 8c-.6 4-3 6-7 6s-6.4-2-7-6zM21 28h6v4h4v3H17v-3h4z" fill="#fff"/><path d="M17 11l3-5 4 4 4-4 3 5z" fill="#f5c542"/></svg><b>LASHA</b><span>ELITE</span></div>
 <a aria-label={t.notifs} className="ib bell" href="#/notifications"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2H9.6A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.7V3.5a2 2 0 0 0-4 0v.8A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>{unread>0&&<em className="badge">{unread}</em>}</a></header>);
 const searchEl=(<div className="search ds"><svg className="si" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><input value={q} onChange={e=>setQ(e.target.value)} placeholder={t.search} aria-label={t.search}/><button className="fb" aria-label={t.flT} onClick={()=>{setDr(flt);setFs(true)}}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button></div>);
+
 const mainEl=(<main lang={lang}>
-<section id="follow" style={hc}><div className="sh"><h2>{t.follow}</h2><a href="#/following">{t.all} →</a></div>{user?cards(follow,true):<p className="muted">{t.login}</p>}</section>
-<section style={hc}><div className="sh"><h2>{t.flPub}</h2></div>{cards(pubc)}</section>
-<section style={hc}><div className="sh"><h2>{t.recent}</h2><a href="#/notifications">{t.all} →</a></div>
+<section id="follow" style={{display: flt.k==="org" ? "none" : "block"}}><div className="sh"><h2>{t.follow}</h2><a href="#/following">{t.all} →</a></div>{user?cards(follow,true):<p className="muted">{t.login}</p>}</section>
+<section style={{display: flt.k==="org" ? "none" : "block"}}><div className="sh"><h2>{t.flPub}</h2></div>{cards(filteredPubc)}</section>
+<section style={{display: flt.k==="org" ? "none" : "block"}}><div className="sh"><h2>{t.recent}</h2><a href="#/notifications">{t.all} →</a></div>
 {state(actMine)??actMine.d.map(a=><a key={a.id} className="act" href={`#/competition/${a.competitionId}`}><span className="ai">⚽</span>
 <div className="grow"><b>{t.newRes}: "{a.homePlayer}" vs "{a.awayPlayer}"</b><p className="muted">{a.createdAt?ago(a.createdAt.toMillis()):""}</p></div><span className="chev">›</span></a>)}</section>
-<section id="orgs" style={ho}><p className="eyebrow">{t.discover}</p><h2>{t.orgs}</h2><button type="button" className="orgloc" onClick={()=>setDlg("loc")}>📍 {flt.c?flt.cv:region} ▾</button>
-{state(orgs,"g")??<><div className="grid">{(moreO?orgs.d.filter(o=>f(o.name)):orgs.d.filter(o=>f(o.name)).slice(0,8)).map(o=><a key={o.id} className="org" href={`#/organizer/${o.id}`}><div className="ol"><Logo url={o.logoUrl} name={o.name}/></div><div><b>{o.name}</b><p className="muted">📍 {o.country}</p></div></a>)}</div>{!moreO&&orgs.d.filter(o=>f(o.name)).length>8&&<button type="button" className="orgmore" onClick={()=>setMoreO(true)}>{t.exploreOrgs} →</button>}</>}</section>
-{user&&<section style={hc}><div className="sh"><h2>{t.mine}</h2></div>{cards(mine)}</section>}
+<section id="orgs" style={{display: flt.k==="pub" ? "none" : "block"}}><p className="eyebrow">{t.discover}</p><h2>{t.orgs}</h2><button type="button" className="orgloc" onClick={()=>setDlg("loc")}>📍 {flt.c?flt.cv:region} ▾</button>
+{state(filteredOrgs,"g")??<><div className="grid">{(moreO?filteredOrgs.d:filteredOrgs.d.slice(0,8)).map(o=><a key={o.id} className="org" href={`#/organizer/${o.id}`}><div className="ol"><Logo url={o.logoUrl} name={o.name}/></div><div><b>{o.name}</b><p className="muted">📍 {o.country}</p></div></a>)}</div>{!moreO&&filteredOrgs.d.length>8&&<button type="button" className="orgmore" onClick={()=>setMoreO(true)}>{t.exploreOrgs} →</button>}</>}</section>
+{user&&<section style={{display: flt.k==="org" ? "none" : "block"}}><div className="sh"><h2>{t.mine}</h2></div>{cards(mine)}</section>}
 </main>);
+
 const navInner=(<>
 <div className="dhead"><a className="dprof" href={user?"#/me":"#/signin"} onClick={close}><span className="av">{(photo||user?.photoURL)?<img src={photo||user?.photoURL||""} alt="" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%",display:"block"}}/>:<b>{ini}</b>}</span><span className="dn">{user?nm:t.btnIn}</span><Chev/></a></div>
 <div className="dbody">
 {wide&&<Item d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" label={t.home} href="#/" on/>}
 <p className="dsec">{t.tournaments}</p>
 <Item d={IC.trophy} label={t.organize} href={user?"#/organize":"#/signin"} onClick={close}/>
-<Item d={IC.bookmark} label={t.follow} onClick={()=>go("follow")}/>
+<Item d={IC.bookmark} label={t.follow} href="#/following" onClick={close}/>
 <Item d={IC.users} label={t.orgsShort} onClick={()=>go("orgs")}/>
 <Item d={IC.link} label={t.openLink} onClick={openLink}/>
 <p className="dsec">{t.helpSec}</p>
@@ -85,14 +111,88 @@ const navInner=(<>
 </div>
 </>);
 return(<div className={"app"+(wide?" desk":"")}>
-{fs&&<div className="sh-wrap" onClick={()=>setFs(false)}><div className="sh-sheet" role="dialog" aria-label={t.flT} onClick={e=>e.stopPropagation()}>
-<span className="sh-grab"/><div className="sh-top"><h2>{t.flT}</h2><button type="button" className="sh-x" aria-label={t.cancel} onClick={()=>setFs(false)}>✕</button></div>
-<p className="sh-sub">{t.flSub}</p>
-<div className="fl-box"><input type="checkbox" checked={dr.c} onChange={e=>setDr({...dr,c:e.target.checked})} aria-label={t.flCountry}/><label><small>{t.flCountry}</small><select value={dr.cv} onChange={e=>setDr({...dr,cv:e.target.value,c:true})}>{COUNTRIES.map(([k,n])=><option key={k} value={k}>{n}</option>)}</select></label></div>
-<div className="fl-box"><input type="checkbox" checked={dr.l} onChange={e=>setDr({...dr,l:e.target.checked})} aria-label={t.flLang}/><label><small>{t.flLang}</small><select value={dr.lv} onChange={e=>setDr({...dr,lv:e.target.value,l:true})}><option value="ha">Hausa</option><option value="en">English</option></select></label></div>
-<h3 className="fl-h">{t.flKind}</h3><div className="fl-chips">{(["all","pub","org"] as const).map(k=><button type="button" key={k} className={"fl-chip"+(dr.k===k?" on":"")} onClick={()=>setDr({...dr,k})}>{k==="all"?t.flAllC:k==="pub"?t.flPub:t.orgsShort}</button>)}</div>
-<div className="fl-acts"><button type="button" onClick={()=>{setFlt(DEF);try{localStorage.removeItem("dflt")}catch{/* babu ajiya */}setFs(false)}}>{t.flClear}</button><button type="button" className="go" onClick={()=>{setFlt(dr);try{localStorage.setItem("dflt",JSON.stringify(dr))}catch{/* babu ajiya */}setFs(false)}}>{t.save}</button></div>
-</div></div>}
+{/* SABON FILTER MODAL NA COPA FACIL */}
+{fs&&<div className="sf-modal">
+  <div className="sf-header">
+    <div>
+      <h2>{t.flT}</h2>
+      <p>{t.flSub}</p>
+    </div>
+    <button className="sf-x" onClick={()=>setFs(false)}>✕</button>
+  </div>
+
+  <div className="sf-card">
+    <div className="sf-card-left">
+      <div className={`sf-checkbox ${dr.c?'on':''}`} onClick={()=>setDr({...dr,c:!dr.c})}/>
+      <span className="sf-icon">🌍</span>
+      <div className="sf-info">
+        <small>{t.flCountry}</small>
+        <select value={dr.cv} onChange={e=>setDr({...dr,cv:e.target.value,c:true})}>
+          {COUNTRIES.map(([k,n])=><option key={k} value={k}>{n}</option>)}
+        </select>
+      </div>
+    </div>
+    <Chev />
+  </div>
+
+  <div className="sf-card">
+    <div className="sf-card-left">
+      <div className={`sf-checkbox ${dr.r?'on':''}`} onClick={()=>setDr({...dr,r:!dr.r})}/>
+      <span className="sf-icon">🗺️</span>
+      <div className="sf-info">
+        <small>{t.region}</small>
+        <input value={dr.rv} onChange={e=>setDr({...dr,rv:e.target.value,r:true})} placeholder="e.g. Katsina State" />
+      </div>
+    </div>
+    <Chev />
+  </div>
+
+  <div className="sf-card">
+    <div className="sf-card-left">
+      <div className={`sf-checkbox ${dr.l?'on':''}`} onClick={()=>setDr({...dr,l:!dr.l})}/>
+      <span className="sf-icon">🔤</span>
+      <div className="sf-info">
+        <small>{t.flLang}</small>
+        <select value={dr.lv} onChange={e=>setDr({...dr,lv:e.target.value,l:true})}>
+          <option value="ha">Hausa</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </div>
+    <Chev />
+  </div>
+
+  <div className="sf-card">
+    <div className="sf-card-left">
+      <div className={`sf-checkbox ${dr.loc?'on':''}`} onClick={()=>setDr({...dr,loc:!dr.loc})}/>
+      <span className="sf-icon">📍</span>
+      <div className="sf-info">
+        <small>{t.location}</small>
+        <input value={dr.locv} onChange={e=>setDr({...dr,locv:e.target.value,loc:true})} placeholder="-" />
+      </div>
+    </div>
+    <span className="sf-chev">↻</span>
+  </div>
+
+  <div className="sf-toggle-card">
+    <div className="sf-toggle-row">
+      <b>{t.maxDistance}</b>
+      <button className={`sf-switch ${dr.d?'on':''}`} onClick={()=>setDr({...dr,d:!dr.d})}/>
+    </div>
+    <small style={{color:"#94a3b8"}}>{t.enableLoc}</small>
+  </div>
+
+  <h3 style={{fontSize:"1.2rem",margin:"0 0 16px", color:"#fff"}}>{t.tournamentAndOrganizers}</h3>
+  <div className="sf-pills">
+    {(["all","pub","org"] as const).map(k=><button key={k} className={`sf-pill ${dr.k===k?'on':''}`} onClick={()=>setDr({...dr,k})}>{k==="all"?t.flAllC:k==="pub"?t.publicChamp:t.orgsShort}</button>)}
+  </div>
+
+  <div className="sf-footer">
+    <button className="sf-btn" onClick={()=>{setFlt(DEF);setDr(DEF);setFs(false)}}>{t.clearFilters}</button>
+    <button className="sf-btn primary" onClick={()=>{setFlt(dr);setFs(false)}}>{t.save}</button>
+  </div>
+</div>}
+
 {dlg==="link"&&<OpenLinkDialog title={LK.h} sub={LK.sub} placeholder={LK.ph} cancel={t.cancel} open={LK.open} value={lv} error={le?LK.bad:""} onChange={v=>{setLv(v);setLe(false)}} onClose={closeLink} onSubmit={goLink}/>}
 {dlg==="theme"&&<div className="sh-wrap" onClick={()=>setDlg("")}><div className="sh-sheet" role="dialog" aria-label={t.appTheme} onClick={e=>e.stopPropagation()}>
 <h2 className="th-h">{t.appTheme}</h2><p className="sh-sub">{t.themeSub}</p>

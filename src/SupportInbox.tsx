@@ -19,8 +19,8 @@ const send=async()=>{const x=tx.trim();if(!x||!sel||!user||busy)return;setBusy(t
 try{await addDoc(collection(db,"supportChats",sel,"messages"),{text:x,from:"admin",uid:user.uid,createdAt:serverTimestamp()});
 await updateDoc(doc(db,"supportChats",sel),{lastText:x.slice(0,120),lastAt:serverTimestamp(),userUnread:true,adminUnread:false,needsHuman:false,human:true,humanAt:serverTimestamp()});setTx("")}
 catch(e){setErr(t.err+" ("+((e as {code?:string}).code??"")+")")}finally{setBusy(false)}};
-if(!isAdmin)return<div className="sp"><header className="sp-h"><button type="button" className="sp-b" onClick={onClose} aria-label={t.home}>←</button><h2>{t.spInbox}</h2></header><div className="sp-m"><p className="sp-note">{t.spNoAdmin}</p></div></div>;
-return<div className="sp" role="dialog" aria-label={t.spInbox}>
+if(!isAdmin)return<div className="spc"><header className="sp-h"><button type="button" className="sp-b" onClick={onClose} aria-label={t.home}>←</button><h2>{t.spInbox}</h2></header><div className="sp-m"><p className="sp-note">{t.spNoAdmin}</p></div></div>;
+return<div className="spc" role="dialog" aria-label={t.spInbox}>
 <header className="sp-h"><button type="button" className="sp-b" onClick={()=>sel?setSel(""):onClose()} aria-label={t.home}>←</button><h2>{sel?(cur?.name||t.spInbox):t.spInbox}</h2></header>
 {!sel?<div className="sp-m">{chats.loading?<p className="sp-note">{t.loading}</p>:chats.d.length===0?<p className="sp-note">{t.spEmpty}</p>
 :chats.d.map(c=><button type="button" key={c.id} className="sp-row" onClick={()=>setSel(c.id)}><Av n={c.name||"?"} p={c.photo}/><span className="sp-rt"><b>{c.name||c.email||c.id.slice(0,6)}</b><small>{c.lastText||""}</small>{c.needsHuman&&<small className="sp-nh">👤 {t.spNeedHuman}</small>}</span><span className="sp-rs"><small>{hm(c.lastAt)}</small>{c.adminUnread&&<i className="ct-dot"/>}</span></button>)}</div>

@@ -1,2 +1,23 @@
-rules_version='2';service firebase.storage{match /b/{b}/o{
-match /competitions/{uid}/{allPaths=**}{allow read:if true;allow write:if request.auth!=null&&request.auth.uid==uid&&request.resource.size<2*1024*1024&&request.resource.contentType.matches('image/.*');}}}
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // 1. Hotunan Gasa (Logos, Covers, Media)
+    match /competitions/{uid}/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // 2. Hotunan Mai Amfani (Profile Pictures)
+    match /users/{uid}/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

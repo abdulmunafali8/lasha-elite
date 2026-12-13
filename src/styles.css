@@ -441,3 +441,31 @@ button.trow{width:100%;background:none;border:0;border-bottom:1px solid var(--li
 .sf-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; padding-top: 20px; }
 .sf-btn { border-radius: 12px; padding: 16px; font-size: 1.1rem; font-weight: 700; cursor: pointer; border: 1px solid #334155; background: transparent; color: #fff; }
 .sf-btn.primary { background: #1e3a8a; border-color: #1e3a8a; }
+
+/* Custom Range Slider don Max Distance */
+.sf-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  background: #a3805d; /* Launin kasa mai ruwan kasa */
+  border-radius: 2px;
+  outline: none;
+  margin: 15px 0;
+}
+.sf-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #1e3a8a; /* Launin shudi */
+  cursor: pointer;
+}
+.sf-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #1e3a8a;
+  cursor: pointer;
+  border: none;
+}

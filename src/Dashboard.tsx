@@ -71,7 +71,11 @@ const matchesFilter = (item: any, isOrg: boolean) => {
     
     if (flt.c && (item.country || "").toUpperCase() !== flt.cv) return false;
     if (flt.r && flt.rv && !(item.region || "").toLowerCase().includes(flt.rv.toLowerCase())) return false;
-    if (flt.loc && flt.locv && !(item.location || item.region || "").toLowerCase().includes(flt.locv.toLowerCase())) return false;
+    
+    if (flt.loc && flt.locv && !coords) {
+        // Idan an saka text ne kawai (ba GPS ba)
+        if(!(item.location || item.region || "").toLowerCase().includes(flt.locv.toLowerCase())) return false;
+    }
 
     // Binciken Nisa (Distance)
     if (flt.d && coords) {
@@ -95,8 +99,10 @@ const detectLocation = () => {
     }
     navigator.geolocation.getCurrentPosition(
         (pos) => {
+            const lat = pos.coords.latitude.toFixed(4);
+            const lng = pos.coords.longitude.toFixed(4);
             setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-            setDr(prev => ({ ...prev, d: true }));
+            setDr(prev => ({ ...prev, loc: true, locv: `${lat}, ${lng}`, d: true }));
         },
         () => {
             alert("An kasa gano inda kake. Ka tabbatar ka kunna GPS sannan ka bai wa browser izini.");
@@ -206,30 +212,33 @@ return(<div className={"app"+(wide?" desk":"")}>
     <Chev />
   </div>
 
-  {/* Location */}
+  {/* Location (Wanda ya dace da hoton) */}
   <div className="sf-card">
     <div className="sf-card-left">
       <div className={`sf-checkbox ${dr.loc?'on':''}`} onClick={()=>setDr({...dr,loc:!dr.loc})}/>
-      <span className="sf-icon">📍</span>
+      <span className="sf-icon">◎</span>
       <div className="sf-info">
         <small>{t.location}</small>
-        <input value={dr.locv} onChange={e=>setDr({...dr,locv:e.target.value,loc:true})} placeholder="e.g. Daura" />
+        <input value={dr.locv} onChange={e=>setDr({...dr,locv:e.target.value,loc:true})} placeholder="-" />
       </div>
     </div>
-    <button className="sf-chev" onClick={detectLocation} style={{background:"none", border:"none", cursor:"pointer"}}>↻</button>
+    <button className="sf-chev" onClick={detectLocation} style={{background:"none", border:"none", cursor:"pointer", fontSize:"1.2rem", color:"#fff"}}>↻</button>
   </div>
 
-  {/* Max Distance */}
+  {/* Max Distance (Tare da Slider) */}
   <div className="sf-toggle-card">
     <div className="sf-toggle-row">
       <b>{t.maxDistance}</b>
       <button className={`sf-switch ${dr.d?'on':''}`} onClick={()=>{ if(!dr.d && !coords) detectLocation(); else setDr({...dr,d:!dr.d}) }}/>
     </div>
-    <small style={{color:"#94a3b8"}}>{t.enableLoc}</small>
-    {coords && (
-      <div style={{marginTop:8, fontSize:"0.75rem", color:"#3b82f6"}}>
-        GPS: {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}
-      </div>
+    
+    {dr.d ? (
+        <div style={{display: "flex", alignItems: "center", gap: "16px", marginTop: "12px"}}>
+          <input type="range" min="5" max="500" step="5" value={dr.dv} onChange={(e) => setDr({...dr, dv: Number(e.target.value)})} className="sf-slider" />
+          <b style={{whiteSpace: "nowrap", fontSize: "1.1rem", color: "#fff"}}>{dr.dv} km</b>
+        </div>
+    ) : (
+        <small style={{color:"#94a3b8"}}>{t.enableLoc}</small>
     )}
   </div>
 

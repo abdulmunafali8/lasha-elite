@@ -34,7 +34,7 @@ await setDoc(ref,{lastText:j.reply.slice(0,120),lastAt:serverTimestamp(),userUnr
 catch(e){await setDoc(ref,{adminUnread:true,needsHuman:true},{merge:true}).catch(()=>{});setErr(t.spBotFail+" ("+((e as Error).message||"bot")+")")}
 }catch(e){setErr(t.err+" ("+((e as {code?:string}).code??"")+")")}finally{setBot(false);setBusy(false)}};
 const cls=(m:Msg)=>"sp-bub "+(m.from==="user"?"me":m.from==="bot"?"them bot":"them");
-return<div className="sp" role="dialog" aria-label={t.chatSupport}>
+return<div className="spc" role="dialog" aria-label={t.chatSupport}>
 <header className="sp-h"><button type="button" className="sp-b" onClick={onClose} aria-label={t.home}>←</button><h2>{t.chatSupport}</h2></header>
 {!user?<div className="sp-m"><p className="sp-note">{t.signin} <a href="#/signin" onClick={onClose}>→</a></p></div>:<>
 <div className="sp-m"><div className="sp-bub them bot"><span className="sp-who">🤖 Lasha AI</span>{t.spWelcome}</div>

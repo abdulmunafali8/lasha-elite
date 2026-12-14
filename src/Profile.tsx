@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,FormEvent} from "react";
 import {EmailAuthProvider,GoogleAuthProvider,User,deleteUser,onAuthStateChanged,reauthenticateWithCredential,reauthenticateWithPopup,signOut,updateProfile} from "firebase/auth";
-import {doc,getDoc,updateDoc} from "firebase/firestore";
+import {doc,getDoc,setDoc} from "firebase/firestore";
 import {getDownloadURL,getStorage,ref,uploadBytesResumable} from "firebase/storage";
 import {auth,db,uploadImg} from "./firebase";
 import ImagePick from "./ImagePick";
@@ -8,14 +8,19 @@ import {useLang} from "./i18n";
 
 /* "My user" page: pass-style profile card, photo upload with progress, save with progress, logout, remove user */
 
+const NG_STATES=["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT - Abuja","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
+const COUNTRIES:[string,string][]=[["NG","Nigeria"],["NE","Niger"],["GH","Ghana"],["CM","Cameroon"],["TD","Chad"],["SN","Senegal"],["ML","Mali"],["BF","Burkina Faso"],["CI","Côte d'Ivoire"],["TG","Togo"],["BJ","Benin"],["KE","Kenya"],["ZA","South Africa"],["EG","Egypt"],["GB","United Kingdom"],["US","United States"],["BR","Brasil"]];
+
 const X:Record<"ha"|"en",Record<string,string>>={
 ha:{title:"Asusuna",outT:"Ba ka shiga ba",outD:"Ka shiga don ganin asusunka da canza bayananka.",signIn:"Shiga",details:"Bayanan kai",name:"Suna",email:"Imel",emailLock:"Ba a canza imel a nan.",photo:"Canza hoto",
+country:"Ƙasa",region:"Yanki",pickRegion:"Zaɓi jiha",
 save:"Ajiye canje-canje",up:"Ana ɗora hoto",saving:"Ana ajiyewa",done:"An ajiye",unsaved:"Akwai canje-canje da ba a ajiye ba",logout:"Fita daga asusu",remove:"Cire asusu (Remove user)",since:"Memba tun",
 delT:"Cire asusunka?",delD:"Za a goge asusun shiganka na dindindin. Gasar da ka ƙirƙira ba za a goge su kai tsaye ba, don haka ka goge su tukuna idan kana so.",pw:"Kalmar sirri",ack:"Na fahimta, ina so a cire asusuna",cancel:"Soke",delBtn:"Cire na dindindin",
 nameShort:"Suna ya yi gajeru, aƙalla haruffa 2.",imgBad:"Zaɓi hoto (JPG ko PNG) wanda bai wuce 2 MB ba.",eStore:"Ba a ba ka izinin ɗora hoto ba. Duba dokokin Storage a Firebase.",eNet:"Ɗora hoton bai yi nasara ba. Duba intanet ɗinka, sai ka sake gwadawa.",err:"Wani abu ya faru, sake gwadawa",
 badPw:"Kalmar sirri ba daidai ba ce.",needPw:"Shigar da kalmar sirrinka.",many:"An yi ƙoƙari da yawa. Jira kaɗan, sai ka sake gwadawa.",recent:"Ka fita ka sake shiga, sannan ka sake gwadawa.",
 organizer:"Mai shirya gasa",player:"Ɗan wasa",viewer:"Mai kallo",superadmin:"Super admin",back:"Koma baya",userFb:"Mai amfani"},
 en:{title:"My user",outT:"You are signed out",outD:"Sign in to see your account and edit your details.",signIn:"Sign in",details:"Your details",name:"Name",email:"Email",emailLock:"Email can’t be changed here.",photo:"Change photo",
+country:"Country",region:"Region",pickRegion:"Select state",
 save:"Save changes",up:"Uploading photo",saving:"Saving",done:"Saved",unsaved:"You have unsaved changes",logout:"Log out",remove:"Remove user",since:"Member since",
 delT:"Remove your user?",delD:"Your sign-in account will be deleted permanently. Tournaments you created are not deleted automatically, so delete them first if you want them gone.",pw:"Password",ack:"I understand, remove my account",cancel:"Cancel",delBtn:"Remove permanently",
 nameShort:"Name is too short, use at least 2 characters.",imgBad:"Pick an image (JPG or PNG) under 2 MB.",eStore:"You are not allowed to upload photos. Check the Storage rules in Firebase.",eNet:"The upload did not finish. Check your connection and try again.",err:"Something went wrong, try again",
@@ -44,7 +49,7 @@ flag("1")}finally{st.maxUploadRetryTime=600000;st.maxOperationRetryTime=120000}}
 slow();return bust(await uploadImg(path,f))}
 
 const Ic=({d,s=22}:{d:string;s?:number})=><svg viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>;
-const P={back:"M19 12H5M12 5l-7 7 7 7",cam:"M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8",lock:"M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",out:"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",trash:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",check:"M5 12.5l4.5 4.5L19 7.5",user:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"};
+const P={back:"M19 12H5M12 5l-7 7 7 7",cam:"M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8",lock:"M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",out:"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",trash:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",check:"M5 12.5l4.5 4.5L19 7.5",user:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8",caret:"M6 9l6 6 6-6"};
 
 const CSS=`
 .mu{--navy:#10224d;--royal:#2a4a8f;--gold:#f2c14e;--bg:#f4f6fb;--card:#fff;--ink:#0d1a3a;--mu:#66728f;--ln:#dfe5f1;--bad:#d92d3a;--ok:#15803d;min-height:100vh;background:var(--bg);color:var(--ink);padding:0 0 calc(40px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
@@ -54,7 +59,7 @@ html[data-theme="dark"] .mu{--bg:#0b1424;--card:#111d33;--ink:#e8edf8;--mu:#9aa6
 .mu-bar{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 0 8px}
 .mu .mu-bar h1{color:var(--ink);margin:0;font-size:1.2rem;font-weight:800;letter-spacing:.1px}
 .mu-back{width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
-.mu button:focus-visible,.mu input:focus-visible,.mu a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mu button:focus-visible,.mu input:focus-visible,.mu select:focus-visible,.mu a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mu-pass{position:relative;overflow:hidden;margin-top:10px;border-radius:26px;padding:22px 20px 24px;color:#fff;background:linear-gradient(135deg,#10224d 0%,#1d3a7a 100%);box-shadow:0 18px 40px -18px rgba(16,34,77,.7)}
 .mu-pass::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.055) 0 26px,transparent 26px 52px);pointer-events:none}
 .mu-pass::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--gold)}
@@ -79,11 +84,14 @@ html[data-theme="dark"] .mu{--bg:#0b1424;--card:#111d33;--ink:#e8edf8;--mu:#9aa6
 .mu-form{margin-top:28px}
 .mu .mu-form h3{color:var(--ink);margin:0 0 4px;font-size:1.02rem;font-weight:800}
 .mu-f{position:relative;margin-top:14px}
-.mu .mu-f input{width:100%;height:58px;padding:24px 44px 6px 15px;border-radius:14px;border:1.5px solid var(--ln);background:var(--card);color:var(--ink);font:inherit;font-size:1.02rem;outline:0;transition:border-color .15s,box-shadow .15s}
-.mu .mu-f input:focus{border-color:var(--royal);box-shadow:0 0 0 4px rgba(42,74,143,.18)}
+.mu .mu-f input,.mu .mu-f select{width:100%;height:58px;padding:24px 44px 6px 15px;border-radius:14px;border:1.5px solid var(--ln);background:var(--card);color:var(--ink);font:inherit;font-size:1.02rem;outline:0;transition:border-color .15s,box-shadow .15s}
+.mu .mu-f select{appearance:none;-webkit-appearance:none;-moz-appearance:none;cursor:pointer}
+.mu .mu-f input:focus,.mu .mu-f select:focus{border-color:var(--royal);box-shadow:0 0 0 4px rgba(42,74,143,.18)}
+.mu .mu-f input:disabled,.mu .mu-f select:disabled{opacity:.6}
 .mu .mu-f.ro input{background:transparent;color:var(--mu);border-style:dashed;cursor:default}
 .mu-f label{position:absolute;left:16px;top:10px;font-size:.74rem;font-weight:700;color:var(--mu);pointer-events:none}
 .mu-f .si{position:absolute;right:14px;top:18px;color:var(--mu);display:flex}
+.mu-f .cv{position:absolute;right:14px;top:17px;color:var(--mu);display:flex;pointer-events:none}
 .mu-f .cn{position:absolute;right:14px;top:20px;font-size:.74rem;color:var(--mu)}
 .mu-note{margin:8px 2px 0;font-size:.82rem;color:var(--mu)}
 .mu-un{display:flex;align-items:center;gap:8px;margin:16px 2px 0;font-size:.86rem;color:var(--mu)}
@@ -139,6 +147,8 @@ export default function Profile(){
 const {lang}=useLang();const L=X[lang];
 const [user,setUser]=useState<User|null|undefined>(undefined);
 const [name,setName]=useState("");const [file,setFile]=useState<File|null>(null);
+const [country,setCountry]=useState("NG");const [region,setRegion]=useState("");
+const [origC,setOrigC]=useState("NG");const [origR,setOrigR]=useState("");
 const [phase,setPhase]=useState<"idle"|"up"|"save"|"ok">("idle");const [pct,setPct]=useState(0);const [ind,setInd]=useState(false);
 const [toast,setToast]=useState<{m:string;bad:boolean}|null>(null);const [role,setRole]=useState("");const [fsPhoto,setFsPhoto]=useState("");
 const [dlg,setDlg]=useState(false);const [pw,setPw]=useState("");const [ack,setAck]=useState(false);const [dBusy,setDBusy]=useState(false);const [dErr,setDErr]=useState("");
@@ -147,7 +157,16 @@ useEffect(()=>onAuthStateChanged(auth,u=>setUser(u)),[]);
 useEffect(()=>()=>{tm.current.forEach(clearTimeout)},[]);
 const uid=user?.uid;
 useEffect(()=>{if(!user)return;setName(user.displayName??"");
-getDoc(doc(db,"users",user.uid)).then(s=>{const d=(s.exists()?s.data():{}) as {role?:string;photoURL?:string};setRole(String(d.role??""));setFsPhoto(String(d.photoURL??""))}).catch(()=>{})},[uid]);
+getDoc(doc(db,"users",user.uid)).then(s=>{
+const d=(s.exists()?s.data():{}) as {role?:string;photoURL?:string;country?:string;region?:string};
+setRole(String(d.role??""));setFsPhoto(String(d.photoURL??""));
+let c=String(d.country??"").toUpperCase();
+let r=String(d.region??"");
+try{if(!c)c=String(localStorage.getItem("uCountry")||"").toUpperCase();if(!r)r=String(localStorage.getItem("uState")||"")}catch{}
+if(!c)c="NG";
+if(c==="NG"&&!NG_STATES.includes(r))r="Abia";
+setCountry(c);setRegion(r);setOrigC(c);setOrigR(r);
+}).catch(()=>{})},[uid]);
 const flash=(m:string,bad=false)=>{setToast({m,bad});tm.current.push(window.setTimeout(()=>setToast(null),3400))};
 const errText=(e:unknown)=>{const c=(e as {code?:string})?.code??"";
 if(c==="storage/unauthorized")return L.eStore;if(c==="storage/retry-limit-exceeded"||c==="storage/canceled")return L.eNet;if(c==="auth/too-many-requests")return L.many;if(c==="auth/requires-recent-login")return L.recent;
@@ -155,13 +174,22 @@ if(c==="auth/wrong-password"||c==="auth/invalid-credential"||c==="auth/invalid-l
 
 const goBack=()=>{location.hash="#/"};
 const busy=phase==="up"||phase==="save";
-const cur=(user?.displayName??"");const dirty=!!user&&(name.trim()!==cur||!!file);
+const cur=(user?.displayName??"");
+const dirty=!!user&&(name.trim()!==cur||!!file||country!==origC||(region||"")!==(origR||""));
 const onSave=async(e:FormEvent)=>{e.preventDefault();if(!user||!dirty||busy)return;const n=name.trim();
 if(n.length<2){flash(L.nameShort,true);return}
+if(country==="NG"&&!NG_STATES.includes(region)){flash(L.pickRegion,true);return}
 try{let photoURL=fsPhoto||user.photoURL||"";
 if(file){setInd(false);setPhase("up");setPct(0);photoURL=await upload(user.uid,file,setPct,()=>setInd(true))}
-setPhase("save");await updateProfile(user,file&&photoURL.length<=1500?{displayName:n,photoURL}:{displayName:n});
-if(file&&photoURL){await updateDoc(doc(db,"users",user.uid),{photoURL});setFsPhoto(photoURL)}
+setPhase("save");
+await updateProfile(user,file&&photoURL.length<=1500?{displayName:n,photoURL}:{displayName:n});
+const patch:Record<string,unknown>={name:n,country,region};
+if(file&&photoURL){patch.photoURL=photoURL}
+await setDoc(doc(db,"users",user.uid),patch,{merge:true});
+if(file&&photoURL){setFsPhoto(photoURL)}
+await setDoc(doc(db,"organizers",user.uid),{name:n,country,region},{merge:true}).catch(()=>{});
+try{localStorage.setItem("uCountry",country);localStorage.setItem("uState",region)}catch{}
+setOrigC(country);setOrigR(region);
 setFile(null);setPhase("ok");flash(L.done);tm.current.push(window.setTimeout(()=>setPhase("idle"),1800))}
 catch(x){setPhase("idle");flash(errText(x),true)}};
 const logout=async()=>{try{await signOut(auth);location.hash="#/"}catch(x){flash(errText(x),true)}};
@@ -207,6 +235,27 @@ return(<div className="mu"><style>{CSS}</style>
 <div className="mu-f"><input id="mu-name" value={name} maxLength={40} autoComplete="name" onChange={e=>setName(e.target.value)} disabled={busy}/><label htmlFor="mu-name">{L.name}</label><span className="cn" aria-hidden="true">{name.length}/40</span></div>
 <div className="mu-f ro"><input id="mu-mail" value={em} readOnly tabIndex={-1} aria-describedby="mu-mn"/><label htmlFor="mu-mail">{L.email}</label><span className="si" aria-hidden="true"><Ic d={P.lock} s={18}/></span></div>
 <p className="mu-note" id="mu-mn">{L.emailLock}</p>
+
+<div className="mu-f">
+<select id="mu-country" value={country} onChange={e=>{const c=e.target.value;setCountry(c);if(c==="NG"&&!NG_STATES.includes(region))setRegion("Abia")}} disabled={busy}>
+{COUNTRIES.map(([k,n])=><option key={k} value={k}>{n}</option>)}
+</select>
+<label htmlFor="mu-country">{L.country}</label>
+<span className="cv" aria-hidden="true"><Ic d={P.caret} s={18}/></span>
+</div>
+
+<div className="mu-f">
+{country==="NG"?(
+<select id="mu-region" value={region} onChange={e=>setRegion(e.target.value)} disabled={busy}>
+{NG_STATES.map(s=><option key={s} value={s}>{s}</option>)}
+</select>
+):(
+<input id="mu-region" value={region} maxLength={40} onChange={e=>setRegion(e.target.value)} disabled={busy}/>
+)}
+<label htmlFor="mu-region">{L.region}</label>
+{country==="NG"&&<span className="cv" aria-hidden="true"><Ic d={P.caret} s={18}/></span>}
+</div>
+
 {dirty&&phase==="idle"&&<p className="mu-un" role="status"><i/>{L.unsaved}</p>}
 <button className={"mu-save "+(phase==="ok"?"ok":busy?"busy":"idle")} disabled={busy||phase==="ok"||!dirty} style={{["--p" as string]:fill+"%"}}>
 <span className={"fl"+((phase==="save"&&!file)||(phase==="up"&&ind)?" ind":"")}/>

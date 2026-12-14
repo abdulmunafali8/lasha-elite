@@ -142,8 +142,6 @@ td:last-child{font-weight:800;color:var(--navy)}
 .drawer .ditem.danger svg:first-child{color:#ef4444;}
 .drawer .ditem.danger .chv{color:#ef4444;}
 .drawer .badge.static{position:static;margin-left:auto;background:var(--gold);color:var(--navy);border-radius:12px;padding:2px 8px;font-size:.75rem;}
-
-/* Dark Mode Support don Drawer */
 [data-theme="dark"] .drawer { background: #0b132b; }
 [data-theme="dark"] .drawer .ditem { color: #cbd5e1; }
 [data-theme="dark"] .drawer .ditem svg:first-child { color: #94a3b8; }
@@ -187,3 +185,32 @@ td:last-child{font-weight:800;color:var(--navy)}
 .sf-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; padding-top: 20px; }
 .sf-btn { border-radius: 12px; padding: 16px; font-size: 1.1rem; font-weight: 700; cursor: pointer; border: 1px solid #334155; background: transparent; color: #fff; }
 .sf-btn.primary { background: #1e3a8a; border-color: #1e3a8a; }
+
+/* ===== COPA FACIL LOCATION MODAL & ORGANIZERS ===== */
+.loc-ov { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 110; display: grid; place-items: center; padding: 16px; }
+.loc-card { background: #fff; color: #10224d; border-radius: 28px; padding: 22px 20px 20px; width: min(92vw, 420px); box-shadow: 0 18px 50px rgba(0,0,0,.35); }
+.loc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.loc-ic { width: 46px; height: 46px; border-radius: 14px; background: #10224d; color: #fff; display: grid; place-items: center; }
+.loc-x { background: none; border: 0; font-size: 1.6rem; color: #64748b; cursor: pointer; padding: 4px 8px; }
+.loc-card h2 { margin: 0 0 6px; font-size: 1.8rem; font-weight: 800; color: #10224d; }
+.loc-sub { margin: 0 0 18px; color: #475569; font-size: .98rem; line-height: 1.4; }
+.loc-dd { position: relative; margin-bottom: 12px; }
+.loc-dd select, .loc-dd input { width: 100%; height: 54px; box-sizing: border-box; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 0 42px 0 16px; font: inherit; font-size: 1.05rem; font-weight: 700; color: #10224d; background: #fff; appearance: none; outline: none; }
+.loc-dd select:focus, .loc-dd input:focus { border-color: #10224d; }
+.loc-chev { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #64748b; pointer-events: none; display: grid; place-items: center; }
+.loc-gps { display: flex; align-items: center; gap: 10px; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; margin: 14px 0 18px; color: #10224d; font-weight: 600; }
+.loc-tar { display: grid; place-items: center; color: #10224d; flex: none; }
+.loc-gpstxt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.loc-ref { background: none; border: 0; color: #10224d; font-size: 1.4rem; cursor: pointer; padding: 0 4px; }
+.loc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.loc-cancel { height: 52px; border-radius: 16px; border: 1.5px solid #e2e8f0; background: #fff; color: #10224d; font: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; }
+.loc-save { height: 52px; border-radius: 16px; border: 0; background: #10224d; color: #fff; font: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; }
+
+.orgloc { background: none; border: 0; color: #64748b; font: inherit; font-weight: 700; font-size: 1.05rem; padding: 4px 0 12px; cursor: pointer; display: flex; align-items: center; }
+.org-grid { gap: 12px; }
+.org-grid .org { border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px; background: #fff; box-shadow: none; display: flex; align-items: center; gap: 12px; }
+.org-grid .ol { width: 48px; height: 48px; border-radius: 12px; overflow: hidden; background: #eef2fb; display: grid; place-items: center; flex: none; }
+.org-grid .org-info { min-width: 0; display: grid; gap: 2px; }
+.org-grid .org-info b { font-size: .95rem; font-weight: 800; color: #10224d; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.org-grid .org-info p { margin: 0; font-size: .82rem; color: #94a3b8; font-weight: 600; }
+.orgmore { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 16px; border: 1.5px solid #e2e8f0; background: #fff; color: #10224d; border-radius: 22px; padding: 16px; font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; }

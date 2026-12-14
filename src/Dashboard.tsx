@@ -26,7 +26,7 @@ function getDistanceFromLatLonInKm(lat1: number, lon1: number, lat2: number, lon
   const dLon = (lon2 - lon1) * (Math.PI / 180);
   const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c; 
+  return R * c;
 }
 
 const Item=({d,label,href,onClick,badge,on,danger}:{d:string;label:string;href?:string;onClick?:()=>void;badge?:number;on?:boolean;danger?:boolean})=>{
@@ -36,9 +36,14 @@ const Item=({d,label,href,onClick,badge,on,danger}:{d:string;label:string;href?:
 };
 
 export default function Dashboard(){
-const {t,toggle,lang}=useLang();const [user,setUser]=useState<User|null>(null);const [photo,setPhoto]=useState("");const [q,setQ]=useState("");const [region,setRegion]=useState(()=>{try{return localStorage.getItem("region")||"NG"}catch{return"NG"}});const [menu,setMenu]=useState(false);const [dlg,setDlg]=useState<""|"contacts"|"loc"|"theme"|"link"|"chat"|"inbox">("");const [moreO,setMoreO]=useState(false);const [fs,setFs]=useState(false);const [lv,setLv]=useState("");const [le,setLe]=useState(false);const closeLink=useCallback(()=>setDlg(""),[]);
+const {t,toggle,lang}=useLang();const [user,setUser]=useState<User|null>(null);const [photo,setPhoto]=useState("");const [q,setQ]=useState("");
+const [uCountry,setUCountry]=useState(()=>{try{return localStorage.getItem("uCountry")||"NG"}catch{return"NG"}});
+const [uState,setUState]=useState(()=>{try{return localStorage.getItem("uState")||"Katsina"}catch{return"Katsina"}});
+const [uLang,setULang]=useState(()=>{try{return localStorage.getItem("uLang")||"en"}catch{return"en"}});
+const [menu,setMenu]=useState(false);const [dlg,setDlg]=useState<""|"contacts"|"loc"|"theme"|"link"|"chat"|"inbox">("");const [moreO,setMoreO]=useState(false);const [fs,setFs]=useState(false);const [lv,setLv]=useState("");const [le,setLe]=useState(false);const closeLink=useCallback(()=>setDlg(""),[]);
 const [flt,setFlt]=useState<Flt>(()=>{try{return {...DEF,...JSON.parse(localStorage.getItem("dflt")||"{}")}}catch{return DEF}});const [dr,setDr]=useState<Flt>(flt);const [theme,setThemeS]=useState<Theme>(getTheme());const [isAdmin,setIsAdmin]=useState(false);const supUnread=useSupportUnread(user?.uid);const inboxN=useInboxUnread(isAdmin);const [ci,setCi]=useState(0);const [wide,setWide]=useState(()=>typeof matchMedia!=="undefined"&&matchMedia("(min-width:1024px)").matches);
 const [coords,setCoords]=useState<{lat:number,lng:number}|null>(null);
+const [tmpC,setTmpC]=useState(uCountry);const [tmpS,setTmpS]=useState(uState);const [tmpL,setTmpL]=useState(uLang);const [tmpLoc,setTmpLoc]=useState(coords);
 
 useEffect(()=>{if(typeof matchMedia==="undefined")return;const mq=matchMedia("(min-width:1024px)");const f=()=>setWide(mq.matches);f();mq.addEventListener("change",f);return()=>mq.removeEventListener("change",f)},[]);
 useEffect(()=>onAuthStateChanged(auth,async u=>{setUser(u);setIsAdmin(false);setPhoto("");if(u){try{const d=(await getDoc(doc(db,"users",u.uid))).data();setIsAdmin(d?.role==="superadmin");setPhoto(typeof d?.photoURL==="string"?d.photoURL:"")}catch{}}}),[]);
@@ -46,7 +51,7 @@ const follow=useLive<Competition>(useMemo(()=>user?query(collection(db,"competit
 const mine=useLive<Competition>(useMemo(()=>user?query(collection(db,"competitions"),where("ownerId","==",user.uid)):null,[user]));
 const act=useLive<Activity>(useMemo(()=>query(collection(db,"activity"),orderBy("createdAt","desc"),limit(60)),[]));
 const rel=useRelevantIds(user?.uid);const actMine={loading:act.loading||rel.loading,err:act.err,d:act.d.filter(a=>rel.ids.has(a.competitionId)).slice(0,5)};
-const orgs=useLive<Organizer>(useMemo(()=>query(collection(db,"organizers"),limit(60)),[])); 
+const orgs=useLive<Organizer>(useMemo(()=>query(collection(db,"organizers"),limit(60)),[]));
 const pubc=useLive<Competition>(useMemo(()=>query(collection(db,"competitions"),where("isPrivate","==",false),limit(60)),[]));
 const nots=useLive<{id:string;createdAt?:{toMillis():number}}>(useMemo(()=>query(collection(db,"notifications"),orderBy("createdAt","desc"),limit(20)),[]));
 let seen=0;try{seen=Number(localStorage.getItem("seenN")||0)}catch{}
@@ -66,41 +71,36 @@ const cards=(x:L<Competition>,dots?:boolean)=>{const list=x.d.filter(c=>!(c as u
 const matchesFilter = (item: any, isOrg: boolean) => {
     const text = (item.name || "").toLowerCase();
     if (q && !text.includes(q.toLowerCase())) return false;
-    
     if (flt.k === "org" && !isOrg) return false;
     if (flt.k === "pub" && isOrg) return false;
-    
     if (flt.c && (item.country || "").toUpperCase() !== flt.cv) return false;
     if (flt.r && flt.rv && !(item.region || "").toLowerCase().includes(flt.rv.toLowerCase())) return false;
-    
     if (flt.loc && flt.locv && !coords) {
         if(!(item.location || item.region || "").toLowerCase().includes(flt.locv.toLowerCase())) return false;
     }
-
     if (flt.d && coords) {
         if (item.lat && item.lng) {
             const dist = getDistanceFromLatLonInKm(coords.lat, coords.lng, item.lat, item.lng);
             if (dist > flt.dv) return false;
         }
     }
-
     return true;
 };
 
 const filteredPubc = { ...pubc, d: pubc.d.filter(c => matchesFilter(c, false)) };
 const filteredOrgs = { ...orgs, d: orgs.d.filter(o => matchesFilter(o, true)) };
 
-const detectLocation = () => {
+const detectLocation = (setTarget?: (c:{lat:number,lng:number}|null)=>void) => {
     if (!navigator.geolocation) {
         alert("Wayar ka ba ta da fasalin GPS (Geolocation).");
         return;
     }
     navigator.geolocation.getCurrentPosition(
         (pos) => {
-            const lat = pos.coords.latitude.toFixed(4);
-            const lng = pos.coords.longitude.toFixed(4);
-            setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-            setDr(prev => ({ ...prev, loc: true, locv: `${lat}, ${lng}`, d: true }));
+            const c = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            setCoords(c);
+            if(setTarget) setTarget(c);
+            setDr(prev => ({ ...prev, loc: true, locv: `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`, d: true }));
         },
         () => {
             alert("An kasa gano inda kake. Ka tabbatar ka kunna GPS sannan ka bai wa browser izini.");
@@ -112,14 +112,29 @@ const headEl=(<header className="dh"><button aria-label={t.menu} className="ib" 
 <a aria-label={t.notifs} className="ib bell" href="#/notifications"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2H9.6A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.7V3.5a2 2 0 0 0-4 0v.8A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>{unread>0&&<em className="badge">{unread}</em>}</a></header>);
 const searchEl=(<div className="search ds"><svg className="si" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><input value={q} onChange={e=>setQ(e.target.value)} placeholder={t.search} aria-label={t.search}/><button className="fb" aria-label={t.flT} onClick={()=>{setDr(flt);setFs(true)}}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button></div>);
 
+const locLabel = `${uState ? uState+", " : ""}${uCountry}`;
+
 const mainEl=(<main lang={lang}>
 <section id="follow" style={{display: flt.k==="org" ? "none" : "block"}}><div className="sh"><h2>{t.follow}</h2><a href="#/following">{t.all} →</a></div>{user?cards(follow,true):<p className="muted">{t.login}</p>}</section>
 <section style={{display: flt.k==="org" ? "none" : "block"}}><div className="sh"><h2>{t.flPub}</h2></div>{cards(filteredPubc)}</section>
 <section style={{display: flt.k==="org" ? "none" : "block"}}><div className="sh"><h2>{t.recent}</h2><a href="#/notifications">{t.all} →</a></div>
 {state(actMine)??actMine.d.map(a=><a key={a.id} className="act" href={`#/competition/${a.competitionId}`}><span className="ai">⚽</span>
 <div className="grow"><b>{t.newRes}: "{a.homePlayer}" vs "{a.awayPlayer}"</b><p className="muted">{a.createdAt?ago(a.createdAt.toMillis()):""}</p></div><span className="chev">›</span></a>)}</section>
-<section id="orgs" style={{display: flt.k==="pub" ? "none" : "block"}}><p className="eyebrow">{t.discover}</p><h2>{t.orgs}</h2><button type="button" className="orgloc" onClick={()=>setDlg("loc")}>📍 {flt.c?flt.cv:region} ▾</button>
-{state(filteredOrgs,"g")??<><div className="grid">{(moreO?filteredOrgs.d:filteredOrgs.d.slice(0,8)).map(o=><a key={o.id} className="org" href={`#/organizer/${o.id}`}><div className="ol"><Logo url={o.logoUrl} name={o.name}/></div><div><b>{o.name}</b><p className="muted">📍 {o.country} {o.region ? `- ${o.region}` : ""}</p></div></a>)}</div>{!moreO&&filteredOrgs.d.length>8&&<button type="button" className="orgmore" onClick={()=>setMoreO(true)}>{t.exploreOrgs} →</button>}</>}</section>
+
+<section id="orgs" style={{display: flt.k==="pub" ? "none" : "block"}}>
+  <p className="eyebrow">{t.discover}</p>
+  <h2>{t.orgs}</h2>
+  <button type="button" className="orgloc" onClick={()=>{setTmpC(uCountry);setTmpS(uState);setTmpL(uLang);setTmpLoc(coords);setDlg("loc");}}>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{marginRight:6}}><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>
+    {locLabel}
+    <span style={{marginLeft:6}}>▾</span>
+  </button>
+  {state(filteredOrgs,"g")??<><div className="grid org-grid">{(moreO?filteredOrgs.d:filteredOrgs.d.slice(0,8)).map(o=><a key={o.id} className="org" href={`#/organizer/${o.id}`}>
+      <div className="ol"><Logo url={o.logoUrl} name={o.name}/></div>
+      <div className="org-info"><b>{o.name}</b><p className="muted">📍 {o.country}</p></div>
+    </a>)}</div>{!moreO&&filteredOrgs.d.length>8&&<button type="button" className="orgmore" onClick={()=>setMoreO(true)}>{t.exploreOrgs} →</button>}</>}
+</section>
+
 {user&&<section style={{display: flt.k==="org" ? "none" : "block"}}><div className="sh"><h2>{t.mine}</h2></div>{cards(mine)}</section>}
 </main>);
 
@@ -133,129 +148,93 @@ const navInner=(<>
 </div>
 <div className="dbody">
   {wide&&<Item d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" label={t.home} href="#/" on/>}
-  
   <p className="dsec">{t.tournaments}</p>
   <Item d={IC.trophy} label={t.organize} href={user?"#/organize":"#/signin"} onClick={close}/>
   <Item d={IC.bookmark} label={t.follow} href="#/following" onClick={close}/>
   <Item d={IC.users} label={t.orgsShort} onClick={()=>go("orgs")}/>
   <Item d={IC.link} label={t.openLink} onClick={openLink}/>
-  
   <p className="dsec">{t.helpSec}</p>
   <Item d={IC.contacts} label={t.contactsT} onClick={()=>{setMenu(false);setDlg("contacts")}}/>
   {SUPPORT.youtube&&<Item d={IC.yt} label={t.ytT} onClick={()=>{close();window.open(SUPPORT.youtube,"_blank","noopener")}}/>}
   <Item d={IC.doc} label={t.termsT} onClick={()=>{close();location.hash="#/terms"}}/>
   <Item d={IC.priv} label={t.privPolicy} onClick={()=>{close();location.hash="#/privacy"}}/>
-  
   <p className="dsec">{t.prefs}</p>
-  <Item d={IC.pin} label={`${t.locationT}: ${region}`} onClick={()=>{setMenu(false);setDlg("loc")}}/>
+  <Item d={IC.pin} label={`${t.locationT}: ${locLabel}`} onClick={()=>{setMenu(false);setTmpC(uCountry);setTmpS(uState);setTmpL(uLang);setTmpLoc(coords);setDlg("loc");}}/>
   <Item d={IC.globe} label={t.lang} onClick={toggle}/>
   <Item d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" label={`${t.appTheme}: ${theme==="dark"?t.themeDark:theme==="system"?t.themeSystem:t.themeLight}`} onClick={()=>{setMenu(false);setDlg("theme")}}/>
-  
   <p className="dsec">{t.userSec}</p>
   <Item d={IC.bell} label={t.notifs} href="#/notifications" onClick={close} badge={unread}/>
   <Item d={IC.user} label={user?t.account:t.btnIn} href={user?"#/me":"#/signin"} onClick={close}/>
-  
   {isAdmin&&<Item d={IC.shield} label={t.admin} href="#/admin" onClick={close}/>}
   {isAdmin&&<Item d={IC.contacts} label={t.spInbox} badge={inboxN||undefined} onClick={()=>{setMenu(false);setDlg("inbox")}}/>}
-  
   {user&&<Item d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" label={t.signout} onClick={()=>{close();signOut(auth)}} danger/>}
 </div>
 </>);
 
 return(<div className={"app"+(wide?" desk":"")}>
-{/* SABON FILTER MODAL NA COPA FACIL */}
+{/* SEARCH FILTER MODAL */}
 {fs&&<div className="sf-modal">
-  <div className="sf-header">
-    <div>
-      <h2>{t.flT}</h2>
-      <p>{t.flSub}</p>
-    </div>
-    <button className="sf-x" onClick={()=>setFs(false)}>✕</button>
-  </div>
-
-  <div className="sf-card">
-    <div className="sf-card-left">
-      <div className={`sf-checkbox ${dr.c?'on':''}`} onClick={()=>setDr({...dr,c:!dr.c})}/>
-      <span className="sf-icon"><Ico d={IC.globe}/></span>
-      <div className="sf-info">
-        <small>{t.flCountry}</small>
-        <select value={dr.cv} onChange={e=>setDr({...dr,cv:e.target.value,c:true, rv:""})}>
-          {COUNTRIES.map(([k,n])=><option key={k} value={k}>{n}</option>)}
-        </select>
-      </div>
-    </div>
-    <span className="sf-chev"><ChevDown/></span>
-  </div>
-
-  <div className="sf-card">
-    <div className="sf-card-left">
-      <div className={`sf-checkbox ${dr.r?'on':''}`} onClick={()=>setDr({...dr,r:!dr.r})}/>
-      <span className="sf-icon"><Ico d={IC.map}/></span>
-      <div className="sf-info">
-        <small>{t.region}</small>
-        {dr.cv === 'NG' ? (
-          <select value={dr.rv} onChange={e=>setDr({...dr,rv:e.target.value,r:true})}>
-            {NG_STATES.map(s=><option key={s} value={s}>{s}</option>)}
-          </select>
-        ) : (
-          <input value={dr.rv} onChange={e=>setDr({...dr,rv:e.target.value,r:true})} placeholder="e.g. Region" />
-        )}
-      </div>
-    </div>
-    <span className="sf-chev"><ChevDown/></span>
-  </div>
-
-  <div className="sf-card">
-    <div className="sf-card-left">
-      <div className={`sf-checkbox ${dr.l?'on':''}`} onClick={()=>setDr({...dr,l:!dr.l})}/>
-      <span className="sf-icon"><Ico d={IC.lang}/></span>
-      <div className="sf-info">
-        <small>{t.flLang}</small>
-        <select value={dr.lv} onChange={e=>setDr({...dr,lv:e.target.value,l:true})}>
-          <option value="en">English</option>
-          <option value="ha">Hausa</option>
-        </select>
-      </div>
-    </div>
-    <span className="sf-chev"><ChevDown/></span>
-  </div>
-
-  <div className="sf-card">
-    <div className="sf-card-left">
-      <div className={`sf-checkbox ${dr.loc?'on':''}`} onClick={()=>setDr({...dr,loc:!dr.loc})}/>
-      <span className="sf-icon"><Ico d={IC.target}/></span>
-      <div className="sf-info">
-        <small>{t.location}</small>
-        <input value={dr.locv} onChange={e=>setDr({...dr,locv:e.target.value,loc:true})} placeholder="-" className="sf-input-transparent" />
-      </div>
-    </div>
-    <button className="sf-chev" onClick={detectLocation} style={{background:"none", border:"none", cursor:"pointer", fontSize:"1.2rem", color:"#fff"}}>↻</button>
-  </div>
-
-  <div className="sf-toggle-card">
-    <div className="sf-toggle-row">
-      <b>{t.maxDistance}</b>
-      <button className={`sf-switch ${dr.d?'on':''}`} onClick={()=>{ if(!dr.d && !coords) detectLocation(); else setDr({...dr,d:!dr.d}) }}/>
-    </div>
-    
-    {dr.d ? (
-        <div className="sf-slider-row">
-          <input type="range" min="5" max="500" step="5" value={dr.dv} onChange={(e) => setDr({...dr, dv: Number(e.target.value)})} className="sf-slider" />
-          <b className="sf-slider-val">{dr.dv} km</b>
-        </div>
-    ) : (
-        <small style={{color:"#94a3b8"}}>{t.enableLoc}</small>
-    )}
-  </div>
-
+  <div className="sf-header"><div><h2>{t.flT}</h2><p>{t.flSub}</p></div><button className="sf-x" onClick={()=>setFs(false)}>✕</button></div>
+  <div className="sf-card"><div className="sf-card-left"><div className={`sf-checkbox ${dr.c?'on':''}`} onClick={()=>setDr({...dr,c:!dr.c})}/><span className="sf-icon"><Ico d={IC.globe}/></span><div className="sf-info"><small>{t.flCountry}</small><select value={dr.cv} onChange={e=>setDr({...dr,cv:e.target.value,c:true, rv:""})}>{COUNTRIES.map(([k,n])=><option key={k} value={k}>{n}</option>)}</select></div></div><span className="sf-chev"><ChevDown/></span></div>
+  <div className="sf-card"><div className="sf-card-left"><div className={`sf-checkbox ${dr.r?'on':''}`} onClick={()=>setDr({...dr,r:!dr.r})}/><span className="sf-icon"><Ico d={IC.map}/></span><div className="sf-info"><small>{t.region}</small>{dr.cv === 'NG' ? (<select value={dr.rv} onChange={e=>setDr({...dr,rv:e.target.value,r:true})}>{NG_STATES.map(s=><option key={s} value={s}>{s}</option>)}</select>) : (<input value={dr.rv} onChange={e=>setDr({...dr,rv:e.target.value,r:true})} placeholder="e.g. Region" />)}</div></div><span className="sf-chev"><ChevDown/></span></div>
+  <div className="sf-card"><div className="sf-card-left"><div className={`sf-checkbox ${dr.l?'on':''}`} onClick={()=>setDr({...dr,l:!dr.l})}/><span className="sf-icon"><Ico d={IC.lang}/></span><div className="sf-info"><small>{t.flLang}</small><select value={dr.lv} onChange={e=>setDr({...dr,lv:e.target.value,l:true})}><option value="en">English</option><option value="ha">Hausa</option></select></div></div><span className="sf-chev"><ChevDown/></span></div>
+  <div className="sf-card"><div className="sf-card-left"><div className={`sf-checkbox ${dr.loc?'on':''}`} onClick={()=>setDr({...dr,loc:!dr.loc})}/><span className="sf-icon"><Ico d={IC.target}/></span><div className="sf-info"><small>{t.location}</small><input value={dr.locv} onChange={e=>setDr({...dr,locv:e.target.value,loc:true})} placeholder="-" className="sf-input-transparent" /></div></div><button className="sf-chev" onClick={()=>detectLocation()} style={{background:"none", border:"none", cursor:"pointer", fontSize:"1.2rem", color:"#fff"}}>↻</button></div>
+  <div className="sf-toggle-card"><div className="sf-toggle-row"><b>{t.maxDistance}</b><button className={`sf-switch ${dr.d?'on':''}`} onClick={()=>{ if(!dr.d && !coords) detectLocation(); else setDr({...dr,d:!dr.d}) }}/></div>{dr.d ? (<div className="sf-slider-row"><input type="range" min="5" max="500" step="5" value={dr.dv} onChange={(e) => setDr({...dr, dv: Number(e.target.value)})} className="sf-slider" /><b className="sf-slider-val">{dr.dv} km</b></div>) : (<small style={{color:"#94a3b8"}}>{t.enableLoc}</small>)}</div>
   <h3 style={{fontSize:"1.2rem",margin:"0 0 16px", color:"#fff"}}>{t.tournamentAndOrganizers}</h3>
-  <div className="sf-pills">
-    {(["all","pub","org"] as const).map(k=><button key={k} className={`sf-pill ${dr.k===k?'on':''}`} onClick={()=>setDr({...dr,k})}>{k==="all"?t.flAllC:k==="pub"?t.publicChamp:t.orgsShort}</button>)}
-  </div>
+  <div className="sf-pills">{(["all","pub","org"] as const).map(k=><button key={k} className={`sf-pill ${dr.k===k?'on':''}`} onClick={()=>setDr({...dr,k})}>{k==="all"?t.flAllC:k==="pub"?t.publicChamp:t.orgsShort}</button>)}</div>
+  <div className="sf-footer"><button className="sf-btn" onClick={()=>{setFlt(DEF);setDr(DEF);setFs(false)}}>{t.clearFilters}</button><button className="sf-btn primary" onClick={()=>{setFlt(dr);setFs(false)}}>{t.save}</button></div>
+</div>}
 
-  <div className="sf-footer">
-    <button className="sf-btn" onClick={()=>{setFlt(DEF);setDr(DEF);setFs(false)}}>{t.clearFilters}</button>
-    <button className="sf-btn primary" onClick={()=>{setFlt(dr);setFs(false)}}>{t.save}</button>
+{/* SABON LOCATION MODAL (COPA FÁCIL STYLE) */}
+{dlg==="loc"&&<div className="loc-ov" onClick={()=>setDlg("")}>
+  <div className="loc-card" role="dialog" aria-label={t.locationT} onClick={e=>e.stopPropagation()}>
+    <div className="loc-top">
+      <div className="loc-ic"><Ico d={IC.pin}/></div>
+      <button className="loc-x" onClick={()=>setDlg("")}>✕</button>
+    </div>
+    <h2>{t.locationT}</h2>
+    <p className="loc-sub">Choose your country, region and language to see content that matters to you.</p>
+
+    <div className="loc-dd">
+      <select value={tmpC} onChange={e=>{setTmpC(e.target.value); if(e.target.value==="NG" && !NG_STATES.includes(tmpS)) setTmpS("Katsina");}}>
+        {COUNTRIES.map(([k,n])=><option key={k} value={k}>{n}</option>)}
+      </select>
+      <span className="loc-chev"><ChevDown/></span>
+    </div>
+
+    <div className="loc-dd">
+      {tmpC==="NG" ? (
+        <select value={tmpS} onChange={e=>setTmpS(e.target.value)}>
+          {NG_STATES.map(s=><option key={s} value={s}>{s}</option>)}
+        </select>
+      ) : (
+        <input value={tmpS} onChange={e=>setTmpS(e.target.value)} placeholder="Region" />
+      )}
+      <span className="loc-chev"><ChevDown/></span>
+    </div>
+
+    <div className="loc-dd">
+      <select value={tmpL} onChange={e=>setTmpL(e.target.value)}>
+        <option value="en">English</option>
+        <option value="ha">Hausa</option>
+      </select>
+      <span className="loc-chev"><ChevDown/></span>
+    </div>
+
+    <div className="loc-gps">
+      <span className="loc-tar"><Ico d={IC.target}/></span>
+      <span className="loc-gpstxt">{tmpLoc ? `${tmpLoc.lat.toFixed(4)}, ${tmpLoc.lng.toFixed(4)}` : "Location not available"}</span>
+      <button className="loc-ref" onClick={()=>detectLocation(setTmpLoc)}>↻</button>
+    </div>
+
+    <div className="loc-btns">
+      <button className="loc-cancel" onClick={()=>setDlg("")}>Cancel</button>
+      <button className="loc-save" onClick={()=>{
+        setUCountry(tmpC);setUState(tmpS);setULang(tmpL);
+        try{localStorage.setItem("uCountry",tmpC);localStorage.setItem("uState",tmpS);localStorage.setItem("uLang",tmpL);}catch{}
+        setDlg("");
+      }}>Save</button>
+    </div>
   </div>
 </div>}
 
@@ -272,7 +251,6 @@ return(<div className={"app"+(wide?" desk":"")}>
 {SUPPORT.whatsapp&&<a className="ct-row" href={"https://wa.me/"+SUPPORT.whatsapp.replace(/\D/g,"")} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="#3dbb4a" d="M5 3h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-5 4V4a1 1 0 0 1 1-1z"/></svg><span>WhatsApp</span></a>}
 {SUPPORT.telegram&&<a className="ct-row" href={SUPPORT.telegram} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="#1e88e5" d="M5 3h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-5 4V4a1 1 0 0 1 1-1z"/></svg><span>Telegram</span></a>}
 {!(SUPPORT.email||SUPPORT.whatsapp||SUPPORT.telegram)&&<p className="ct-none">{t.none}</p>}</div></div>}
-{dlg==="loc"&&<div className="mo-wrap" onClick={()=>setDlg("")}><div className="mo-box" role="dialog" aria-label={t.locationT} onClick={e=>e.stopPropagation()}><h2>{t.locationT}</h2>
-{COUNTRIES.map(([k,n])=><button type="button" key={k} className="mo-row" onClick={()=>{setRegion(k);try{localStorage.setItem("region",k)}catch{/* babu ajiya */}setDlg("")}}><b>{n}</b>{region===k&&<span> ✓</span>}</button>)}</div></div>}
+
 {wide?<div className="shell"><nav className="drawer side" aria-label={t.menu}><div className="sbrand"><b>LASHA</b><span>ELITE</span></div>{navInner}</nav><div className="dmain">{headEl}{searchEl}{mainEl}</div></div>
 :<>{headEl}{menu&&<div className="scrim" onClick={close}><nav className="drawer" onClick={e=>e.stopPropagation()}>{navInner}</nav></div>}{searchEl}{mainEl}</>}</div>)}

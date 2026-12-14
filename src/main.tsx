@@ -1,9 +1,11 @@
-import {auth} from "./firebase";
 import React,{useEffect,useState} from "react";
 import {createRoot} from "react-dom/client";
 import Dashboard from "./Dashboard";
+import {auth} from "./firebase";
 import "./styles.css";
 
+/* Only the home page is in the first download. Every other page is fetched when it is opened.
+   After a new deploy an open tab may ask for an old file name: we reload once to get the new files. */
 const RELOAD="lasha_chunk_reload";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const lazyRetry=<T extends React.ComponentType<any>>(f:()=>Promise<{default:T}>)=>React.lazy(()=>f().then(m=>{try{sessionStorage.removeItem(RELOAD)}catch{/* private mode */}return m}).catch(e=>{try{if(!sessionStorage.getItem(RELOAD)){sessionStorage.setItem(RELOAD,"1");location.reload();return new Promise<never>(()=>{})}}catch{/* private mode */}throw e}));
@@ -31,6 +33,7 @@ function Loading(){
   </div>;
 }
 
+/* English is the default language; Hausa is used only if the user picked it */
 const isEn=()=>{try{return(localStorage.getItem("lang")||"en")==="en"}catch{return true}};
 
 class Boundary extends React.Component<{children:React.ReactNode},{err:Error|null}>{
@@ -48,7 +51,7 @@ class Boundary extends React.Component<{children:React.ReactNode},{err:Error|nul
       <p className="toast" role="alert"><b>{e.name}: {e.message}</b></p>
       <pre style={{whiteSpace:"pre-wrap",fontSize:".75rem",overflowWrap:"anywhere"}}>{stack}</pre>
       <a className="btn" href="#/" onClick={()=>setTimeout(()=>location.reload(),50)}>{en?"Back home":"Koma gida"}</a>
-    </div></div>;
+    </div></div>);
   }
 }
 

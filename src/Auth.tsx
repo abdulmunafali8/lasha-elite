@@ -35,11 +35,12 @@ export default function Auth(){
         const d=(await getDoc(doc(db,"users",u.uid))).data();
         setIsAdmin(d?.role==="superadmin");
         if(d?.region){
-          setStateName(d.region);
-          try{localStorage.setItem("uState",d.region)}catch{}
+          const st=String(d.region);
+          setStateName(st);
+          try{localStorage.setItem("uState",st)}catch{}
         }
         if(d?.country){
-          try{localStorage.setItem("uCountry",d.country)}catch{}
+          try{localStorage.setItem("uCountry",String(d.country).toUpperCase())}catch{}
         }
       }catch{}
     }

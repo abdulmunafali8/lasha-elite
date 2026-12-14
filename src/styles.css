@@ -149,3 +149,41 @@ td:last-child{font-weight:800;color:var(--navy)}
 [data-theme="dark"] .drawer .ditem svg:first-child { color: #94a3b8; }
 [data-theme="dark"] .drawer .ditem.danger { color: #ef4444; }
 [data-theme="dark"] .drawer .dsec { color: #64748b; }
+
+/* ===== COPA FACIL STYLE SEARCH FILTER ===== */
+.sf-modal { position: fixed; inset: 0; background: #0b132b; z-index: 100; display: flex; flex-direction: column; color: #fff; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px); }
+.sf-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+.sf-header h2 { margin: 0 0 8px; font-size: 2rem; font-weight: 800; color: #fff; }
+.sf-header p { margin: 0; color: #94a3b8; font-size: 1rem; line-height: 1.4; max-width: 80%; }
+.sf-x { background: none; border: none; color: #94a3b8; font-size: 2rem; cursor: pointer; }
+.sf-card { background: #111c38; border: 1px solid #1c2842; border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+.sf-card-left { display: flex; align-items: center; gap: 12px; width: 100%; }
+.sf-checkbox { width: 20px; height: 20px; border: 2px solid #475569; border-radius: 4px; background: transparent; cursor: pointer; flex: none; }
+.sf-checkbox.on { background: #fff; border-color: #fff; position: relative; }
+.sf-checkbox.on::after { content: "✓"; color: #0b132b; font-size: 14px; position: absolute; top: -2px; left: 2px; font-weight: bold; }
+.sf-icon { color: #64748b; font-size: 1.2rem; display: flex; align-items: center; }
+.sf-info { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.sf-info small { color: #94a3b8; font-size: 0.75rem; font-weight: 600; }
+.sf-info b { font-size: 1.1rem; font-weight: 700; }
+.sf-info input, .sf-info select { background: transparent; border: none; color: #fff; font-weight: 700; font-size: 1.1rem; outline: none; padding: 0; width: 100%; appearance: none; }
+.sf-info option { color: #000; }
+.sf-chev { color: #64748b; font-size: 1.2rem; display: flex; align-items: center;}
+.sf-toggle-card { background: #111c38; border: 1px solid #1c2842; border-radius: 16px; padding: 16px; margin-bottom: 24px; }
+.sf-toggle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.sf-toggle-row b { font-size: 1.1rem; }
+.sf-toggle-row small { color: #94a3b8; font-size: 0.85rem; }
+.sf-switch { width: 50px; height: 28px; border-radius: 14px; background: #475569; border: none; position: relative; cursor: pointer; transition: .2s; }
+.sf-switch.on { background: #3b82f6; }
+.sf-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; background: #fff; border-radius: 50%; transition: .2s; }
+.sf-switch.on::after { left: 25px; }
+.sf-slider-row { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+.sf-slider { -webkit-appearance: none; appearance: none; flex: 1; height: 4px; background: #4a3f35; border-radius: 2px; outline: none; }
+.sf-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #1e3a8a; cursor: pointer; }
+.sf-slider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #1e3a8a; cursor: pointer; border: none; }
+.sf-slider-val { white-space: nowrap; font-size: 1.1rem; color: #fff; margin: 0; }
+.sf-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
+.sf-pill { background: transparent; border: 1px solid #334155; color: #fff; border-radius: 12px; padding: 12px 18px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.sf-pill.on { background: #1e3a8a; border-color: #1e3a8a; }
+.sf-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; padding-top: 20px; }
+.sf-btn { border-radius: 12px; padding: 16px; font-size: 1.1rem; font-weight: 700; cursor: pointer; border: 1px solid #334155; background: transparent; color: #fff; }
+.sf-btn.primary { background: #1e3a8a; border-color: #1e3a8a; }

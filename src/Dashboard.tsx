@@ -13,11 +13,10 @@ const Ico=({d}:{d:string})=><svg viewBox="0 0 24 24" width="24" height="24" fill
 const Chev=()=><svg className="chv" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>;
 const ChevDown=()=><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>;
 const IC={trophy:"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3",bookmark:"M6 3h12v18l-6-4-6 4V3z",users:"M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1M10 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 19v-1a4 4 0 0 0-3-3.9M15 5.1a3 3 0 0 1 0 5.8",link:"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",bell:"M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0",user:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8",globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z",contacts:"M3 5h18v14H3zM8.5 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5.5 17c.5-2 2-3 3-3s2.5 1 3 3M14 9h5M14 13h4",yt:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M10 8.5v7l6-3.5z",doc:"M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",priv:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 11v5M12 8h.01",pin:"M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4",
-// Sabbin icons don Filter
 map:"M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6zM9 3v15M15 6v15", lang:"M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6", target:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 12h.01"};
 
 type Flt={c:boolean;cv:string;l:boolean;lv:string;k:"all"|"pub"|"org";r:boolean;rv:string;loc:boolean;locv:string;d:boolean;dv:number};
-const DEF:Flt={c:false,cv:"NG",l:false,lv:"en",k:"all",r:false,rv:"",loc:false,locv:"",d:false,dv:50};
+const DEF:Flt={c:false,cv:"NG",l:false,lv:"en",k:"all",r:false,rv:"Abia",loc:false,locv:"",d:false,dv:50};
 const COUNTRIES:[string,string][]=[["NG","Nigeria"],["NE","Niger"],["GH","Ghana"],["CM","Cameroon"],["TD","Chad"],["SN","Senegal"],["ML","Mali"],["BF","Burkina Faso"],["CI","Côte d'Ivoire"],["TG","Togo"],["BJ","Benin"],["KE","Kenya"],["ZA","South Africa"],["EG","Egypt"],["GB","United Kingdom"],["US","United States"],["BR","Brasil"]];
 const NG_STATES=["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT - Abuja","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
 
@@ -30,8 +29,11 @@ function getDistanceFromLatLonInKm(lat1: number, lon1: number, lat2: number, lon
   return R * c; 
 }
 
-const Item=({d,label,href,onClick,badge,on}:{d:string;label:string;href?:string;onClick?:()=>void;badge?:number;on?:boolean})=>{const body=<><Ico d={d}/><span className="di">{label}</span>{!!badge&&<em className="badge static">{badge}</em>}<Chev/></>;
-const cn="ditem"+(on?" on":"");return href?<a className={cn} href={href} onClick={onClick}>{body}</a>:<button type="button" className={cn} onClick={onClick}>{body}</button>};
+const Item=({d,label,href,onClick,badge,on,danger}:{d:string;label:string;href?:string;onClick?:()=>void;badge?:number;on?:boolean;danger?:boolean})=>{
+  const body=<><Ico d={d}/><span className="di">{label}</span>{!!badge&&<em className="badge static">{badge}</em>}<Chev/></>;
+  const cn="ditem"+(on?" on":"")+(danger?" danger":"");
+  return href?<a className={cn} href={href} onClick={onClick}>{body}</a>:<button type="button" className={cn} onClick={onClick}>{body}</button>;
+};
 
 export default function Dashboard(){
 const {t,toggle,lang}=useLang();const [user,setUser]=useState<User|null>(null);const [photo,setPhoto]=useState("");const [q,setQ]=useState("");const [region,setRegion]=useState(()=>{try{return localStorage.getItem("region")||"NG"}catch{return"NG"}});const [menu,setMenu]=useState(false);const [dlg,setDlg]=useState<""|"contacts"|"loc"|"theme"|"link"|"chat"|"inbox">("");const [moreO,setMoreO]=useState(false);const [fs,setFs]=useState(false);const [lv,setLv]=useState("");const [le,setLe]=useState(false);const closeLink=useCallback(()=>setDlg(""),[]);
@@ -122,30 +124,44 @@ const mainEl=(<main lang={lang}>
 </main>);
 
 const navInner=(<>
-<div className="dhead"><a className="dprof" href={user?"#/me":"#/signin"} onClick={close}><span className="av">{(photo||user?.photoURL)?<img src={photo||user?.photoURL||""} alt="" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%",display:"block"}}/>:<b>{ini}</b>}</span><span className="dn">{user?nm:t.btnIn}</span><Chev/></a></div>
+<div className="dhead">
+  <a className="dprof" href={user?"#/me":"#/signin"} onClick={close}>
+    <span className="av">{(photo||user?.photoURL)?<img src={photo||user?.photoURL||""} alt=""/>:<b>{ini}</b>}</span>
+    <span className="dn">{user?nm:t.btnIn}</span>
+    <Chev/>
+  </a>
+</div>
 <div className="dbody">
-{wide&&<Item d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" label={t.home} href="#/" on/>}
-<p className="dsec">{t.tournaments}</p>
-<Item d={IC.trophy} label={t.organize} href={user?"#/organize":"#/signin"} onClick={close}/>
-<Item d={IC.bookmark} label={t.follow} href="#/following" onClick={close}/>
-<Item d={IC.users} label={t.orgsShort} onClick={()=>go("orgs")}/>
-<Item d={IC.link} label={t.openLink} onClick={openLink}/>
-<p className="dsec">{t.helpSec}</p>
-<Item d={IC.contacts} label={t.contactsT} onClick={()=>{setMenu(false);setDlg("contacts")}}/>
-{SUPPORT.youtube&&<Item d={IC.yt} label={t.ytT} onClick={()=>{close();window.open(SUPPORT.youtube,"_blank","noopener")}}/>}
-<Item d={IC.doc} label={t.termsT} onClick={()=>{close();location.hash="#/terms"}}/>
-<Item d={IC.priv} label={t.privPolicy} onClick={()=>{close();location.hash="#/privacy"}}/>
-<p className="dsec">{t.prefs}</p>
-<Item d={IC.pin} label={`${t.locationT}: ${region}`} onClick={()=>{setMenu(false);setDlg("loc")}}/>
-<Item d={IC.globe} label={t.lang} onClick={toggle}/>
-<Item d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" label={`${t.appTheme}: ${theme==="dark"?t.themeDark:theme==="system"?t.themeSystem:t.themeLight}`} onClick={()=>{setMenu(false);setDlg("theme")}}/>
-<p className="dsec">{t.userSec}</p>
-<Item d={IC.bell} label={t.notifs} href="#/notifications" onClick={close} badge={unread}/>
-<Item d={IC.user} label={user?t.account:t.btnIn} href={user?"#/me":"#/signin"} onClick={close}/>
-{isAdmin&&<Item d={IC.shield} label={t.admin} href="#/admin" onClick={close}/>}{isAdmin&&<Item d={IC.contacts} label={t.spInbox} badge={inboxN||undefined} onClick={()=>{setMenu(false);setDlg("inbox")}}/>}
-{user&&<Item d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" label={t.signout} onClick={()=>{close();signOut(auth)}}/>}
+  {wide&&<Item d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" label={t.home} href="#/" on/>}
+  
+  <p className="dsec">{t.tournaments}</p>
+  <Item d={IC.trophy} label={t.organize} href={user?"#/organize":"#/signin"} onClick={close}/>
+  <Item d={IC.bookmark} label={t.follow} href="#/following" onClick={close}/>
+  <Item d={IC.users} label={t.orgsShort} onClick={()=>go("orgs")}/>
+  <Item d={IC.link} label={t.openLink} onClick={openLink}/>
+  
+  <p className="dsec">{t.helpSec}</p>
+  <Item d={IC.contacts} label={t.contactsT} onClick={()=>{setMenu(false);setDlg("contacts")}}/>
+  {SUPPORT.youtube&&<Item d={IC.yt} label={t.ytT} onClick={()=>{close();window.open(SUPPORT.youtube,"_blank","noopener")}}/>}
+  <Item d={IC.doc} label={t.termsT} onClick={()=>{close();location.hash="#/terms"}}/>
+  <Item d={IC.priv} label={t.privPolicy} onClick={()=>{close();location.hash="#/privacy"}}/>
+  
+  <p className="dsec">{t.prefs}</p>
+  <Item d={IC.pin} label={`${t.locationT}: ${region}`} onClick={()=>{setMenu(false);setDlg("loc")}}/>
+  <Item d={IC.globe} label={t.lang} onClick={toggle}/>
+  <Item d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" label={`${t.appTheme}: ${theme==="dark"?t.themeDark:theme==="system"?t.themeSystem:t.themeLight}`} onClick={()=>{setMenu(false);setDlg("theme")}}/>
+  
+  <p className="dsec">{t.userSec}</p>
+  <Item d={IC.bell} label={t.notifs} href="#/notifications" onClick={close} badge={unread}/>
+  <Item d={IC.user} label={user?t.account:t.btnIn} href={user?"#/me":"#/signin"} onClick={close}/>
+  
+  {isAdmin&&<Item d={IC.shield} label={t.admin} href="#/admin" onClick={close}/>}
+  {isAdmin&&<Item d={IC.contacts} label={t.spInbox} badge={inboxN||undefined} onClick={()=>{setMenu(false);setDlg("inbox")}}/>}
+  
+  {user&&<Item d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" label={t.signout} onClick={()=>{close();signOut(auth)}} danger/>}
 </div>
 </>);
+
 return(<div className={"app"+(wide?" desk":"")}>
 {/* SABON FILTER MODAL NA COPA FACIL */}
 {fs&&<div className="sf-modal">
@@ -157,7 +173,6 @@ return(<div className={"app"+(wide?" desk":"")}>
     <button className="sf-x" onClick={()=>setFs(false)}>✕</button>
   </div>
 
-  {/* Country */}
   <div className="sf-card">
     <div className="sf-card-left">
       <div className={`sf-checkbox ${dr.c?'on':''}`} onClick={()=>setDr({...dr,c:!dr.c})}/>
@@ -172,7 +187,6 @@ return(<div className={"app"+(wide?" desk":"")}>
     <span className="sf-chev"><ChevDown/></span>
   </div>
 
-  {/* Region */}
   <div className="sf-card">
     <div className="sf-card-left">
       <div className={`sf-checkbox ${dr.r?'on':''}`} onClick={()=>setDr({...dr,r:!dr.r})}/>
@@ -181,7 +195,6 @@ return(<div className={"app"+(wide?" desk":"")}>
         <small>{t.region}</small>
         {dr.cv === 'NG' ? (
           <select value={dr.rv} onChange={e=>setDr({...dr,rv:e.target.value,r:true})}>
-            <option value="">Duk Jihohi</option>
             {NG_STATES.map(s=><option key={s} value={s}>{s}</option>)}
           </select>
         ) : (
@@ -192,7 +205,6 @@ return(<div className={"app"+(wide?" desk":"")}>
     <span className="sf-chev"><ChevDown/></span>
   </div>
 
-  {/* Language */}
   <div className="sf-card">
     <div className="sf-card-left">
       <div className={`sf-checkbox ${dr.l?'on':''}`} onClick={()=>setDr({...dr,l:!dr.l})}/>
@@ -208,7 +220,6 @@ return(<div className={"app"+(wide?" desk":"")}>
     <span className="sf-chev"><ChevDown/></span>
   </div>
 
-  {/* Location */}
   <div className="sf-card">
     <div className="sf-card-left">
       <div className={`sf-checkbox ${dr.loc?'on':''}`} onClick={()=>setDr({...dr,loc:!dr.loc})}/>
@@ -221,7 +232,6 @@ return(<div className={"app"+(wide?" desk":"")}>
     <button className="sf-chev" onClick={detectLocation} style={{background:"none", border:"none", cursor:"pointer", fontSize:"1.2rem", color:"#fff"}}>↻</button>
   </div>
 
-  {/* Max Distance */}
   <div className="sf-toggle-card">
     <div className="sf-toggle-row">
       <b>{t.maxDistance}</b>

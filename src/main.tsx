@@ -1,3 +1,4 @@
+import {auth} from "./firebase";
 import React,{useEffect,useState} from "react";
 import {createRoot} from "react-dom/client";
 import Dashboard from "./Dashboard";

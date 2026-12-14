@@ -27,7 +27,7 @@ const MANIFEST = {
 };
 
 // AN GYARA: an canza v2 zuwa v3
-const SW = "const V=\"lasha-elite-v3\";\nself.addEventListener(\"install\",e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.add(\"./\")).catch(()=>{}))});\nself.addEventListener(\"activate\",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});\nself.addEventListener(\"fetch\",e=>{const r=e.request;if(r.method!==\"GET\"||new URL(r.url).origin!==location.origin)return;\nif(r.mode===\"navigate\"){e.respondWith(fetch(r).then(x=>{const cp=x.clone();caches.open(V).then(c=>c.put(\"./\",cp));return x}).catch(()=>caches.match(\"./\")));return}\ne.respondWith(caches.match(r).then(h=>h||fetch(r).then(x=>{if(x.ok){const cp=x.clone();caches.open(V).then(c=>c.put(r,cp))}return x})))});\n";
+const SW = "const V=\"lasha-elite-v4\";\nself.addEventListener(\"install\",e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.add(\"./\")).catch(()=>{}))});\nself.addEventListener(\"activate\",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});\nself.addEventListener(\"fetch\",e=>{const r=e.request;if(r.method!==\"GET\"||new URL(r.url).origin!==location.origin)return;\nif(r.mode===\"navigate\"){e.respondWith(fetch(r).then(x=>{const cp=x.clone();caches.open(V).then(c=>c.put(\"./\",cp));return x}).catch(()=>caches.match(\"./\")));return}\ne.respondWith(caches.match(r).then(h=>h||fetch(r).then(x=>{if(x.ok){const cp=x.clone();caches.open(V).then(c=>c.put(r,cp))}return x})))});\n";
 
 export default defineConfig({
   plugins: [

@@ -11,10 +11,13 @@ const Logo=({url,name}:{url?:string;name:string})=>url?<img src={url} alt="" loa
 type L<T>={d:T[];loading:boolean;err:boolean};
 const Ico=({d}:{d:string})=><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>;
 const Chev=()=><svg className="chv" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>;
-const IC={trophy:"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3",bookmark:"M6 3h12v18l-6-4-6 4V3z",users:"M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1M10 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 19v-1a4 4 0 0 0-3-3.9M15 5.1a3 3 0 0 1 0 5.8",link:"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",bell:"M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0",user:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8",globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z",contacts:"M3 5h18v14H3zM8.5 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5.5 17c.5-2 2-3 3-3s2.5 1 3 3M14 9h5M14 13h4",yt:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M10 8.5v7l6-3.5z",doc:"M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",priv:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 11v5M12 8h.01",pin:"M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4"};
+const ChevDown=()=><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>;
+const IC={trophy:"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3",bookmark:"M6 3h12v18l-6-4-6 4V3z",users:"M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1M10 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 19v-1a4 4 0 0 0-3-3.9M15 5.1a3 3 0 0 1 0 5.8",link:"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",bell:"M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0",user:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8",globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z",contacts:"M3 5h18v14H3zM8.5 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5.5 17c.5-2 2-3 3-3s2.5 1 3 3M14 9h5M14 13h4",yt:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M10 8.5v7l6-3.5z",doc:"M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",priv:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 11v5M12 8h.01",pin:"M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4",
+// Sabbin icons don Filter
+map:"M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6zM9 3v15M15 6v15", lang:"M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6", target:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 12h.01"};
 
 type Flt={c:boolean;cv:string;l:boolean;lv:string;k:"all"|"pub"|"org";r:boolean;rv:string;loc:boolean;locv:string;d:boolean;dv:number};
-const DEF:Flt={c:false,cv:"NG",l:false,lv:"ha",k:"all",r:false,rv:"",loc:false,locv:"",d:false,dv:50};
+const DEF:Flt={c:false,cv:"NG",l:false,lv:"en",k:"all",r:false,rv:"",loc:false,locv:"",d:false,dv:50};
 const COUNTRIES:[string,string][]=[["NG","Nigeria"],["NE","Niger"],["GH","Ghana"],["CM","Cameroon"],["TD","Chad"],["SN","Senegal"],["ML","Mali"],["BF","Burkina Faso"],["CI","Côte d'Ivoire"],["TG","Togo"],["BJ","Benin"],["KE","Kenya"],["ZA","South Africa"],["EG","Egypt"],["GB","United Kingdom"],["US","United States"],["BR","Brasil"]];
 const NG_STATES=["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT - Abuja","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
 
@@ -158,7 +161,7 @@ return(<div className={"app"+(wide?" desk":"")}>
   <div className="sf-card">
     <div className="sf-card-left">
       <div className={`sf-checkbox ${dr.c?'on':''}`} onClick={()=>setDr({...dr,c:!dr.c})}/>
-      <span className="sf-icon">🌍</span>
+      <span className="sf-icon"><Ico d={IC.globe}/></span>
       <div className="sf-info">
         <small>{t.flCountry}</small>
         <select value={dr.cv} onChange={e=>setDr({...dr,cv:e.target.value,c:true, rv:""})}>
@@ -166,14 +169,14 @@ return(<div className={"app"+(wide?" desk":"")}>
         </select>
       </div>
     </div>
-    <Chev />
+    <span className="sf-chev"><ChevDown/></span>
   </div>
 
   {/* Region */}
   <div className="sf-card">
     <div className="sf-card-left">
       <div className={`sf-checkbox ${dr.r?'on':''}`} onClick={()=>setDr({...dr,r:!dr.r})}/>
-      <span className="sf-icon">🗺️</span>
+      <span className="sf-icon"><Ico d={IC.map}/></span>
       <div className="sf-info">
         <small>{t.region}</small>
         {dr.cv === 'NG' ? (
@@ -186,33 +189,33 @@ return(<div className={"app"+(wide?" desk":"")}>
         )}
       </div>
     </div>
-    <Chev />
+    <span className="sf-chev"><ChevDown/></span>
   </div>
 
   {/* Language */}
   <div className="sf-card">
     <div className="sf-card-left">
       <div className={`sf-checkbox ${dr.l?'on':''}`} onClick={()=>setDr({...dr,l:!dr.l})}/>
-      <span className="sf-icon">🔤</span>
+      <span className="sf-icon"><Ico d={IC.lang}/></span>
       <div className="sf-info">
         <small>{t.flLang}</small>
         <select value={dr.lv} onChange={e=>setDr({...dr,lv:e.target.value,l:true})}>
-          <option value="ha">Hausa</option>
           <option value="en">English</option>
+          <option value="ha">Hausa</option>
         </select>
       </div>
     </div>
-    <Chev />
+    <span className="sf-chev"><ChevDown/></span>
   </div>
 
   {/* Location */}
   <div className="sf-card">
     <div className="sf-card-left">
       <div className={`sf-checkbox ${dr.loc?'on':''}`} onClick={()=>setDr({...dr,loc:!dr.loc})}/>
-      <span className="sf-icon">◎</span>
+      <span className="sf-icon"><Ico d={IC.target}/></span>
       <div className="sf-info">
         <small>{t.location}</small>
-        <input value={dr.locv} onChange={e=>setDr({...dr,locv:e.target.value,loc:true})} placeholder="-" />
+        <input value={dr.locv} onChange={e=>setDr({...dr,locv:e.target.value,loc:true})} placeholder="-" className="sf-input-transparent" />
       </div>
     </div>
     <button className="sf-chev" onClick={detectLocation} style={{background:"none", border:"none", cursor:"pointer", fontSize:"1.2rem", color:"#fff"}}>↻</button>
@@ -226,9 +229,9 @@ return(<div className={"app"+(wide?" desk":"")}>
     </div>
     
     {dr.d ? (
-        <div style={{display: "flex", alignItems: "center", gap: "16px", marginTop: "12px"}}>
+        <div className="sf-slider-row">
           <input type="range" min="5" max="500" step="5" value={dr.dv} onChange={(e) => setDr({...dr, dv: Number(e.target.value)})} className="sf-slider" />
-          <b style={{whiteSpace: "nowrap", fontSize: "1.1rem", color: "#fff"}}>{dr.dv} km</b>
+          <b className="sf-slider-val">{dr.dv} km</b>
         </div>
     ) : (
         <small style={{color:"#94a3b8"}}>{t.enableLoc}</small>

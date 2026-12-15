@@ -16,21 +16,26 @@ function myTeam(id){return isMod(id)?comp(id).mods[request.auth.uid].get('team',
 match /users/{uid}{
   allow read:if request.auth!=null&&(request.auth.uid==uid||admin());
   allow create:if request.auth!=null&&request.auth.uid==uid&&request.resource.data.role in ['organizer','player','viewer'];
-  allow update:if request.auth!=null&&((request.auth.uid==uid&&request.resource.data.role==resource.data.role)||(admin()&&request.resource.data.role in ['organizer','player','viewer']));
+  allow update:if request.auth!=null&&((request.auth.uid==uid&&request.resource.data.role==resource.data.role)||admin());
+  allow delete:if admin();
+
+  match /sponsors/{s}{
+    allow read:if true;
+    allow write:if request.auth!=null&&request.auth.uid==uid;
+    allow update:if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['impressions','clicks'])
+      &&request.resource.data.get('impressions',0)<=resource.data.get('impressions',0)+1
+      &&request.resource.data.get('clicks',0)<=resource.data.get('clicks',0)+1;
+  }
 }
 
 match /competitions/{id}{
   allow read:if true;
   allow create:if request.auth!=null&&request.resource.data.ownerId==request.auth.uid&&get(/databases/$(d)/documents/users/$(request.auth.uid)).data.role in ['organizer','superadmin'];
-  // Owner / super admin: everything
   allow update:if request.auth!=null&&(resource.data.ownerId==request.auth.uid||admin());
-  // Moderator with "Edit tournament": everything except owner-level fields
   allow update:if mp(id,'tournament')&&!request.resource.data.diff(resource.data).affectedKeys().hasAny(['mods','ownerId','followers','followerInfo','views']);
-  // Followers: follow / unfollow (+ public name shown in the owner's follower list)
   allow update:if request.auth!=null
     &&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers','followerInfo'])
     &&request.resource.data.followers.size()<=resource.data.followers.size()+1;
-  // Views counter: anyone may add exactly 1
   allow update:if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])&&request.resource.data.views==resource.data.get('views',0)+1;
   allow delete:if request.auth!=null&&resource.data.ownerId==request.auth.uid;
 
@@ -40,13 +45,11 @@ match /competitions/{id}{
     allow delete:if request.auth!=null&&resource.data.uid==request.auth.uid;
   }
 
-  // Matches: result moderators may update unfinished matches (all, or only their team)
   match /matches/{mt}{
     allow update:if request.auth!=null&&resource.data.status!='done'
       &&(mp(id,'result')||(myTeam(id)!=null&&(resource.data.homeId==myTeam(id)||resource.data.awayId==myTeam(id))));
   }
 
-  // Media posts: media moderators add/remove; signed-in users like (likes) and bump comment count (cc)
   match /posts/{p}{
     allow create,delete:if mp(id,'media');
     allow update:if request.auth!=null
@@ -64,9 +67,21 @@ match /competitions/{id}{
     }
   }
 
-  // Registrations hold sign-up details (names, phones): only the owner / tournament moderators can read them.
   match /registrations/{r}{
     allow create:if comp(id).get('regOpen',false)==true;
+  }
+
+  match /sponsors/{s}{
+    allow read:if true;
+    allow write:if request.auth!=null&&(owns(id)||mp(id,'tournament'));
+    allow update:if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['impressions','clicks'])
+      &&request.resource.data.get('impressions',0)<=resource.data.get('impressions',0)+1
+      &&request.resource.data.get('clicks',0)<=resource.data.get('clicks',0)+1;
+  }
+
+  match /polls/{p}{
+    allow read:if true;
+    allow write:if request.auth!=null&&(owns(id)||mp(id,'tournament'));
   }
 
   match /{sub}/{doc}{
@@ -75,23 +90,23 @@ match /competitions/{id}{
   }
 }
 
-// In-app support chat: one thread per user (doc id = uid). Only that user and super admins can read/write it.
 match /supportChats/{uid}{
   allow read:if request.auth!=null&&(request.auth.uid==uid||admin());
   allow create:if request.auth!=null&&request.auth.uid==uid&&request.resource.data.uid==uid;
   allow update:if request.auth!=null&&(request.auth.uid==uid||admin());
+  allow delete:if admin();
   match /messages/{m}{
     allow read:if request.auth!=null&&(request.auth.uid==uid||admin());
     allow create:if request.auth!=null
-      &&((request.auth.uid==uid&&request.resource.data.from in ['user','bot'])||(admin()&&request.resource.data.from=='admin'))
-      &&request.resource.data.text is string&&request.resource.data.text.size()>0&&request.resource.data.text.size()<=1000;
+      &&((request.auth.uid==uid&&(request.resource.data.from=='user'||request.resource.data.from=='bot'))||(admin()&&request.resource.data.from=='admin'))
+      &&request.resource.data.text is string&&request.resource.data.text.size()>0&&request.resource.data.text.size()<=5000;
+    allow delete:if admin();
   }
 }
 
 match /organizers/{id}{
   allow read:if true;
   allow write:if request.auth!=null&&(request.auth.uid==id||admin());
-  // Followers: any signed-in user may follow / unfollow (1 at a time)
   allow update:if request.auth!=null
     &&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers'])
     &&request.resource.data.followers.size()<=resource.data.get('followers',[]).size()+1;

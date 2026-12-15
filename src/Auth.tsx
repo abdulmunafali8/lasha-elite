@@ -58,7 +58,11 @@ export default function Auth(){
         await sendPasswordResetEmail(auth,email);
         setMsg(t.resetSent);
       }else if(mode==="in"){
-        await signInWithEmailAndPassword(auth,email,pw);
+        const cred=await signInWithEmailAndPassword(auth,email,pw);
+        const snap=await getDoc(doc(db,"users",cred.user.uid));
+        const d=snap.data();
+        if(d?.deleted){await signOut(auth);setMsg("This account has been deleted.");return}
+        if(d?.suspended){await signOut(auth);setMsg("This account is suspended. Contact support.");return}
         location.hash="#/";
       }else{
         const c=await createUserWithEmailAndPassword(auth,email,pw);

@@ -6,7 +6,8 @@ import "./sponsorsPollsStyles";
 
 interface Sponsor{
   id:string;title:string;main?:boolean;logo?:string;appBanner?:string;siteBanner?:string;
-  bannerTime?:number;site?:string;phone?:string;scope?:"tournament"|"account";createdAt?:number
+  bannerTime?:number;site?:string;phone?:string;scope?:"tournament"|"account";createdAt?:number;
+  impressions?:number;clicks?:number
 }
 const Ico=({d,s=22}:{d:string;s?:number})=><svg viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={d}/></svg>;
 const I={back:"M19 12H5M12 5l-7 7 7 7",plus:"M12 5v14M5 12h14",trophy:"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3",user:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8",img:"M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01",clock:"M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18"};
@@ -60,7 +61,8 @@ export default function Sponsors({cid,uid,onClose}:{cid:string;uid:string;onClos
       const data={
         title:title.trim(),main,logo:logo||null,appBanner:appB||null,siteBanner:siteB||null,
         bannerTime:time,site:site.trim()||null,phone:phone.trim()||null,
-        scope,createdAt:ed?.createdAt??Date.now()
+        scope,createdAt:ed?.createdAt??Date.now(),
+        impressions:ed?.impressions??0,clicks:ed?.clicks??0
       };
       if(scope==="account"){
         if(ed)await updateDoc(doc(db,"users",uid,"sponsors",ed.id),data);
@@ -144,4 +146,4 @@ export default function Sponsors({cid,uid,onClose}:{cid:string;uid:string;onClos
       </div>
     </div>}
   </div>);
-      }
+}

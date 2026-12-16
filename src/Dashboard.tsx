@@ -12,6 +12,7 @@ import {useRelevantIds} from "./useRelevant";
 import {useSupportUnread,useInboxUnread} from "./supportHooks";
 import SupportChat from "./SupportChat";
 import SupportInbox from "./SupportInbox";
+import SponsorBanner from "./SponsorBanner";
 import {SUPPORT} from "./support";
 import {Competition,Organizer,Activity} from "./types";
 import {getTheme,setTheme,Theme} from "./theme";
@@ -98,6 +99,7 @@ export default function Dashboard(){
       if(u){
         try{
           const d=(await getDoc(doc(db,"users",u.uid))).data();
+          if(d?.deleted||d?.suspended){await signOut(auth);return}
           setIsAdmin(d?.role==="superadmin");
           setPhoto(typeof d?.photoURL==="string"?d.photoURL:"");
           if(d?.country){
@@ -131,9 +133,9 @@ export default function Dashboard(){
   const actMine={loading:act.loading||rel.loading,err:act.err,d:act.d.filter(a=>rel.ids.has(a.competitionId)).slice(0,5)};
   const orgs=useLive<Organizer>(useMemo(()=>query(collection(db,"organizers"),limit(60)),[]));
   const pubc=useLive<Competition>(useMemo(()=>query(collection(db,"competitions"),where("isPrivate","==",false),limit(60)),[]));
-  const nots=useLive<{id:string;createdAt?:{toMillis():number}}>(useMemo(()=>query(collection(db,"notifications"),orderBy("createdAt","desc"),limit(20)),[]));
+  const nots=useLive<{id:string;createdAt?:{toMillis():number};targetUid?:string|null}>(useMemo(()=>query(collection(db,"notifications"),orderBy("createdAt","desc"),limit(20)),[]));
   let seen=0;try{seen=Number(localStorage.getItem("seenN")||0)}catch{}
-  const unread=nots.d.filter(n=>(n.createdAt?.toMillis()??0)>seen).length+act.d.filter(x=>rel.ids.has(x.competitionId)&&(x.createdAt?.toMillis()??0)>seen).length;
+  const unread=nots.d.filter(n=>(!n.targetUid||n.targetUid===user?.uid)&&(n.createdAt?.toMillis()??0)>seen).length+act.d.filter(x=>rel.ids.has(x.competitionId)&&(x.createdAt?.toMillis()??0)>seen).length;
 
   const close=()=>setMenu(false);
   const go=(id:string)=>{setMenu(false);setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth"}),60)};
@@ -242,6 +244,7 @@ export default function Dashboard(){
   const searchEl=(<div className="search ds"><svg className="si" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><input value={q} onChange={e=>setQ(e.target.value)} placeholder={t.search} aria-label={t.search}/><button className="fb" aria-label={t.flT} onClick={()=>{setDr(flt);setFs(true)}}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button></div>);
 
   const mainEl=(<main lang={lang}>
+    {user&&<SponsorBanner scope="account" uid={user.uid} variant="app" label="Sponsored"/>}
     <section id="follow" style={{display:flt.k==="org"?"none":"block"}}><div className="sh"><h2>{t.follow}</h2><a href="#/following">{t.all} →</a></div>{user?cards(follow,true):<p className="muted">{t.login}</p>}</section>
     <section style={{display:flt.k==="org"?"none":"block"}}><div className="sh"><h2>{t.flPub}</h2></div>{cards(filteredPubc)}</section>
     <section style={{display:flt.k==="org"?"none":"block"}}><div className="sh"><h2>{t.recent}</h2><a href="#/notifications">{t.all} →</a></div>

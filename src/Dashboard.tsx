@@ -259,7 +259,7 @@ export default function Dashboard(){
       </button>
       {state(filteredOrgs,"g")??<><div className="grid org-grid">{(moreO?filteredOrgs.d:filteredOrgs.d.slice(0,8)).map(o=><a key={o.id} className="org" href={`#/organizer/${o.id}`}>
         <div className="ol"><Logo url={o.logoUrl} name={o.name}/></div>
-        <div className="org-info"><b>{o.name}</b><p className="muted">📍 {o.region?`${o.region}, ${o.country}`:o.country}</p></div>
+        <div className="org-info"><b>{o.name}</b><p className="muted">{o.region?`${o.region}, ${o.country}`:o.country}</p></div>
       </a>)}</div>{!moreO&&filteredOrgs.d.length>8&&<button type="button" className="orgmore" onClick={()=>setMoreO(true)}>{t.exploreOrgs} →</button>}</>}
     </section>
     {user&&<section style={{display:flt.k==="org"?"none":"block"}}><div className="sh"><h2>{t.mine}</h2></div>{cards(mine)}</section>}

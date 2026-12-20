@@ -483,4 +483,28 @@ button.trow{width:100%;background:none;border:0;border-bottom:1px solid var(--li
 .org-grid .org-info { min-width: 0; display: grid; gap: 2px; }
 .org-grid .org-info b { font-size: .95rem; font-weight: 800; color: #10224d; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .org-grid .org-info p { margin: 0; font-size: .82rem; color: #94a3b8; font-weight: 600; }
+/* ===== Mobile layout refinements (phones/tablets; desktop.css handles >=1024px) ===== */
+@media (max-width:1023px){
+.msend{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;flex:none}
+.msgbox .cr{width:32px;height:32px}
+section:has(>.hero:first-child){margin-top:0}
+.search{margin:-28px 16px 0;padding:6px 6px 6px 14px}
+.search input{font-size:.95rem;text-overflow:ellipsis}
+.hscroll{margin:0 -16px;padding:10px 16px 20px;scroll-padding:0 16px}
+.hscroll .card{flex:0 0 min(62%,240px);min-width:0}
+.card h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.card .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.org-grid{gap:10px}
+.org-grid .org{padding:10px;gap:10px}
+.org-grid .ol{width:40px;height:40px;border-radius:10px;font-size:.85rem}
+.org-grid .org-info b{overflow-wrap:normal;word-break:normal;hyphens:auto;font-size:.92rem}
+.org-grid .org-info p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title{font-size:1.65rem;line-height:1.2;text-wrap:balance}
+.tabs button{height:40px}
+}
+@media (max-width:360px){
+.org-grid{grid-template-columns:1fr}
+.hscroll .card{flex-basis:72%}
+}
+
 .orgmore { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 16px; border: 1.5px solid #e2e8f0; background: #fff; color: #10224d; border-radius: 22px; padding: 16px; font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; }

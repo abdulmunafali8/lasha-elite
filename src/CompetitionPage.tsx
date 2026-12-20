@@ -83,6 +83,7 @@ return(<div className="app">
 {owner&&!sRounds.length&&<div className="empty"><button className="btn" onClick={()=>players.length<2?setNeedP(true):setGen(true)}>{t.gen}</button><p>{t.or}</p><button className="btn" onClick={addRound}>{t.addRound}</button></div>}
 {gen&&owner&&stageId&&<Generate cid={id} stageId={stageId} players={players} hasMatches={stageMatches.length>0} allMatches={matches} stages={stages} groups={groups} t={t} onDone={()=>setGen(false)} onErr={setMsg}/>}
 {!stages.length&&<p className="muted">{t.pickRound}</p>}
+{stages.length>0&&!stageMatches.length&&!(owner&&!sRounds.length)&&<p className="muted">{t.noData}</p>}
 {(()=>{const cur=sRounds.find(r=>r.id===roundId);const rm=matches.filter(m=>m.roundId===roundId);const gi=(g?:string|null)=>{const k=groups.findIndex(x=>x.id===g);return k<0?999:k};const list=cur?.ko?[...rm].sort((a,b)=>(a.slot??0)-(b.slot??0)):[...rm].sort((a,b)=>gi(a.groupId)-gi(b.groupId));
 const done=rm.filter(m=>m.status==="done"&&m.homeScore!=null&&m.awayScore!=null);const sum=(f:(m:Match)=>number)=>done.reduce((s,m)=>s+f(m),0);
 const goals=sum(m=>(m.homeScore??0)+(m.awayScore??0));const draws=done.filter(m=>m.homeScore===m.awayScore).length;

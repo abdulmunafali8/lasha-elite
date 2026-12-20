@@ -138,6 +138,7 @@ export default function Dashboard(){
   const unread=nots.d.filter(n=>(!n.targetUid||n.targetUid===user?.uid)&&(n.createdAt?.toMillis()??0)>seen).length+act.d.filter(x=>rel.ids.has(x.competitionId)&&(x.createdAt?.toMillis()??0)>seen).length;
 
   const close=()=>setMenu(false);
+  useEffect(()=>{if(!menu)return;const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setMenu(false)};window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey)},[menu]);
   const go=(id:string)=>{setMenu(false);setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth"}),60)};
   const ha=lang==="ha";
   const LK=ha?{h:"Buɗe link",sub:"Manna link ɗin gasa, mai shirya ko rajistar ƙungiya da aka aiko maka.",ph:"Link",open:"Buɗe",bad:"Link ɗin bai dace ba"}:{h:"Open link",sub:"Paste the link to a championship, organizer or team registration shared with you.",ph:"Link",open:"Open",bad:t.linkBad};
@@ -259,7 +260,7 @@ export default function Dashboard(){
       </button>
       {state(filteredOrgs,"g")??<><div className="grid org-grid">{(moreO?filteredOrgs.d:filteredOrgs.d.slice(0,8)).map(o=><a key={o.id} className="org" href={`#/organizer/${o.id}`}>
         <div className="ol"><Logo url={o.logoUrl} name={o.name}/></div>
-        <div className="org-info"><b>{o.name}</b><p className="muted">📍 {o.region?`${o.region}, ${o.country}`:o.country}</p></div>
+        <div className="org-info"><b>{o.name}</b><p className="muted">{o.region?`${o.region}, ${o.country}`:o.country}</p></div>
       </a>)}</div>{!moreO&&filteredOrgs.d.length>8&&<button type="button" className="orgmore" onClick={()=>setMoreO(true)}>{t.exploreOrgs} →</button>}</>}
     </section>
     {user&&<section style={{display:flt.k==="org"?"none":"block"}}><div className="sh"><h2>{t.mine}</h2></div>{cards(mine)}</section>}

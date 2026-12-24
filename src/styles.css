@@ -514,12 +514,14 @@ section:has(>.hero:first-child){margin-top:0}
   display: block;
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
+  max-height: min(62vh, 560px);
+  overflow: auto;
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #9aa8c2 #eef2f8;
+  border-radius: 16px;
+  touch-action: pan-x pan-y;
 }
 .tw table {
   width: max-content;

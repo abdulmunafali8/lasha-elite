@@ -508,3 +508,63 @@ section:has(>.hero:first-child){margin-top:0}
 }
 
 .orgmore { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 16px; border: 1.5px solid #e2e8f0; background: #fff; color: #10224d; border-radius: 22px; padding: 16px; font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
+
+/* ===== Copa Fácil-style standings table scroll ===== */
+.tw {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #9aa8c2 #eef2f8;
+}
+.tw table {
+  width: max-content;
+  min-width: 100%;
+  table-layout: auto;
+}
+.tw th,
+.tw td {
+  white-space: nowrap;
+}
+.tw th:first-child,
+.tw td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  min-width: 42px;
+  background: #fff;
+}
+.tw thead th:first-child {
+  z-index: 5;
+  background: var(--navy);
+}
+.tw th:nth-child(2),
+.tw td:nth-child(2) {
+  position: sticky;
+  left: 42px;
+  z-index: 2;
+  min-width: 150px;
+  text-align: left;
+  background: #fff;
+}
+.tw thead th:nth-child(2) {
+  z-index: 4;
+  background: var(--navy);
+}
+.tw tbody tr:nth-child(even) td:first-child,
+.tw tbody tr:nth-child(even) td:nth-child(2) {
+  background: #f8f9fd;
+}
+.tw tbody tr.win td:first-child,
+.tw tbody tr.win td:nth-child(2) {
+  background: #e6f7ec;
+}
+@media (max-width: 600px) {
+  .tw table { min-width: 650px; }
+  .tw th, .tw td { padding: 11px 9px; }
+  .tw th:nth-child(2), .tw td:nth-child(2) { min-width: 142px; }
+}

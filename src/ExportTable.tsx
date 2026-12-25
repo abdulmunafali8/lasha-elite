@@ -35,46 +35,35 @@ const draw=async(c:HTMLCanvasElement,off:()=>boolean)=>{
 const [CW,CH]=SIZES[wk];const n=Math.max(rows.length,1);
 const covImg=cov?await load(coverUrl):null;const imgs=await Promise.all(rows.map(r=>load(lg?r.logoUrl:null)));
 if(off())return;
-const M=44,TW=CW-M*2,heroH=covImg?330:300,headH=82,footH=112;
-const rowH=CH?Math.max(48,Math.min(96,Math.floor((CH-heroH-headH-footH-44)/n))):88;
-const H=CH?Math.max(CH,heroH+headH+n*rowH+footH+44):heroH+headH+n*rowH+footH+44;
-c.width=CW;c.height=H;
+const bgc=/^#[0-9a-f]{6}$/i.test(bg)?bg:"#ffffff";const k=parseInt(bgc.slice(1),16);const light=(0.299*(k>>16)+0.587*((k>>8)&255)+0.114*(k&255))/255>0.55;
+const fg=light?"#222222":"#ffffff",ln=light?"#e4e7ee":"rgba(255,255,255,.2)",zb=light?"rgba(16,34,77,.045)":"rgba(255,255,255,.07)";
+const acc=light?"#10224d":"rgba(255,255,255,.16)";
+const covH=covImg?280:0;const top=covH+30+(showT?60:0)+(showS?46:0)+18;
+const M=36,TW=CW-2*M,hdrH=66;const rankW=Math.round(TW*0.07),ptsW=Math.round(TW*0.095),numW=Math.round(TW*0.072);const teamW=TW-rankW-ptsW-7*numW;
+const rowH=CH?Math.max(40,Math.min(100,Math.floor((CH-top-hdrH-26)/n))):86;
+const need=top+hdrH+n*rowH+26;const H=CH?Math.max(CH,need):need;c.width=CW;c.height=H;
 const x=c.getContext("2d");if(!x)return;
-const grad=x.createLinearGradient(0,0,CW,H);grad.addColorStop(0,"#071633");grad.addColorStop(.55,"#102b59");grad.addColorStop(1,"#07142d");
-x.fillStyle=grad;x.fillRect(0,0,CW,H);
-x.globalAlpha=.18;x.fillStyle="#d9ad45";x.beginPath();x.arc(CW*.08,heroH*.15,250,0,Math.PI*2);x.fill();x.beginPath();x.arc(CW*.94,heroH*.7,210,0,Math.PI*2);x.fill();x.globalAlpha=1;
-if(covImg){const s=Math.max(CW/covImg.width,heroH/covImg.height),w=covImg.width*s,h=covImg.height*s;x.save();x.beginPath();x.rect(0,0,CW,heroH);x.clip();x.globalAlpha=.28;x.drawImage(covImg,(CW-w)/2,(heroH-h)/2,w,h);x.restore()}
-const round=(a:number,b:number,w:number,h:number,r:number)=>{x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)};
-x.fillStyle="rgba(255,255,255,.07)";round(M,28,TW,heroH-42,28);x.fill();
-x.fillStyle="#d9ad45";x.fillRect(CW/2-54,58,108,7);
-x.textAlign="center";x.textBaseline="middle";x.fillStyle="#f5d889";x.font=`800 24px ${FONT}`;x.fillText("OFFICIAL STANDINGS",CW/2,104);
-let hy=showT?174:148;
-if(showT){x.fillStyle="#ffffff";x.font=`900 58px ${FONT}`;x.fillText(tt,CW/2,hy,CW-100);hy+=66}
-if(showS){x.fillStyle="#e9c66d";x.font=`800 30px ${FONT}`;x.fillText(st.toUpperCase(),CW/2,hy,CW-100);hy+=50}
-x.fillStyle="rgba(255,255,255,.68)";x.font=`600 20px ${FONT}`;x.fillText(`${rows.length} TEAMS  •  LEAGUE TABLE`,CW/2,heroH-38);
-const top=heroH+18,rankW=78,ptsW=116,numW=Math.max(70,Math.round(TW*.072)),teamW=TW-rankW-ptsW-7*numW;
-x.fillStyle="#d9ad45";round(M,top,TW,headH,18);x.fill();
-x.fillStyle="#10224d";x.font=`900 23px ${FONT}`;x.textBaseline="middle";x.textAlign="center";x.fillText("#",M+rankW/2,top+headH/2);
-x.textAlign="left";x.fillText(t.players.toUpperCase(),M+rankW+18,top+headH/2,teamW-22);
-let cx=M+rankW+teamW;HEAD.forEach((h,i)=>{const w=i===0?ptsW:numW;x.textAlign="center";x.fillText(h,cx+w/2,top+headH/2);cx+=w});
-rows.forEach((row,i)=>{const y0=top+headH+i*rowH,cy=y0+rowH/2;
-x.fillStyle=i%2===0?"rgba(255,255,255,.97)":"rgba(235,241,250,.97)";round(M,y0,TW,rowH-4,14);x.fill();
+x.fillStyle=bgc;x.fillRect(0,0,CW,H);
+if(covImg){const s=Math.max(CW/covImg.width,covH/covImg.height);const w=covImg.width*s,h=covImg.height*s;x.save();x.beginPath();x.rect(0,0,CW,covH);x.clip();x.drawImage(covImg,(CW-w)/2,(covH-h)/2,w,h);x.restore()}
+x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle=fg;let y=covH+30;
+if(showT){y+=46;x.font=`600 48px ${FONT}`;x.fillText(tt,CW/2,y,CW-60);y+=14}
+if(showS){y+=32;x.font=`700 30px ${FONT}`;x.fillText(st.toUpperCase(),CW/2,y,CW-60);y+=14}
+/* header band */
+x.fillStyle=acc;x.fillRect(M,top,TW,hdrH);x.fillStyle="#ffffff";x.font=`800 ${Math.round(hdrH*0.38)}px ${FONT}`;x.textBaseline="middle";
+x.textAlign="center";x.fillText("#",M+rankW/2,top+hdrH/2);x.textAlign="left";x.fillText(t.players,M+rankW+14,top+hdrH/2,teamW-20);
+let cx=M+rankW+teamW;HEAD.forEach((h,i)=>{const w=i===0?ptsW:numW;x.textAlign="center";x.fillText(h,cx+w/2,top+hdrH/2);cx+=w});
+/* rows */
+const fs=Math.max(20,Math.min(32,Math.round(rowH*0.34))),r=Math.min(30,rowH*0.31);
+rows.forEach((row,i)=>{const y0=top+hdrH+i*rowH,cy=y0+rowH/2;
+if(i%2===1){x.fillStyle=zb;x.fillRect(M,y0,TW,rowH)}
+x.strokeStyle=ln;x.lineWidth=2;x.beginPath();x.moveTo(M,y0+rowH);x.lineTo(M+TW,y0+rowH);x.stroke();
 x.textBaseline="middle";x.textAlign="center";
-const medal=i===0?"#e5b94f":i===1?"#b8c4d4":i===2?"#c98b5b":"#dce4f0";
-x.fillStyle=medal;x.beginPath();x.arc(M+rankW/2,cy,Math.min(25,rowH*.32),0,Math.PI*2);x.fill();
-x.fillStyle="#10224d";x.font=`900 ${Math.max(22,Math.min(30,Math.round(rowH*.34))}px ${FONT}`;x.fillText(String(i+1),M+rankW/2,cy);
-let tx=M+rankW+18;const rad=Math.min(29,rowH*.31);
-if(lg){crest(x,tx+rad,cy,rad,row.name,imgs[i]);tx+=2*rad+14}
-x.fillStyle="#14294d";x.font=`800 ${Math.max(21,Math.min(31,Math.round(rowH*.34))}px ${FONT}`;x.textAlign="left";x.fillText(ab?abbr(row.name):row.name,tx,cy,M+rankW+teamW-tx-10);
-let nx=M+rankW+teamW;HEAD.forEach((h,j)=>{const w=j===0?ptsW:numW;x.textAlign="center";if(j===0){x.fillStyle="#102b59";round(nx+7,cy-25,w-14,50,15);x.fill();x.fillStyle="#f5d889";x.font=`900 25px ${FONT}`}else{x.fillStyle="#263b5d";x.font=`700 22px ${FONT}`}x.fillText(String(val(row,h)),nx+w/2,cy);nx+=w});
-});
-const fy=top+headH+n*rowH+18;
-x.fillStyle="rgba(255,255,255,.08)";round(M,fy,TW,footH-12,20);x.fill();
-x.fillStyle="#d9ad45";x.fillRect(M+24,fy+24,5,footH-60);
-x.fillStyle="#ffffff";x.textAlign="left";x.textBaseline="middle";x.font=`900 25px ${FONT}`;x.fillText("LASHA ELITE",M+46,fy+40);
-x.fillStyle="#c7d2e5";x.font=`600 19px ${FONT}`;x.fillText("EFOOTBALL LEAGUE  •  OFFICIAL TABLE",M+46,fy+72);
-x.fillStyle="#e9c66d";x.textAlign="right";x.font=`800 18px ${FONT}`;x.fillText("POWERED BY LASHA ELITE",M+TW-24,fy+58);
-};
+if(i===0){x.fillStyle="#f2c14e";x.beginPath();x.arc(M+rankW/2,cy,Math.min(24,rowH*0.34),0,Math.PI*2);x.fill();x.fillStyle="#10224d"}else x.fillStyle=fg;
+x.font=`800 ${fs}px ${FONT}`;x.fillText(String(i+1),M+rankW/2,cy);
+let tx=M+rankW+14;if(lg){crest(x,tx+r,cy,r,row.name,imgs[i]);tx+=2*r+14}
+x.fillStyle=fg;x.font=`600 ${fs}px ${FONT}`;x.textAlign="left";x.textBaseline="middle";x.fillText(ab?abbr(row.name):row.name,tx,cy,M+rankW+teamW-tx-8);
+let nx=M+rankW+teamW;HEAD.forEach((h,j)=>{const w=j===0?ptsW:numW;x.textAlign="center";x.font=j===0?`800 ${fs+2}px ${FONT}`:`500 ${fs}px ${FONT}`;x.fillStyle=fg;x.fillText(String(val(row,h)),nx+w/2,cy);nx+=w});
+x.textBaseline="alphabetic"})};
 useEffect(()=>{if(step!=="image")return;let off=false;const c=cv.current;if(c)void draw(c,()=>off);return()=>{off=true}},[step,wk,showT,tt,showS,st,bg,cov,ab,lg,rows]);
 const blob=()=>new Promise<Blob|null>(res=>{const c=cv.current;if(!c)return res(null);try{c.toBlob(b=>res(b),"image/png")}catch{res(null)}});
 const doOpen=async()=>{const w=window.open("","_blank");const b=await blob();if(!b){w?.close();return onMsg(t.err)}if(w)w.location.href=URL.createObjectURL(b);else save(b,fn);setSd(false)};

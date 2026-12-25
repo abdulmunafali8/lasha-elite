@@ -166,10 +166,10 @@ if(ty==="3"&&i%2===0){x.fillStyle=light?"rgba(0,0,0,.05)":"rgba(255,255,255,.1)"
 crest(x,x1,cyy,r2,String(m.homeName||t.tbd),imgs[i][0]);crest(x,x2,cyy,r2,String(m.awayName||t.tbd),imgs[i][1]);
 x.fillStyle=fg;x.font=`500 ${fs2}px ${FONT}`;x.textBaseline="middle";
 const hn=String(m.homeName||t.tbd),an=String(m.awayName||t.tbd);x.textAlign="right";x.fillText(ab?abbr(hn):hn,x1-gap,cyy,mw);x.textAlign="left";x.fillText(ab?abbr(an):an,x2+gap,cyy,mw);
-const dn=m.status==="done";x.fillStyle=dn?fg:gr;x.font=dn?`800 50px ${FONT}`:`400 26px ${FONT}`;x.textAlign="center";x.fillText(score(m),CW/2,cyy);x.textBaseline="alphabetic";return}
+const dn=m.status==="done";x.fillStyle=dn?fg:gr;x.font=dn?`800 50px ${FONT}`:`400 26px ${FONT}`;x.textAlign="center";x.fillText(score(m),CW/2,cyy);if(dn){x.fillStyle="#e3131b";x.font=`800 18px ${FONT}`;x.fillText("CLOSED",CW/2,cyy+Math.min(36,rowH*0.28))}x.textBaseline="alphabetic";return}
 const sides:[number,string,HTMLImageElement|null][]=[[cx1,String(m.homeName||t.tbd),imgs[i][0]],[cx2,String(m.awayName||t.tbd),imgs[i][1]]];
 sides.forEach(([cx,nm,im])=>{crest(x,cx,cy,r,nm,im);x.fillStyle=fg;x.font=`500 ${fs}px ${FONT}`;x.textAlign="center";x.textBaseline="alphabetic";x.fillText(ab?abbr(nm):nm,cx,y0+rowH*0.82,CW*0.3)});
-const done=m.status==="done";x.fillStyle=done?fg:gr;x.font=done?`800 52px ${FONT}`:`400 26px ${FONT}`;x.textAlign="center";x.textBaseline="middle";x.fillText(score(m),CW/2,y0+rowH*0.52);x.textBaseline="alphabetic"})};
+const done=m.status==="done";x.fillStyle=done?fg:gr;x.font=done?`800 52px ${FONT}`:`400 26px ${FONT}`;x.textAlign="center";x.textBaseline="middle";x.fillText(score(m),CW/2,y0+rowH*0.52);if(done){x.fillStyle="#e3131b";x.font=`800 20px ${FONT}`;x.fillText("CLOSED",CW/2,y0+rowH*0.76)}x.textBaseline="alphabetic"})};
 useEffect(()=>{if(step!=="image")return;let off=false;const c=cv.current;if(c)void draw(c,()=>off);return()=>{off=true}},[step,wk,ty,showT,tt,showR,rt,bg,cov,ab,scope,matches,kind,players,gid]);
 const blob=()=>new Promise<Blob|null>(res=>{const c=cv.current;if(!c)return res(null);try{c.toBlob(b=>res(b),"image/png")}catch{res(null)}});
 const doOpen=async()=>{const w=window.open("","_blank");const b=await blob();if(!b){w?.close();return onMsg(t.err)}if(w)w.location.href=URL.createObjectURL(b);else save(b,`${name}-${label}.png`);setSd(false)};

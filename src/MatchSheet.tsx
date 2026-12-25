@@ -32,7 +32,7 @@ const minNow=():number|null=>(cl.run||cl.base>0)?Math.floor(ms/60000)+1:null;
 const patch=(p:Record<string,unknown>)=>updateDoc(doc(db,base,"matches",m.id),p).catch(()=>onErr(t.err));
 const squadOf=(s:Side)=>(players.find(p=>p.id===(s==="home"?m.homeId:m.awayId)) as (Player&{squad?:Squad})|undefined)?.squad;
 const lines=(s:Side)=>merge(squadOf(s),s==="home"?x.homeLines:x.awayLines);
-const canEdit=owner&&!done;
+const canEdit=owner;
 
 const setStatus=async(v:string)=>{if(!owner||v===status)return;setMsg("");
  if(v==="live"){patch({status:"live",homeScore:sc("home"),awayScore:sc("away")});return}

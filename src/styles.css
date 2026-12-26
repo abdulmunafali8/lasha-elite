@@ -509,12 +509,58 @@ section:has(>.hero:first-child){margin-top:0}
 
 .orgmore { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 16px; border: 1.5px solid #e2e8f0; background: #fff; color: #10224d; border-radius: 22px; padding: 16px; font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
 
-/* ===== Copa Fácil-style standings: full page height + horizontal table scroll ===== */
-.tw {
+/* ===== Copa Fácil reference: full dark leaderboard section ===== */
+.standings {
+  margin: 22px -16px 0;
+  padding: 0 0 24px;
+  min-height: 100vh;
+  background: #061a28;
+  color: #f1f5fb;
+}
+.standings > .pad {
+  padding: 20px 24px 16px;
+  background: #061a28;
+}
+.standings .eyebrow {
+  color: #e8eef9;
+  font-size: .88rem;
+  font-weight: 850;
+  letter-spacing: 2px;
+  margin: 0 0 12px;
+}
+.standings .sel {
+  min-height: 44px;
+  color: #f4f7fb;
+  background: #061a28;
+  border: 1px solid #31415d;
+}
+.standings .sel option {
+  color: #f4f7fb;
+  background: #111c38;
+}
+.standings .pills {
+  margin-top: 12px;
+}
+.standings .pill {
+  color: #e8eef9;
+  background: #142541;
+  border-color: #31415d;
+}
+.standings .pill.on {
+  color: #14213d;
+  background: #f4f7fb;
+  border-color: #f4f7fb;
+}
+.standings .halfpill {
+  background: #142e63;
+  color: #fff;
+}
+.standings .tw {
   display: block;
-  width: calc(100% - 32px);
-  max-width: calc(100% - 32px);
-  margin: 0 16px 24px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 24px;
   max-height: none;
   overflow-x: auto;
   overflow-y: visible;
@@ -527,9 +573,9 @@ section:has(>.hero:first-child){margin-top:0}
   background: #111c38;
   color: #f1f5fb;
 }
-.tw table {
+.standings .tw table {
   width: max-content;
-  min-width: 100%;
+  min-width: 850px;
   table-layout: auto;
   border-collapse: separate;
   border-spacing: 0;
@@ -537,26 +583,26 @@ section:has(>.hero:first-child){margin-top:0}
   color: #f1f5fb;
   font-size: 1rem;
 }
-.tw thead th {
+.standings .tw thead th {
   position: sticky;
   top: 0;
   z-index: 4;
   background: #111c38;
   color: #e8eef9;
   font-size: .9rem;
-  font-weight: 800;
+  font-weight: 850;
   letter-spacing: .02em;
   text-align: center;
   padding: 17px 15px;
   border-bottom: 2px solid #263653;
 }
-.tw th,
-.tw td {
+.standings .tw th,
+.standings .tw td {
   white-space: nowrap;
 }
-.tw tbody td {
-  height: 58px;
-  padding: 13px 16px;
+.standings .tw tbody td {
+  height: 68px;
+  padding: 13px 17px;
   color: #f1f5fb;
   text-align: center;
   font-size: 1.02rem;
@@ -564,13 +610,13 @@ section:has(>.hero:first-child){margin-top:0}
   border-bottom: 1px solid #26334d;
   background: #111c38;
 }
-.tw tbody td b {
+.standings .tw tbody td b {
   color: #fff;
   font-size: 1.12rem;
   font-weight: 850;
 }
-.tw th:first-child,
-.tw td:first-child {
+.standings .tw th:first-child,
+.standings .tw td:first-child {
   position: sticky;
   left: 0;
   z-index: 3;
@@ -582,40 +628,40 @@ section:has(>.hero:first-child){margin-top:0}
   background: #111c38;
   color: #b9c6dc;
 }
-.tw thead th:first-child {
+.standings .tw thead th:first-child {
   z-index: 6;
   background: #111c38;
 }
-.tw th:nth-child(2),
-.tw td:nth-child(2) {
+.standings .tw th:nth-child(2),
+.standings .tw td:nth-child(2) {
   position: sticky;
   left: 42px;
   z-index: 2;
-  min-width: 220px;
+  min-width: 270px;
   text-align: left;
   background: #111c38;
 }
-.tw thead th:nth-child(2) {
+.standings .tw thead th:nth-child(2) {
   z-index: 5;
   background: #111c38;
 }
-.tw td.l {
+.standings .tw td.l {
   display: table-cell;
   vertical-align: middle;
   font-weight: 750;
   color: #f8fafc;
 }
-.tw td.l .cr {
+.standings .tw td.l .cr {
   display: inline-grid;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   margin-right: 10px;
   vertical-align: middle;
   background: transparent;
 }
-.tw td.l .tlink {
+.standings .tw td.l .tlink {
   display: inline-block;
-  max-width: 190px;
+  max-width: 215px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -631,31 +677,48 @@ section:has(>.hero:first-child){margin-top:0}
   vertical-align: middle;
   cursor: pointer;
 }
-.tw tbody tr:nth-child(even) td {
+.standings .tw tbody tr:nth-child(even) td {
   background: #14213d;
 }
-.tw tbody tr:nth-child(even) td:first-child,
-.tw tbody tr:nth-child(even) td:nth-child(2) {
+.standings .tw tbody tr:nth-child(even) td:first-child,
+.standings .tw tbody tr:nth-child(even) td:nth-child(2) {
   background: #14213d;
 }
-.tw tbody tr.win td {
-  background: #183c36;
-}
-.tw tbody tr.win td:first-child,
-.tw tbody tr.win td:nth-child(2) {
+.standings .tw tbody tr.win td,
+.standings .tw tbody tr.win td:first-child,
+.standings .tw tbody tr.win td:nth-child(2) {
   background: #183c36;
 }
 @media (max-width: 600px) {
-  .tw {
-    width: calc(100% - 32px);
+  .standings {
+    margin-left: -16px;
+    margin-right: -16px;
+  }
+  .standings > .pad {
+    padding: 18px 24px 14px;
+  }
+  .standings .tw {
     max-height: none;
     overflow-x: auto;
     overflow-y: visible;
+    padding-left: 24px;
+    padding-right: 24px;
   }
-  .tw table { min-width: 760px; }
-  .tw thead th { padding: 15px 13px; }
-  .tw tbody td { padding: 12px 13px; height: 60px; }
-  .tw th:nth-child(2),
-  .tw td:nth-child(2) { min-width: 225px; }
-  .tw td.l .tlink { max-width: 190px; }
+  .standings .tw table {
+    min-width: 850px;
+  }
+  .standings .tw thead th {
+    padding: 15px 14px;
+  }
+  .standings .tw tbody td {
+    padding: 12px 14px;
+    height: 68px;
+  }
+  .standings .tw th:nth-child(2),
+  .standings .tw td:nth-child(2) {
+    min-width: 270px;
+  }
+  .standings .tw td.l .tlink {
+    max-width: 215px;
+  }
 }

@@ -509,28 +509,65 @@ section:has(>.hero:first-child){margin-top:0}
 
 .orgmore { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 16px; border: 1.5px solid #e2e8f0; background: #fff; color: #10224d; border-radius: 22px; padding: 16px; font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
 
-/* ===== Copa Fácil-style standings table scroll ===== */
+/* ===== Copa Fácil-style standings: full page height + horizontal table scroll ===== */
 .tw {
   display: block;
-  width: 100%;
-  max-width: 100%;
-  max-height: min(62vh, 560px);
-  overflow: auto;
+  width: calc(100% - 32px);
+  max-width: calc(100% - 32px);
+  margin: 0 16px 24px;
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: visible;
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
   scrollbar-width: thin;
-  scrollbar-color: #9aa8c2 #eef2f8;
-  border-radius: 16px;
+  scrollbar-color: #526486 #111c38;
+  border-radius: 0;
   touch-action: pan-x pan-y;
+  background: #111c38;
+  color: #f1f5fb;
 }
 .tw table {
   width: max-content;
   min-width: 100%;
   table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #111c38;
+  color: #f1f5fb;
+  font-size: 1rem;
+}
+.tw thead th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #111c38;
+  color: #e8eef9;
+  font-size: .9rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+  text-align: center;
+  padding: 17px 15px;
+  border-bottom: 2px solid #263653;
 }
 .tw th,
 .tw td {
   white-space: nowrap;
+}
+.tw tbody td {
+  height: 58px;
+  padding: 13px 16px;
+  color: #f1f5fb;
+  text-align: center;
+  font-size: 1.02rem;
+  font-weight: 500;
+  border-bottom: 1px solid #26334d;
+  background: #111c38;
+}
+.tw tbody td b {
+  color: #fff;
+  font-size: 1.12rem;
+  font-weight: 850;
 }
 .tw th:first-child,
 .tw td:first-child {
@@ -538,35 +575,87 @@ section:has(>.hero:first-child){margin-top:0}
   left: 0;
   z-index: 3;
   min-width: 42px;
-  background: #fff;
+  width: 42px;
+  text-align: left;
+  padding-left: 8px;
+  padding-right: 8px;
+  background: #111c38;
+  color: #b9c6dc;
 }
 .tw thead th:first-child {
-  z-index: 5;
-  background: var(--navy);
+  z-index: 6;
+  background: #111c38;
 }
 .tw th:nth-child(2),
 .tw td:nth-child(2) {
   position: sticky;
   left: 42px;
   z-index: 2;
-  min-width: 150px;
+  min-width: 220px;
   text-align: left;
-  background: #fff;
+  background: #111c38;
 }
 .tw thead th:nth-child(2) {
-  z-index: 4;
-  background: var(--navy);
+  z-index: 5;
+  background: #111c38;
+}
+.tw td.l {
+  display: table-cell;
+  vertical-align: middle;
+  font-weight: 750;
+  color: #f8fafc;
+}
+.tw td.l .cr {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: transparent;
+}
+.tw td.l .tlink {
+  display: inline-block;
+  max-width: 190px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f8fafc;
+  font: inherit;
+  font-size: 1.02rem;
+  font-weight: 750;
+  line-height: 1.25;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.tw tbody tr:nth-child(even) td {
+  background: #14213d;
 }
 .tw tbody tr:nth-child(even) td:first-child,
 .tw tbody tr:nth-child(even) td:nth-child(2) {
-  background: #f8f9fd;
+  background: #14213d;
+}
+.tw tbody tr.win td {
+  background: #183c36;
 }
 .tw tbody tr.win td:first-child,
 .tw tbody tr.win td:nth-child(2) {
-  background: #e6f7ec;
+  background: #183c36;
 }
 @media (max-width: 600px) {
-  .tw table { min-width: 650px; }
-  .tw th, .tw td { padding: 11px 9px; }
-  .tw th:nth-child(2), .tw td:nth-child(2) { min-width: 142px; }
+  .tw {
+    width: calc(100% - 32px);
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+  .tw table { min-width: 760px; }
+  .tw thead th { padding: 15px 13px; }
+  .tw tbody td { padding: 12px 13px; height: 60px; }
+  .tw th:nth-child(2),
+  .tw td:nth-child(2) { min-width: 225px; }
+  .tw td.l .tlink { max-width: 190px; }
 }

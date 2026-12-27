@@ -1,4 +1,4 @@
-// Salon sabbin abubuwa: takardar wasa, Media, LIVE, wuri/lokaci, Home (wuri)
+// Salon sabbin abubuwa: takardar wasa, Media, LIVE, wuri/lokaci, Home (wuri) + Standings table fix
 // Ana saka shi kai tsaye ta JavaScript, don haka ba sai an canza styles.css ba.
 const css=`
 .chip.live{background:#e6f6ec;color:#12803a}
@@ -183,6 +183,238 @@ span.ms-ddb{width:min(178px,46vw);justify-content:center;cursor:default}
 .md-new{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0;display:grid;gap:10px}
 .md-new textarea,.md-new input[type=text]{border:1.5px solid #cfd6e6;border-radius:12px;padding:12px;font:inherit;width:100%;box-sizing:border-box}
 .md-new .r{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.md-new img{max-width:100%;border-radius:12px}
+
+/* =========================================================
+   STANDINGS TABLE — Copa Facil style, theme-aware (dark/light)
+   ========================================================= */
+.standings{
+  width:100% !important;
+  max-width:100% !important;
+  margin:0 !important;
+  padding:0 !important;
+  background:transparent !important;
+  color:var(--ink, inherit) !important;
+  box-sizing:border-box !important;
+  overflow:hidden !important;
+}
+.standings *{box-sizing:border-box !important}
+.standings .pad{
+  padding:12px 14px 8px !important;
+  position:relative !important;
+}
+.standings .pad.rel{
+  padding:12px 14px 8px !important;
+  position:relative !important;
+}
+.standings .halfpill{
+  top:4px !important;
+  right:50% !important;
+  transform:translateX(50%) !important;
+  z-index:6 !important;
+}
+.standings .eyebrow{
+  color:var(--mu, inherit) !important;
+  font-size:.76rem !important;
+  font-weight:800 !important;
+  letter-spacing:.08em !important;
+  text-transform:uppercase !important;
+  margin:0 0 4px !important;
+}
+.standings .sel{
+  width:100% !important;
+  background:transparent !important;
+  border:0 !important;
+  color:var(--ink, inherit) !important;
+  font-size:1.25rem !important;
+  font-weight:800 !important;
+  padding:2px 0 !important;
+  margin:0 !important;
+  outline:0 !important;
+}
+.standings .sel option{color:#000 !important}
+
+/* Wrapper: babu negative margin, babu white strip */
+.standings .tw{
+  width:100% !important;
+  max-width:100% !important;
+  margin:0 !important;
+  padding:0 6px !important;
+  overflow-x:hidden !important;
+  overflow-y:visible !important;
+  background:transparent !important;
+  border:0 !important;
+}
+
+/* Table: fixed layout, duk columns 10 suna dacewa da waya */
+.standings table{
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  margin:0 !important;
+  table-layout:fixed !important;
+  border-collapse:collapse !important;
+  border-spacing:0 !important;
+  background:transparent !important;
+  color:var(--ink, inherit) !important;
+  font-size:11.5px !important;
+}
+
+/* Column widths (jimlar fixed ~185px, sauran ~170px ga Teams) */
+.standings col.c-num{width:20px !important}
+.standings col.c-team{width:auto !important}
+.standings col.c-pts{width:26px !important}
+.standings col.c-mp{width:22px !important}
+.standings col.c-wdl{width:17px !important}
+.standings col.c-g{width:20px !important}
+.standings col.c-gd{width:22px !important}
+
+/* Kashe zebra / white background na kowane tr */
+.standings tbody tr,
+.standings tbody tr:nth-child(odd),
+.standings tbody tr:nth-child(even){
+  background:transparent !important;
+  background-color:transparent !important;
+}
+
+/* Cells: theme-aware, babu sticky, babu box-shadow */
+.standings tbody td,
+.standings tbody tr:nth-child(odd) td,
+.standings tbody tr:nth-child(even) td{
+  background:transparent !important;
+  background-color:transparent !important;
+  color:var(--ink, inherit) !important;
+  position:static !important;
+  left:auto !important;
+  right:auto !important;
+  top:auto !important;
+  box-shadow:none !important;
+  transform:none !important;
+  padding:10px 1px !important;
+  text-align:center !important;
+  border:0 !important;
+  border-bottom:1px solid var(--line, rgba(128,128,128,.18)) !important;
+  font-size:11.5px !important;
+  font-variant-numeric:tabular-nums !important;
+  white-space:nowrap !important;
+  overflow:hidden !important;
+  vertical-align:middle !important;
+}
+.standings tbody td:first-child{
+  color:var(--mu, inherit) !important;
+  opacity:.85 !important;
+  font-weight:700 !important;
+  padding-left:2px !important;
+}
+
+/* Header */
+.standings thead th,
+.standings thead tr th{
+  background:transparent !important;
+  color:var(--mu, inherit) !important;
+  opacity:.9 !important;
+  position:static !important;
+  left:auto !important;
+  top:auto !important;
+  box-shadow:none !important;
+  border:0 !important;
+  border-bottom:1px solid var(--line, rgba(128,128,128,.28)) !important;
+  padding:9px 1px !important;
+  font-size:10px !important;
+  font-weight:800 !important;
+  text-align:center !important;
+  text-transform:uppercase !important;
+  letter-spacing:.03em !important;
+  white-space:nowrap !important;
+  overflow:hidden !important;
+}
+.standings thead th.l,
+.standings tbody td.l{
+  text-align:left !important;
+  padding-left:4px !important;
+  padding-right:2px !important;
+}
+
+/* Team cell: crest + name a layi daya */
+.standings .tcell{
+  display:flex !important;
+  align-items:center !important;
+  gap:5px !important;
+  min-width:0 !important;
+  width:100% !important;
+}
+.standings .cr{
+  width:21px !important;
+  height:21px !important;
+  min-width:21px !important;
+  max-width:21px !important;
+  flex:0 0 21px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  border-radius:50% !important;
+}
+.standings .cr img{
+  width:21px !important;
+  height:21px !important;
+  object-fit:contain !important;
+  border-radius:50% !important;
+  display:block !important;
+}
+.standings .cr .ph{
+  width:21px !important;
+  height:21px !important;
+  border-radius:50% !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  font-size:8px !important;
+  font-weight:800 !important;
+  line-height:1 !important;
+  background:rgba(148,163,184,.28) !important;
+  color:var(--ink, #fff) !important;
+  opacity:1 !important;
+}
+.standings .tlink{
+  display:block !important;
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  background:none !important;
+  border:0 !important;
+  padding:0 !important;
+  margin:0 !important;
+  font:inherit !important;
+  font-size:12px !important;
+  font-weight:800 !important;
+  color:var(--ink, inherit) !important;
+  cursor:pointer !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  white-space:nowrap !important;
+  text-align:left !important;
+}
+
+/* PTS bold */
+.standings tbody td:nth-child(3) b{
+  font-weight:900 !important;
+  color:var(--ink, inherit) !important;
+  background:transparent !important;
+}
+
+/* Champion row: uniform green, babu daban a PTS */
+.standings tbody tr.win td,
+.standings tbody tr.win:nth-child(odd) td,
+.standings tbody tr.win:nth-child(even) td{
+  background:rgba(34,197,94,.18) !important;
+  background-color:rgba(34,197,94,.18) !important;
+  color:var(--ink, inherit) !important;
+  font-weight:800 !important;
+}
+.standings tbody tr.win td:first-child{
+  box-shadow:inset 3px 0 0 #22c55e !important;
+}
 `;
 if(typeof document!=="undefined"&&!document.getElementById("lasha-extra-css")){
   const s=document.createElement("style");s.id="lasha-extra-css";s.textContent=css;document.head.appendChild(s);

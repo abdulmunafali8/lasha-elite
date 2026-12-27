@@ -241,8 +241,6 @@ export default function CompetitionPage({id}:{id:string}){
   const tabs:Tab[]=isCats?["home","cats","videos"]:["home","games","table","ranking","videos"];
   const label:Record<Tab,string>={cats:t.cats,home:t.home,games:t.games,table:t.table,ranking:t.ranking,videos:t.mediaT};
 
-  const themeColor=c.color||"var(--app-primary, #0a1f44)";
-
   return(
     <div className="app">
       <header className="ch" style={c.color?{background:c.color}:undefined}>
@@ -504,25 +502,157 @@ export default function CompetitionPage({id}:{id:string}){
       )}
 
       {tab==="table"&&(
-        <section className="standings" style={{["--c" as string]:themeColor}}>
+        <section className="standings standings-clean">
           <style>{`
-            .standings{--c:#0a1f44;background:#fff}
-            .standings .pad.rel{padding-top:14px}
-            .standings .halfpill{top:8px;right:14px;z-index:6}
-            .standings .tw{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:1px solid #e6e9ef;border-bottom:1px solid #e6e9ef}
-            .standings table{width:100%;min-width:620px;border-collapse:separate;border-spacing:0;font-size:14px}
-            .standings thead th{background:#fff;color:var(--c);font-size:12px;font-weight:700;letter-spacing:.3px;padding:12px 6px;text-align:center;border-bottom:1px solid #e6e9ef;white-space:nowrap}
-            .standings thead th.l{text-align:left;padding-left:8px}
-            .standings tbody td{padding:12px 6px;text-align:center;border-bottom:1px solid #f0f2f5;color:#111827;white-space:nowrap}
-            .standings tbody td:nth-child(1){color:#6b7280;font-weight:600;width:34px}
-            .standings th:nth-child(1),.standings td:nth-child(1){position:sticky;left:0;background:#fff;z-index:3}
-            .standings th:nth-child(2),.standings td:nth-child(2){position:sticky;left:34px;background:#fff;z-index:3;text-align:left;min-width:160px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:2px 0 6px rgba(10,31,68,.06)}
-            .standings .cr{display:inline-flex;width:24px;height:24px;margin-right:8px;vertical-align:middle;align-items:center;justify-content:center}
-            .standings .cr img,.standings .cr .ph{width:100%;height:100%;object-fit:contain;border-radius:50%}
-            .standings .tlink{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#111827;cursor:pointer}
-            .standings tbody td:nth-child(3) b{color:var(--c);font-weight:800}
-            .standings tr.win td{background:color-mix(in srgb,var(--c) 6%,#fff)}
-            .standings tr.win td:nth-child(1),.standings tr.win td:nth-child(2){background:color-mix(in srgb,var(--c) 6%,#fff)}
+            .standings-clean{
+              background: transparent !important;
+              color: inherit !important;
+              width: 100% !important;
+              box-sizing: border-box !important;
+            }
+            .standings-clean *{box-sizing: border-box !important}
+            .standings-clean .pad.rel{padding-top: 14px !important}
+            .standings-clean .halfpill{top: 6px !important;right: 12px !important;z-index: 6 !important}
+            .standings-clean .tw{
+              width: 100% !important;
+              max-width: 100% !important;
+              overflow-x: hidden !important;
+              padding: 0 4px !important;
+            }
+            .standings-clean table{
+              width: 100% !important;
+              min-width: 0 !important;
+              max-width: 100% !important;
+              table-layout: fixed !important;
+              border-collapse: collapse !important;
+              background: transparent !important;
+              color: inherit !important;
+              font-size: 11.5px !important;
+            }
+            .standings-clean col.c-num{width: 20px !important}
+            .standings-clean col.c-team{width: auto !important}
+            .standings-clean col.c-pts{width: 27px !important}
+            .standings-clean col.c-mp{width: 22px !important}
+            .standings-clean col.c-wdl{width: 17px !important}
+            .standings-clean col.c-g{width: 21px !important}
+            .standings-clean col.c-gd{width: 23px !important}
+
+            .standings-clean thead th{
+              background: transparent !important;
+              color: inherit !important;
+              opacity: .78 !important;
+              font-size: 10px !important;
+              font-weight: 700 !important;
+              padding: 9px 1px !important;
+              text-align: center !important;
+              border: 0 !important;
+              border-bottom: 1px solid rgba(128,128,128,.25) !important;
+              white-space: nowrap !important;
+              overflow: hidden !important;
+            }
+            .standings-clean thead th.l{
+              text-align: left !important;
+              padding-left: 4px !important;
+              font-size: 11px !important;
+            }
+
+            .standings-clean tbody td{
+              padding: 10px 1px !important;
+              text-align: center !important;
+              border: 0 !important;
+              border-bottom: 1px solid rgba(128,128,128,.15) !important;
+              color: inherit !important;
+              background: transparent !important;
+              font-size: 11.5px !important;
+              font-variant-numeric: tabular-nums !important;
+              white-space: nowrap !important;
+              overflow: hidden !important;
+              vertical-align: middle !important;
+            }
+            .standings-clean tbody td:first-child{
+              color: inherit !important;
+              opacity: .7 !important;
+              font-weight: 600 !important;
+            }
+            .standings-clean tbody td.l{
+              text-align: left !important;
+              padding-left: 3px !important;
+              padding-right: 2px !important;
+              overflow: hidden !important;
+            }
+
+            .standings-clean .tcell{
+              display: flex !important;
+              align-items: center !important;
+              gap: 5px !important;
+              min-width: 0 !important;
+              width: 100% !important;
+            }
+            .standings-clean .cr{
+              width: 20px !important;
+              height: 20px !important;
+              min-width: 20px !important;
+              max-width: 20px !important;
+              flex: 0 0 20px !important;
+              display: inline-flex !important;
+              align-items: center !important;
+              justify-content: center !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              overflow: hidden !important;
+            }
+            .standings-clean .cr img{
+              width: 20px !important;
+              height: 20px !important;
+              object-fit: contain !important;
+              border-radius: 50% !important;
+              display: block !important;
+            }
+            .standings-clean .cr .ph{
+              width: 20px !important;
+              height: 20px !important;
+              border-radius: 50% !important;
+              display: inline-flex !important;
+              align-items: center !important;
+              justify-content: center !important;
+              font-size: 7.5px !important;
+              font-weight: 800 !important;
+              line-height: 1 !important;
+              background: color-mix(in srgb, currentColor 20%, transparent) !important;
+              color: inherit !important;
+              opacity: .95 !important;
+            }
+            .standings-clean .tlink{
+              display: block !important;
+              flex: 1 1 auto !important;
+              min-width: 0 !important;
+              background: none !important;
+              border: 0 !important;
+              padding: 0 !important;
+              margin: 0 !important;
+              font: inherit !important;
+              font-size: 12px !important;
+              font-weight: 700 !important;
+              color: inherit !important;
+              cursor: pointer !important;
+              overflow: hidden !important;
+              text-overflow: ellipsis !important;
+              white-space: nowrap !important;
+              text-align: left !important;
+            }
+
+            .standings-clean tbody td:nth-child(3) b{
+              font-weight: 800 !important;
+              color: inherit !important;
+            }
+
+            .standings-clean tr.win td{
+              background: rgba(34,197,94,.18) !important;
+              font-weight: 700 !important;
+            }
+            .standings-clean tr.win td:first-child{
+              box-shadow: inset 3px 0 0 #22c55e !important;
+            }
           `}</style>
 
           <div className="pad rel">
@@ -561,6 +691,18 @@ export default function CompetitionPage({id}:{id:string}){
                 {ch?.kind==="league"&&<div className="pad">{champBanner(ch)}</div>}
                 <div className="tw">
                   <table>
+                    <colgroup>
+                      <col className="c-num"/>
+                      <col className="c-team"/>
+                      <col className="c-pts"/>
+                      <col className="c-mp"/>
+                      <col className="c-wdl"/>
+                      <col className="c-wdl"/>
+                      <col className="c-wdl"/>
+                      <col className="c-g"/>
+                      <col className="c-g"/>
+                      <col className="c-gd"/>
+                    </colgroup>
                     <thead>
                       <tr>
                         <th>#</th>
@@ -575,9 +717,12 @@ export default function CompetitionPage({id}:{id:string}){
                           <tr key={r.id} className={isChamp?"win":undefined}>
                             <td>{i+1}</td>
                             <td className="l">
-                              <span className="cr"><Crest url={r.logoUrl} name={r.name}/></span>
-                              <button type="button" className="tlink" onClick={()=>setTeamId(r.id)}>{r.name}</button>
-                              {isChamp?" 🏆":""}
+                              <div className="tcell">
+                                <span className="cr"><Crest url={r.logoUrl} name={r.name}/></span>
+                                <button type="button" className="tlink" onClick={()=>setTeamId(r.id)}>
+                                  {r.name}{isChamp?" 🏆":""}
+                                </button>
+                              </div>
                             </td>
                             <td><b>{r.pts}</b></td>
                             <td>{r.mp}</td>
@@ -834,7 +979,6 @@ async function closeMatch(
 
   try{await b.commit()}catch{return t.err}
 
-  // Activity a waje don kada rules su hana adana sakamako
   addDoc(collection(db,"activity"),{
     type:"result",homePlayer:m.homeName,awayPlayer:m.awayName,
     competitionId:cid,createdAt:serverTimestamp()

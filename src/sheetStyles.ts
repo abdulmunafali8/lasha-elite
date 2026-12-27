@@ -1,5 +1,4 @@
-// Salon sabbin abubuwa: takardar wasa, Media, LIVE, wuri/lokaci, Home (wuri) + Standings table fix
-// Ana saka shi kai tsaye ta JavaScript, don haka ba sai an canza styles.css ba.
+// Salon sabbin abubuwa + Standings table (12:25 Premier League style)
 const css=`
 .chip.live{background:#e6f6ec;color:#12803a}
 .chip.live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#12803a;margin-right:5px;vertical-align:middle}
@@ -185,197 +184,220 @@ span.ms-ddb{width:min(178px,46vw);justify-content:center;cursor:default}
 .md-new .r{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.md-new img{max-width:100%;border-radius:12px}
 
 /* =========================================================
-   STANDINGS TABLE — Copa Facil style, theme-aware (dark/light)
+   STANDINGS TABLE — 12:25 Premier League / Copa Facil style
    ========================================================= */
 .standings{
   width:100% !important;
   max-width:100% !important;
   margin:0 !important;
   padding:0 !important;
-  background:transparent !important;
-  color:var(--ink, inherit) !important;
+  background:#ffffff !important;
+  color:#111827 !important;
   box-sizing:border-box !important;
   overflow:hidden !important;
 }
-.standings *{box-sizing:border-box !important}
-.standings .pad{
-  padding:12px 14px 8px !important;
-  position:relative !important;
-}
+.standings *{ box-sizing:border-box !important; }
+
+.standings .pad,
 .standings .pad.rel{
-  padding:12px 14px 8px !important;
   position:relative !important;
+  background:#ffffff !important;
+  padding:26px 16px 8px !important;
+  margin:0 !important;
 }
+
+/* + half-pill a tsakiyar saman */
 .standings .halfpill{
-  top:4px !important;
-  right:50% !important;
-  transform:translateX(50%) !important;
+  position:absolute !important;
+  top:0 !important;
+  left:50% !important;
+  right:auto !important;
+  transform:translateX(-50%) !important;
+  width:140px !important;
+  height:42px !important;
+  border-radius:0 0 24px 24px !important;
+  background:#4c5c7a !important;
+  color:#ffffff !important;
+  border:0 !important;
+  font-size:24px !important;
+  font-weight:700 !important;
+  line-height:1 !important;
+  display:grid !important;
+  place-items:center !important;
   z-index:6 !important;
+  box-shadow:none !important;
 }
+
+/* LEADERBOARD */
 .standings .eyebrow{
-  color:var(--mu, inherit) !important;
-  font-size:.76rem !important;
+  margin:8px 0 4px !important;
+  color:#0b1f4b !important;
+  font-size:12.5px !important;
   font-weight:800 !important;
   letter-spacing:.08em !important;
   text-transform:uppercase !important;
-  margin:0 0 4px !important;
 }
+
+/* 1st Stage dropdown */
 .standings .sel{
-  width:100% !important;
-  background:transparent !important;
+  width:auto !important;
+  max-width:100% !important;
+  background-color:transparent !important;
   border:0 !important;
-  color:var(--ink, inherit) !important;
-  font-size:1.25rem !important;
+  color:#0b1f4b !important;
+  font-size:22px !important;
   font-weight:800 !important;
-  padding:2px 0 !important;
   margin:0 !important;
   outline:0 !important;
+  appearance:none !important;
+  -webkit-appearance:none !important;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%230b1f4b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") !important;
+  background-repeat:no-repeat !important;
+  background-position:right 4px center !important;
+  padding:2px 26px 6px 0 !important;
 }
-.standings .sel option{color:#000 !important}
+.standings .sel option{ color:#000 !important; font-size:16px !important; }
 
-/* Wrapper: babu negative margin, babu white strip */
+/* Wrapper: horizontal scroll kamar 12:25 */
 .standings .tw{
   width:100% !important;
   max-width:100% !important;
   margin:0 !important;
-  padding:0 6px !important;
-  overflow-x:hidden !important;
-  overflow-y:visible !important;
-  background:transparent !important;
-  border:0 !important;
+  padding:0 !important;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  background:#ffffff !important;
+  border-top:1px solid #e5e7eb !important;
+  -webkit-overflow-scrolling:touch !important;
+  scrollbar-width:none !important;
 }
+.standings .tw::-webkit-scrollbar{ display:none !important; }
 
-/* Table: fixed layout, duk columns 10 suna dacewa da waya */
 .standings table{
   width:100% !important;
-  min-width:0 !important;
-  max-width:100% !important;
-  margin:0 !important;
-  table-layout:fixed !important;
+  min-width:540px !important;
+  table-layout:auto !important;
   border-collapse:collapse !important;
   border-spacing:0 !important;
-  background:transparent !important;
-  color:var(--ink, inherit) !important;
-  font-size:11.5px !important;
+  background:#ffffff !important;
+  color:#111827 !important;
+  font-size:14.5px !important;
 }
 
-/* Column widths (jimlar fixed ~185px, sauran ~170px ga Teams) */
-.standings col.c-num{width:20px !important}
-.standings col.c-team{width:auto !important}
-.standings col.c-pts{width:26px !important}
-.standings col.c-mp{width:22px !important}
-.standings col.c-wdl{width:17px !important}
-.standings col.c-g{width:20px !important}
-.standings col.c-gd{width:22px !important}
-
-/* Kashe zebra / white background na kowane tr */
+/* Kashe duk zebra/launi */
 .standings tbody tr,
 .standings tbody tr:nth-child(odd),
-.standings tbody tr:nth-child(even){
-  background:transparent !important;
-  background-color:transparent !important;
+.standings tbody tr:nth-child(even),
+.standings tbody tr.win{
+  background:#ffffff !important;
+  background-color:#ffffff !important;
 }
 
-/* Cells: theme-aware, babu sticky, babu box-shadow */
+/* Header */
+.standings thead th,
+.standings thead tr th{
+  background:#ffffff !important;
+  color:#1e293b !important;
+  position:static !important;
+  box-shadow:none !important;
+  border:0 !important;
+  border-bottom:1px solid #e5e7eb !important;
+  padding:20px 6px 12px !important;
+  font-size:12.5px !important;
+  font-weight:800 !important;
+  text-align:center !important;
+  text-transform:uppercase !important;
+  letter-spacing:.03em !important;
+  white-space:nowrap !important;
+  opacity:1 !important;
+}
+.standings thead th.l{
+  text-align:left !important;
+  padding-left:20px !important;
+}
+
+/* Body cells */
 .standings tbody td,
 .standings tbody tr:nth-child(odd) td,
-.standings tbody tr:nth-child(even) td{
-  background:transparent !important;
-  background-color:transparent !important;
-  color:var(--ink, inherit) !important;
+.standings tbody tr:nth-child(even) td,
+.standings tbody tr.win td{
+  background:#ffffff !important;
+  background-color:#ffffff !important;
+  color:#111827 !important;
   position:static !important;
   left:auto !important;
   right:auto !important;
   top:auto !important;
   box-shadow:none !important;
   transform:none !important;
-  padding:10px 1px !important;
-  text-align:center !important;
   border:0 !important;
-  border-bottom:1px solid var(--line, rgba(128,128,128,.18)) !important;
-  font-size:11.5px !important;
-  font-variant-numeric:tabular-nums !important;
+  border-bottom:1px solid #eef0f4 !important;
+  padding:15px 6px !important;
+  text-align:center !important;
+  font-size:14.5px !important;
+  font-weight:500 !important;
   white-space:nowrap !important;
-  overflow:hidden !important;
   vertical-align:middle !important;
+  font-variant-numeric:tabular-nums !important;
 }
-.standings tbody td:first-child{
-  color:var(--mu, inherit) !important;
-  opacity:.85 !important;
-  font-weight:700 !important;
-  padding-left:2px !important;
-}
+.standings tbody tr.win td:first-child{ box-shadow:none !important; }
 
-/* Header */
-.standings thead th,
-.standings thead tr th{
-  background:transparent !important;
-  color:var(--mu, inherit) !important;
-  opacity:.9 !important;
-  position:static !important;
-  left:auto !important;
-  top:auto !important;
-  box-shadow:none !important;
-  border:0 !important;
-  border-bottom:1px solid var(--line, rgba(128,128,128,.28)) !important;
-  padding:9px 1px !important;
-  font-size:10px !important;
-  font-weight:800 !important;
-  text-align:center !important;
-  text-transform:uppercase !important;
-  letter-spacing:.03em !important;
-  white-space:nowrap !important;
-  overflow:hidden !important;
-}
-.standings thead th.l,
+/* TEAMS cell */
 .standings tbody td.l{
   text-align:left !important;
-  padding-left:4px !important;
-  padding-right:2px !important;
+  padding-left:14px !important;
+  padding-right:16px !important;
+  min-width:215px !important;
 }
-
-/* Team cell: crest + name a layi daya */
 .standings .tcell{
   display:flex !important;
   align-items:center !important;
-  gap:5px !important;
-  min-width:0 !important;
+  gap:12px !important;
   width:100% !important;
+  min-width:0 !important;
+}
+.standings .trank{
+  width:20px !important;
+  min-width:20px !important;
+  font-size:17px !important;
+  font-weight:600 !important;
+  color:#64748b !important;
+  text-align:left !important;
+  line-height:1 !important;
 }
 .standings .cr{
-  width:21px !important;
-  height:21px !important;
-  min-width:21px !important;
-  max-width:21px !important;
-  flex:0 0 21px !important;
+  width:36px !important;
+  height:36px !important;
+  min-width:36px !important;
+  max-width:36px !important;
+  flex:0 0 36px !important;
   display:inline-flex !important;
   align-items:center !important;
   justify-content:center !important;
   margin:0 !important;
   padding:0 !important;
-  overflow:hidden !important;
   border-radius:50% !important;
+  overflow:hidden !important;
+  background:transparent !important;
 }
 .standings .cr img{
-  width:21px !important;
-  height:21px !important;
+  width:36px !important;
+  height:36px !important;
   object-fit:contain !important;
   border-radius:50% !important;
   display:block !important;
 }
 .standings .cr .ph{
-  width:21px !important;
-  height:21px !important;
+  width:36px !important;
+  height:36px !important;
   border-radius:50% !important;
   display:inline-flex !important;
   align-items:center !important;
   justify-content:center !important;
-  font-size:8px !important;
+  font-size:12px !important;
   font-weight:800 !important;
-  line-height:1 !important;
-  background:rgba(148,163,184,.28) !important;
-  color:var(--ink, #fff) !important;
-  opacity:1 !important;
+  background:#e2e8f0 !important;
+  color:#475569 !important;
 }
 .standings .tlink{
   display:block !important;
@@ -386,9 +408,9 @@ span.ms-ddb{width:min(178px,46vw);justify-content:center;cursor:default}
   padding:0 !important;
   margin:0 !important;
   font:inherit !important;
-  font-size:12px !important;
-  font-weight:800 !important;
-  color:var(--ink, inherit) !important;
+  font-size:16px !important;
+  font-weight:700 !important;
+  color:#111827 !important;
   cursor:pointer !important;
   overflow:hidden !important;
   text-overflow:ellipsis !important;
@@ -396,27 +418,24 @@ span.ms-ddb{width:min(178px,46vw);justify-content:center;cursor:default}
   text-align:left !important;
 }
 
-/* PTS bold */
-.standings tbody td:nth-child(3) b{
-  font-weight:900 !important;
-  color:var(--ink, inherit) !important;
-  background:transparent !important;
+/* PTS bold babba */
+.standings tbody td:nth-child(2) b{
+  font-size:17.5px !important;
+  font-weight:800 !important;
+  color:#111827 !important;
 }
 
-/* Champion row: uniform green, babu daban a PTS */
-.standings tbody tr.win td,
-.standings tbody tr.win:nth-child(odd) td,
-.standings tbody tr.win:nth-child(even) td{
-  background:rgba(34,197,94,.18) !important;
-  background-color:rgba(34,197,94,.18) !important;
-  color:var(--ink, inherit) !important;
-  font-weight:800 !important;
-}
-.standings tbody tr.win td:first-child{
-  box-shadow:inset 3px 0 0 #22c55e !important;
+/* Sarari tsakanin stats columns */
+.standings tbody td:not(.l){
+  min-width:38px !important;
+  padding-left:8px !important;
+  padding-right:8px !important;
 }
 `;
 if(typeof document!=="undefined"&&!document.getElementById("lasha-extra-css")){
-  const s=document.createElement("style");s.id="lasha-extra-css";s.textContent=css;document.head.appendChild(s);
+  const s=document.createElement("style");
+  s.id="lasha-extra-css";
+  s.textContent=css;
+  document.head.appendChild(s);
 }
 export {};

@@ -502,159 +502,7 @@ export default function CompetitionPage({id}:{id:string}){
       )}
 
       {tab==="table"&&(
-        <section className="standings standings-clean">
-          <style>{`
-            .standings-clean{
-              background: transparent !important;
-              color: inherit !important;
-              width: 100% !important;
-              box-sizing: border-box !important;
-            }
-            .standings-clean *{box-sizing: border-box !important}
-            .standings-clean .pad.rel{padding-top: 14px !important}
-            .standings-clean .halfpill{top: 6px !important;right: 12px !important;z-index: 6 !important}
-            .standings-clean .tw{
-              width: 100% !important;
-              max-width: 100% !important;
-              overflow-x: hidden !important;
-              padding: 0 4px !important;
-            }
-            .standings-clean table{
-              width: 100% !important;
-              min-width: 0 !important;
-              max-width: 100% !important;
-              table-layout: fixed !important;
-              border-collapse: collapse !important;
-              background: transparent !important;
-              color: inherit !important;
-              font-size: 11.5px !important;
-            }
-            .standings-clean col.c-num{width: 20px !important}
-            .standings-clean col.c-team{width: auto !important}
-            .standings-clean col.c-pts{width: 27px !important}
-            .standings-clean col.c-mp{width: 22px !important}
-            .standings-clean col.c-wdl{width: 17px !important}
-            .standings-clean col.c-g{width: 21px !important}
-            .standings-clean col.c-gd{width: 23px !important}
-
-            .standings-clean thead th{
-              background: transparent !important;
-              color: inherit !important;
-              opacity: .78 !important;
-              font-size: 10px !important;
-              font-weight: 700 !important;
-              padding: 9px 1px !important;
-              text-align: center !important;
-              border: 0 !important;
-              border-bottom: 1px solid rgba(128,128,128,.25) !important;
-              white-space: nowrap !important;
-              overflow: hidden !important;
-            }
-            .standings-clean thead th.l{
-              text-align: left !important;
-              padding-left: 4px !important;
-              font-size: 11px !important;
-            }
-
-            .standings-clean tbody td{
-              padding: 10px 1px !important;
-              text-align: center !important;
-              border: 0 !important;
-              border-bottom: 1px solid rgba(128,128,128,.15) !important;
-              color: inherit !important;
-              background: transparent !important;
-              font-size: 11.5px !important;
-              font-variant-numeric: tabular-nums !important;
-              white-space: nowrap !important;
-              overflow: hidden !important;
-              vertical-align: middle !important;
-            }
-            .standings-clean tbody td:first-child{
-              color: inherit !important;
-              opacity: .7 !important;
-              font-weight: 600 !important;
-            }
-            .standings-clean tbody td.l{
-              text-align: left !important;
-              padding-left: 3px !important;
-              padding-right: 2px !important;
-              overflow: hidden !important;
-            }
-
-            .standings-clean .tcell{
-              display: flex !important;
-              align-items: center !important;
-              gap: 5px !important;
-              min-width: 0 !important;
-              width: 100% !important;
-            }
-            .standings-clean .cr{
-              width: 20px !important;
-              height: 20px !important;
-              min-width: 20px !important;
-              max-width: 20px !important;
-              flex: 0 0 20px !important;
-              display: inline-flex !important;
-              align-items: center !important;
-              justify-content: center !important;
-              margin: 0 !important;
-              padding: 0 !important;
-              overflow: hidden !important;
-            }
-            .standings-clean .cr img{
-              width: 20px !important;
-              height: 20px !important;
-              object-fit: contain !important;
-              border-radius: 50% !important;
-              display: block !important;
-            }
-            .standings-clean .cr .ph{
-              width: 20px !important;
-              height: 20px !important;
-              border-radius: 50% !important;
-              display: inline-flex !important;
-              align-items: center !important;
-              justify-content: center !important;
-              font-size: 7.5px !important;
-              font-weight: 800 !important;
-              line-height: 1 !important;
-              background: color-mix(in srgb, currentColor 20%, transparent) !important;
-              color: inherit !important;
-              opacity: .95 !important;
-            }
-            .standings-clean .tlink{
-              display: block !important;
-              flex: 1 1 auto !important;
-              min-width: 0 !important;
-              background: none !important;
-              border: 0 !important;
-              padding: 0 !important;
-              margin: 0 !important;
-              font: inherit !important;
-              font-size: 12px !important;
-              font-weight: 700 !important;
-              color: inherit !important;
-              cursor: pointer !important;
-              overflow: hidden !important;
-              text-overflow: ellipsis !important;
-              white-space: nowrap !important;
-              text-align: left !important;
-            }
-
-            .standings-clean tbody td:nth-child(3) b{
-              font-weight: 800 !important;
-              color: inherit !important;
-            }
-
-            .standings-clean tr.win td{
-              background: rgba(34,197,94,.18) !important;
-              font-weight: 700 !important;
-            }
-            .standings-clean tr.win td:first-child{
-              box-shadow: inset 3px 0 0 #22c55e !important;
-            }
-          `}</style>
-
+        <section className="standings">
           <div className="pad rel">
             {owner&&(
               <button className="halfpill" onClick={()=>setTp(!tp)} aria-label={t.menu} aria-expanded={tp}>+</button>
@@ -681,64 +529,44 @@ export default function CompetitionPage({id}:{id:string}){
           </div>
 
           {(()=>{
-            const ch=champOf(stageId);
             const rows=standings(
               players.filter(p=>!gid||p.groupId===gid),
               stageMatches.filter(m=>!gid||m.groupId===gid)
             );
             return(
-              <>
-                {ch?.kind==="league"&&<div className="pad">{champBanner(ch)}</div>}
-                <div className="tw">
-                  <table>
-                    <colgroup>
-                      <col className="c-num"/>
-                      <col className="c-team"/>
-                      <col className="c-pts"/>
-                      <col className="c-mp"/>
-                      <col className="c-wdl"/>
-                      <col className="c-wdl"/>
-                      <col className="c-wdl"/>
-                      <col className="c-g"/>
-                      <col className="c-g"/>
-                      <col className="c-gd"/>
-                    </colgroup>
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th className="l">{t.players}</th>
-                        {["PTS","MP","W","D","L","GF","GA","GD"].map(h=><th key={h}>{h}</th>)}
+              <div className="tw">
+                <table>
+                  <thead>
+                    <tr>
+                      <th className="l">{t.players}</th>
+                      {["PTS","MP","W","D","L","GF","GA","GD"].map(h=><th key={h}>{h}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((r,i)=>(
+                      <tr key={r.id}>
+                        <td className="l">
+                          <div className="tcell">
+                            <span className="trank">{i+1}</span>
+                            <span className="cr"><Crest url={r.logoUrl} name={r.name}/></span>
+                            <button type="button" className="tlink" onClick={()=>setTeamId(r.id)}>
+                              {r.name}
+                            </button>
+                          </div>
+                        </td>
+                        <td><b>{r.pts}</b></td>
+                        <td>{r.mp}</td>
+                        <td>{r.w}</td>
+                        <td>{r.d}</td>
+                        <td>{r.l}</td>
+                        <td>{r.gf}</td>
+                        <td>{r.ga}</td>
+                        <td>{r.gd}</td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((r,i)=>{
-                        const isChamp=ch?.kind==="league"&&ch?.id===r.id;
-                        return(
-                          <tr key={r.id} className={isChamp?"win":undefined}>
-                            <td>{i+1}</td>
-                            <td className="l">
-                              <div className="tcell">
-                                <span className="cr"><Crest url={r.logoUrl} name={r.name}/></span>
-                                <button type="button" className="tlink" onClick={()=>setTeamId(r.id)}>
-                                  {r.name}{isChamp?" 🏆":""}
-                                </button>
-                              </div>
-                            </td>
-                            <td><b>{r.pts}</b></td>
-                            <td>{r.mp}</td>
-                            <td>{r.w}</td>
-                            <td>{r.d}</td>
-                            <td>{r.l}</td>
-                            <td>{r.gf}</td>
-                            <td>{r.ga}</td>
-                            <td>{r.gd}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             );
           })()}
           {owner&&user&&<Players cid={id} uid={user.uid} t={t}/>}

@@ -536,6 +536,17 @@ export default function CompetitionPage({id}:{id:string}){
             return(
               <div className="tw">
                 <table>
+                  <colgroup>
+                    <col className="c-team"/>
+                    <col className="c-pts"/>
+                    <col className="c-mp"/>
+                    <col className="c-wdl"/>
+                    <col className="c-wdl"/>
+                    <col className="c-wdl"/>
+                    <col className="c-g"/>
+                    <col className="c-g"/>
+                    <col className="c-gd"/>
+                  </colgroup>
                   <thead>
                     <tr>
                       <th className="l">{t.players}</th>

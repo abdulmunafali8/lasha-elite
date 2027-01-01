@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from "react";
+import {useBack} from "./useBack";
 import {Stage,Round,Match,Player} from "./types";import {standings} from "./standings";
 type Props={name:string;stages:Stage[];rounds:Round[];matches:Match[];stageId:string;roundId:string;color?:string;coverUrl?:string;t:Record<string,string>;onClose:()=>void;onMsg:(s:string)=>void;kind?:"matches"|"table";players?:Player[];gid?:string;groupName?:string};
 type Lg={homeLogo?:string|null;awayLogo?:string|null};
@@ -50,6 +51,7 @@ const [step,setStep]=useState<"menu"|"scope"|"image">("menu");const [scope,setSc
 const [wk,setWk]=useState<WK>("DYNAMIC");const [showT,setShowT]=useState(true);const [tt,setTt]=useState(name);const [showR,setShowR]=useState(true);const [rt,setRt]=useState("");
 const [sd,setSd]=useState(false);const [ty,setTy]=useState<"1"|"2"|"3"|"4">("1");const [bg,setBg]=useState(kind==="table"?"#15275a":"#ffffff");const [cov,setCov]=useState(false);const [ab,setAb]=useState(false);
 const [col2,setCol2]=useState("#eaf3fa");const [compact,setCompact]=useState(false);const [ready,setReady]=useState(false);
+useBack(sd,()=>setSd(false));
 const cv=useRef<HTMLCanvasElement>(null);const cache=useRef(new Map<string,HTMLImageElement|null>());
 const stage=stages.find(s=>s.id===stageId);const round=rounds.find(r=>r.id===roundId);
 const rn=(rid:string)=>rounds.find(r=>r.id===rid)?.name??"";const ri=(rid:string)=>rounds.findIndex(r=>r.id===rid);

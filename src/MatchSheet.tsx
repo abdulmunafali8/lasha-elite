@@ -4,6 +4,7 @@ import {createPortal} from "react-dom";
 import {doc,updateDoc} from "firebase/firestore";
 import {db} from "./firebase";import {Match,Player} from "./types";import Safe from "./Safe";import {RefPick,roleLabel} from "./RefPlaces";
 import "./sheetStyles";
+import {useBack} from "./useBack";
 type Side="home"|"away";
 type Line={n:string;r?:string;st:boolean;g:number;y:number;rd:boolean};
 type Move={at:number;min:number|null;side:Side;ic:string;text:string};
@@ -24,6 +25,8 @@ const [now,setNow]=useState(Date.now());const [msg,setMsg]=useState("");
 const [mf,setMf]=useState(false);const [mSide,setMSide]=useState<Side>("home");const [mIc,setMIc]=useState("⚽");const [mText,setMText]=useState("");const [mMin,setMMin]=useState("");
 const [rf,setRf]=useState(false);const [rText,setRText]=useState("");const [dd,setDd]=useState(false);const [mvF,setMvF]=useState<""|Side>("");const [more,setMore]=useState(false);
 
+useBack(dd,()=>setDd(false));
+useBack(more,()=>setMore(false));
 const sc=(s:Side)=>(s==="home"?m.homeScore:m.awayScore)??0;
 const cl:Clock=x.clock??{run:false,base:0,at:0};
 useEffect(()=>{if(!(cl.run&&live))return;setNow(Date.now());const i=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(i)},[cl.run,live]);

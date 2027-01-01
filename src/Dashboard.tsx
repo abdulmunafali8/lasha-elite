@@ -2,6 +2,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {onAuthStateChanged,signOut,User} from "firebase/auth";
 import {collection,doc,getDoc,query,where,orderBy,limit,updateDoc,setDoc} from "firebase/firestore";
 import "./desktop.css";
+import {useBack} from "./useBack";
 import OpenLinkDialog from "./OpenLinkDialog";
 import {resolveAppLink} from "./appLink";
 import {auth,db} from "./firebase";
@@ -72,6 +73,9 @@ export default function Dashboard(){
   const [dr,setDr]=useState<Flt>(flt);
   const [theme,setThemeS]=useState<Theme>(getTheme());
   const [isAdmin,setIsAdmin]=useState(false);
+  useBack(menu,()=>setMenu(false));
+  useBack(!!dlg,()=>setDlg(""));
+  useBack(fs,()=>setFs(false));
   const supUnread=useSupportUnread(user?.uid);
   const inboxN=useInboxUnread(isAdmin);
   const [ci,setCi]=useState(0);

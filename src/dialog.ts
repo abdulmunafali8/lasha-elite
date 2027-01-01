@@ -1,5 +1,6 @@
 /* In-app confirm / prompt boxes. They replace the browser's "lasha-elite.vercel.app says" windows.
    Usage: if(!(await askConfirm(t.sure)))return;   const name=await askPrompt(t.stageName,old); (null = cancelled) */
+import {pushBack} from "./useBack";
 export interface DialogOpts{ok?:string;cancel?:string;danger?:boolean;placeholder?:string}
 const CSS=`
 .dg-wrap{position:fixed;inset:0;z-index:300;background:rgba(3,8,20,.62);display:grid;place-items:center;padding:20px}
@@ -26,9 +27,11 @@ function show<T>(msg:string,input:boolean,def:string,o:DialogOpts,cancelVal:T,ok
   const c=document.createElement("button");c.type="button";c.className="dg-c";c.textContent=o.cancel||(en()?"Cancel":"Soke");
   const k=document.createElement("button");k.type="button";k.className="dg-o"+(o.danger?" red":"");k.textContent=o.ok||(en()?"OK":"Ok");
   row.append(c,k);box.appendChild(row);w.appendChild(box);document.body.appendChild(w);
-  const close=(v:T)=>{document.removeEventListener("keydown",key,true);w.remove();try{prev?.focus()}catch{/* ignore */}res(v)};
+  let off=()=>{};
+  const close=(v:T)=>{off();document.removeEventListener("keydown",key,true);w.remove();try{prev?.focus()}catch{/* ignore */}res(v)};
   function key(e:KeyboardEvent){if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close(cancelVal)}else if(e.key==="Enter"&&(!input||document.activeElement===inp)){e.preventDefault();e.stopPropagation();close(okVal(inp?inp.value:""))}}
   document.addEventListener("keydown",key,true);
+  off=pushBack(()=>close(cancelVal));
   c.onclick=()=>close(cancelVal);k.onclick=()=>close(okVal(inp?inp.value:""));
   w.addEventListener("mousedown",e=>{if(e.target===w)close(cancelVal)});
   setTimeout(()=>{(inp||k).focus();inp?.select()},30)})}

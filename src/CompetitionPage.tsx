@@ -17,6 +17,7 @@ import MatchSheet from "./MatchSheet";
 import Media from "./Media";
 import "./sheetStyles";
 import "./stickyTable";
+import {useBack} from "./useBack";
 import type {Mod} from "./Moderators";
 import ShareSheet from "./ShareSheet";
 import CategoriesTab from "./CategoriesTab";
@@ -108,6 +109,20 @@ export default function CompetitionPage({id}:{id:string}){
   const [tmId,setTmId]=useState("");
   const [tmH,setTmH]=useState("");
   const [tmA,setTmA]=useState("");
+
+  useBack(sh,()=>setSh(false));
+  useBack(mo,()=>setMo(false));
+  useBack(tp,()=>setTp(false));
+  useBack(gp,()=>setGp(false));
+  useBack(adding,()=>setAdding(false));
+  useBack(gen,()=>setGen(false));
+  useBack(!!menuId,()=>setMenuId(""));
+  useBack(!!tmId,()=>setTmId(""));
+  useBack(!!sheetId,()=>setSheetId(""));
+  useBack(!!teamId,()=>setTeamId(""));
+  useBack(!!viewId,()=>setViewId(""));
+  useBack(ex,()=>setEx(false));
+  useBack(needP,()=>setNeedP(false));
 
   useEffect(()=>onAuthStateChanged(auth,setUser),[]);
   useEffect(()=>onSnapshot(doc(db,"competitions",id),s=>s.exists()?setC({id:s.id,...s.data()} as never):setMissing(true),()=>setMissing(true)),[id]);

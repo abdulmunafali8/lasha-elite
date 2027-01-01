@@ -17,6 +17,7 @@ import Bracket from "./Bracket";
 import MatchSheet from "./MatchSheet";
 import Media from "./Media";
 import "./sheetStyles";
+import "./stickyTable";
 import type {Mod} from "./Moderators";
 import ShareSheet from "./ShareSheet";
 import CategoriesTab from "./CategoriesTab";

@@ -178,6 +178,27 @@ const imgs=await Promise.all(list.map(async m=>[await load((m as Match&Lg).homeL
 if(off())return;
 const bgc=/^#[0-9a-f]{6}$/i.test(bg)?bg:"#ffffff";const k=parseInt(bgc.slice(1),16);const light=(0.299*(k>>16)+0.587*((k>>8)&255)+0.114*(k&255))/255>0.55;
 const fg=light?"#333333":"#ffffff",ln=light?"#e4e4e4":"rgba(255,255,255,.28)",gr=light?"#9a9a9a":"#cfd6e6";
+if(ty==="1"){const s=CW/800,P=(v:number)=>v*s;
+const covH=covImg?P(220):0;const headH=P(!showT&&!showR?0:showT&&showR?111:64);const top=covH+headH;
+const rowH=CH?Math.max(P(48),Math.min(P(122),(CH-top-2)/Math.max(n,1))):P(122);
+const H=Math.max(CH,Math.ceil(top+Math.max(n,1)*rowH+2));c.width=CW;c.height=H;
+const x=c.getContext("2d");if(!x)return;const k=rowH/P(122),Q=(v:number)=>P(v)*k;
+const main=light?"#212529":"#ffffff",soft=light?"#9a9a9a":"#cfd6e6",sep=light?"#dddddd":"rgba(255,255,255,.28)";
+x.fillStyle=bgc;x.fillRect(0,0,CW,H);
+if(covImg){const z=Math.max(CW/covImg.width,covH/covImg.height);const w=covImg.width*z,h=covImg.height*z;x.save();x.beginPath();x.rect(0,0,CW,covH);x.clip();x.drawImage(covImg,(CW-w)/2,(covH-h)/2,w,h);x.restore()}
+const txt=(v:string,px:number,py:number,size:number,weight:number,col:string,max?:number)=>{x.font=`${weight} ${size}px ${FONT}`;x.fillStyle=col;x.textAlign="center";x.textBaseline="middle";x.fillText(v,px,py,max)};
+const line=(y:number)=>{x.fillStyle=sep;x.fillRect(0,y,CW,Math.max(1,s))};
+if(showT)txt(tt,CW/2,covH+P(26),P(36),700,main,CW-P(40));
+if(showR&&rt)txt(rt.toUpperCase(),CW/2,covH+P(showT?72:32),P(24),800,main,CW-P(40));
+if(headH)line(top);
+list.forEach((m,i)=>{const y0=top+i*rowH;
+([[P(136),String(m.homeName||t.tbd),imgs[i][0]],[P(664),String(m.awayName||t.tbd),imgs[i][1]]] as [number,string,HTMLImageElement|null][]).forEach(([cx,nm,im])=>{
+if(im){const z=Math.min(Q(60)/im.width,Q(60)/im.height);const w=im.width*z,h=im.height*z;x.drawImage(im,cx-w/2,y0+Q(48)-h/2,w,h)}else crest(x,cx,y0+Q(48),Q(27),nm,null);
+txt(ab?abbr(nm):nm,cx,y0+Q(98),Q(21),400,main,P(250))});
+if(m.status==="done"){txt("CLOSED",CW/2,y0+Q(38),Q(13),700,main);txt(String(m.homeScore??0),CW/2-Q(32),y0+Q(66),Q(36),700,main);txt("x",CW/2,y0+Q(64),Q(21),400,soft);txt(String(m.awayScore??0),CW/2+Q(32),y0+Q(66),Q(36),700,main)}
+else txt("x",CW/2,y0+Q(60),Q(24),400,soft);
+line(y0+rowH)});
+x.textBaseline="alphabetic";return}
 const covH=covImg?280:0;const top=covH+30+(showT?60:0)+(showR?46:0)+14;
 const rowH=ty!=="1"?(CH?Math.max(70,Math.min(130,Math.floor((CH-top-20)/Math.max(n,1)))):120):CH?Math.max(70,Math.min(200,Math.floor((CH-top-20)/Math.max(n,1)))):165;
 const H=CH||top+Math.max(n,1)*rowH+20;c.width=CW;c.height=H;
@@ -196,10 +217,10 @@ if(ty==="3"&&i%2===0){x.fillStyle=light?"rgba(0,0,0,.05)":"rgba(255,255,255,.1)"
 crest(x,x1,cyy,r2,String(m.homeName||t.tbd),imgs[i][0]);crest(x,x2,cyy,r2,String(m.awayName||t.tbd),imgs[i][1]);
 x.fillStyle=fg;x.font=`500 ${fs2}px ${FONT}`;x.textBaseline="middle";
 const hn=String(m.homeName||t.tbd),an=String(m.awayName||t.tbd);x.textAlign="right";x.fillText(ab?abbr(hn):hn,x1-gap,cyy,mw);x.textAlign="left";x.fillText(ab?abbr(an):an,x2+gap,cyy,mw);
-const dn=m.status==="done";x.fillStyle=dn?fg:gr;x.font=dn?`800 50px ${FONT}`:`400 26px ${FONT}`;x.textAlign="center";x.fillText(score(m),CW/2,cyy);if(dn){x.fillStyle="#e3131b";x.font=`800 18px ${FONT}`;x.fillText("CLOSED",CW/2,cyy+Math.min(36,rowH*0.28))}x.textBaseline="alphabetic";return}
+const dn=m.status==="done";x.fillStyle=dn?fg:gr;x.font=dn?`800 50px ${FONT}`:`400 26px ${FONT}`;x.textAlign="center";x.fillText(score(m),CW/2,cyy);if(dn){x.fillStyle=fg;x.font=`800 18px ${FONT}`;x.fillText("CLOSED",CW/2,cyy+Math.min(36,rowH*0.28))}x.textBaseline="alphabetic";return}
 const sides:[number,string,HTMLImageElement|null][]=[[cx1,String(m.homeName||t.tbd),imgs[i][0]],[cx2,String(m.awayName||t.tbd),imgs[i][1]]];
 sides.forEach(([cx,nm,im])=>{crest(x,cx,cy,r,nm,im);x.fillStyle=fg;x.font=`500 ${fs}px ${FONT}`;x.textAlign="center";x.textBaseline="alphabetic";x.fillText(ab?abbr(nm):nm,cx,y0+rowH*0.82,CW*0.3)});
-const done=m.status==="done";x.fillStyle=done?fg:gr;x.font=done?`800 52px ${FONT}`:`400 26px ${FONT}`;x.textAlign="center";x.textBaseline="middle";x.fillText(score(m),CW/2,y0+rowH*0.52);if(done){x.fillStyle="#e3131b";x.font=`800 20px ${FONT}`;x.fillText("CLOSED",CW/2,y0+rowH*0.76)}x.textBaseline="alphabetic"})};
+const done=m.status==="done";x.fillStyle=done?fg:gr;x.font=done?`800 52px ${FONT}`:`400 26px ${FONT}`;x.textAlign="center";x.textBaseline="middle";x.fillText(score(m),CW/2,y0+rowH*0.52);if(done){x.fillStyle=fg;x.font=`800 20px ${FONT}`;x.fillText("CLOSED",CW/2,y0+rowH*0.76)}x.textBaseline="alphabetic"})};
 useEffect(()=>{if(step!=="image")return;let off=false;const c=cv.current;if(c){setReady(false);void draw(c,()=>off).finally(()=>{if(!off)setReady(true)})}return()=>{off=true}},[step,wk,ty,showT,tt,showR,rt,bg,col2,compact,cov,ab,scope,matches,kind,players,gid]);
 const blob=()=>new Promise<Blob|null>(res=>{const c=cv.current;if(!c)return res(null);try{c.toBlob(b=>res(b),"image/png")}catch{res(null)}});
 const doOpen=async()=>{const w=window.open("","_blank");const b=await blob();if(!b){w?.close();return onMsg(t.err)}if(w)w.location.href=URL.createObjectURL(b);else save(b,`${name}-${label}.png`);setSd(false)};
@@ -211,37 +232,25 @@ if(step==="scope")return<div className="exscrim" onClick={onClose}><div classNam
 <label className="chk"><input type="radio" checked={scope==="stage"} onChange={()=>setScope("stage")}/>{stage?.name}</label>
 {roundId&&<label className="chk"><input type="radio" checked={scope==="round"} onChange={()=>setScope("round")}/>{round?.name}</label>}
 <div className="exact"><button className="btn sm" onClick={()=>setStep("image")}>{t.exImage}</button></div></div></div>;
-if(kind==="table"){const en=t.lang==="Hausa";
-const color=(v:string,set:(x:string)=>void)=><label className="xr"><Ic d="M4 20l1-4L15 6l3 3L8 19zM14 5l5 5M16 4a2.1 2.1 0 0 1 4 4"/><span>{en?"Table color":"Launin table"}</span><b>{en?"Edit":"Canza"}</b><i style={{background:v}}/><input type="color" value={v} onChange={e=>set(e.target.value)}/></label>;
+{const en=t.lang==="Hausa";const tb=kind==="table";
+const color=(v:string,set:(x:string)=>void,l?:string)=><label className="xr"><Ic d="M4 20l1-4L15 6l3 3L8 19zM14 5l5 5M16 4a2.1 2.1 0 0 1 4 4"/><span>{l??(en?"Table color":"Launin table")}</span><b>{en?"Edit":"Canza"}</b><i style={{background:v}}/><input type="color" value={v} onChange={e=>set(e.target.value)}/></label>;
 const check=(l:string,v:boolean,set:(x:boolean)=>void,off?:boolean)=><label className="xc"><span>{l}</span><input type="checkbox" checked={v} disabled={off} onChange={e=>set(e.target.checked)}/></label>;
 return<div className="exfull exdk"><style>{XCSS}</style>
-<header className="ch"><div className="chr"><button className="ib" onClick={onClose} aria-label={t.cancel}><Ic d={IC.back}/></button><h1>{t.table}</h1><button className="ib" onClick={()=>setSd(true)} aria-label={t.share}><Ic d={IC.share}/></button></div></header>
+<header className="ch"><div className="chr"><button className="ib" onClick={onClose} aria-label={t.cancel}><Ic d={IC.back}/></button><h1>{tb?t.table:en?"Matches":"Wasanni"}</h1><button className="ib" onClick={()=>setSd(true)} aria-label={t.share}><Ic d={IC.share}/></button></div></header>
 <div className="xin">
 <div className="xpv"><canvas ref={cv} style={{visibility:ready?"visible":"hidden"}}/>{!ready&&<i className="xsp"/>}</div>
 <p className="xh">{t.exType}</p>
-<select className="xsel" value={ty} onChange={e=>setTy(e.target.value as "1"|"2"|"3"|"4")} aria-label={t.exType}>{["1","2","3","4"].map(k=><option key={k} value={k}>{t.exOpt} {k}</option>)}</select>
+<select className="xsel" value={ty} onChange={e=>setTy(e.target.value as "1"|"2"|"3"|"4")} aria-label={t.exType}>{(tb?["1","2","3","4"]:["1","2","3"]).map(k=><option key={k} value={k}>{t.exOpt} {k}</option>)}</select>
 <div className="xw"><p className="xh">{t.exWidth}</p><div>{(Object.keys(SIZES) as WK[]).map(k=><button key={k} type="button" className={wk===k?"on":""} onClick={()=>setWk(k)}>{wk===k?"✓  ":""}{k}</button>)}</div></div>
 <div className="xt"><input type="checkbox" checked={showT} onChange={e=>setShowT(e.target.checked)} aria-label={t.exTitle}/><label><span>{t.exTitle}</span><input value={tt} onChange={e=>setTt(e.target.value)}/></label></div>
-{color(bg,setBg)}
-{ty==="1"&&color(col2,setCol2)}
-{ty==="1"&&check(en?"Compact":"Matse layuka",compact,setCompact)}
+{!tb&&<div className="xt"><input type="checkbox" checked={showR} onChange={e=>setShowR(e.target.checked)} aria-label={t.exTitle}/><label><span>{t.exTitle}</span><input value={rt} onChange={e=>setRt(e.target.value)}/></label></div>}
+{color(bg,setBg,tb?undefined:t.exBg)}
+{tb&&ty==="1"&&color(col2,setCol2)}
+{tb&&ty==="1"&&check(en?"Compact":"Matse layuka",compact,setCompact)}
 {check(t.cover,cov,setCov,!coverUrl)}
 {check(t.exAbbr,ab,setAb)}
 <button type="button" className="xdl" disabled={!ready} onClick={download}>{t.exDl}</button>
 </div>
 {sd&&<div className="exscrim" onClick={()=>setSd(false)}><div className="xdg" role="dialog" onClick={e=>e.stopPropagation()}>{ready?<><button type="button" onClick={doOpen}>{t.exOpen}</button><button type="button" onClick={doShare}>{t.share}</button></>:<><i className="xsp"/><button type="button" className="no" onClick={()=>setSd(false)}>{t.cancel}</button></>}</div></div>}
 </div>}
-return<div className="exfull"><header className="ch"><div className="chr"><button className="ib" onClick={onClose} aria-label={t.cancel}><Ic d={IC.back}/></button><h1>{kind==="table"?t.leaderboard:t.games}</h1><button className="ib" onClick={()=>setSd(true)} aria-label={t.share}><Ic d={IC.share}/></button></div></header>
-<div className="expv"><canvas ref={cv}/></div>
-<div className="sform">
-<p className="sec dark">{t.exType}</p>
-<select className="tsel" value={ty} onChange={e=>setTy(e.target.value as "1"|"2"|"3"|"4")} aria-label={t.exType}>{(kind==="table"?["1","2","3","4"]:["1","2","3"]).map(k=><option key={k} value={k}>{t.exOpt} {k}</option>)}</select>
-<p className="sec dark">{t.exWidth}</p>
-<div className="wseg">{(Object.keys(SIZES) as WK[]).map(k=><button key={k} type="button" className={wk===k?"on":""} onClick={()=>setWk(k)}>{wk===k?"✓ ":""}{k}</button>)}</div>
-<div className="drow"><input type="checkbox" checked={showT} onChange={e=>setShowT(e.target.checked)}/><label className="fl"><span>{t.exTitle}</span><input value={tt} onChange={e=>setTt(e.target.value)}/></label></div>
-<div className="drow"><input type="checkbox" checked={showR} onChange={e=>setShowR(e.target.checked)}/><label className="fl"><span>{t.exTitle}</span><input value={rt} onChange={e=>setRt(e.target.value)}/></label></div>
-<label className="srow"><span>{t.exBg}</span><input type="color" value={/^#[0-9a-f]{6}$/i.test(bg)?bg:"#172B59"} onChange={e=>setBg(e.target.value)}/></label>
-<label className="srow"><span>{t.cover}</span><input type="checkbox" checked={cov} disabled={!coverUrl} onChange={e=>setCov(e.target.checked)}/></label>
-<label className="srow"><span>{t.exAbbr}</span><input type="checkbox" checked={ab} onChange={e=>setAb(e.target.checked)}/></label>
-<button className="btn" onClick={download}>{t.exDl}</button></div>
-{sd&&<div className="exscrim" onClick={()=>setSd(false)}><div className="shd" role="dialog" onClick={e=>e.stopPropagation()}><button type="button" onClick={doOpen}>{t.exOpen}</button><button type="button" onClick={doShare}>{t.share}</button></div></div>}</div>}
+}

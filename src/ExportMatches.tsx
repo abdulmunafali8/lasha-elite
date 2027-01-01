@@ -16,10 +16,40 @@ if(im){const s=Math.min(2*r*1.1/im.width,2*r*1.1/im.height);const w=im.width*s,h
 x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.closePath();x.clip();x.fillStyle="#e1e8f7";x.fillRect(cx-r,cy-r,2*r,2*r);
 x.fillStyle="#10224d";x.font=`800 ${Math.round(r*0.8)}px ${FONT}`;x.textAlign="center";x.textBaseline="middle";x.fillText(abbr(nm).slice(0,2),cx,cy);x.restore()};
 
+const XCSS=`
+html body .exfull.exdk{background:#001524 !important;color:#fff}
+.exdk .xin{max-width:520px;margin:0 auto;padding:14px 14px calc(30px + env(safe-area-inset-bottom,0px))}
+.exdk .xpv{position:relative;width:100%;aspect-ratio:1;background:#404b55;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.exdk .xpv canvas{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.exdk .xpv .xsp{position:absolute}
+.xsp{display:block;width:38px;height:38px;border-radius:50%;border:4px solid transparent;border-top-color:#fff;border-right-color:#fff;animation:xsp .8s linear infinite}
+@keyframes xsp{to{transform:rotate(360deg)}}
+.exdk .xh{margin:16px 0 10px;font-weight:800}
+.exdk .xsel{width:100%;height:52px;border:1px solid #26385c !important;border-radius:5px;background:#001524 !important;color:#fff !important;padding:0 12px;font:inherit;font-size:1rem}
+.exdk .xw{padding-left:54px}
+.exdk .xw>div{display:flex;flex-wrap:wrap;gap:8px}
+html body .exdk .xw button{height:38px;padding:0 16px;border-radius:8px;border:1px solid #888 !important;background:#fff !important;color:#222 !important;font:inherit;font-weight:700;font-size:.85rem}
+html body .exdk .xw button.on{background:#111c38 !important;border-color:#1d3066 !important;color:#8ea6e8 !important}
+.exdk input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#fff}
+.exdk .xt{display:flex;align-items:center;gap:14px;padding:22px 0 6px 14px}
+.exdk .xt label{position:relative;flex:1;min-width:0}
+.exdk .xt label span{position:absolute;top:-8px;left:10px;font-size:.75rem;color:#c5cee4}
+.exdk .xt label input{width:100%;box-sizing:border-box;height:44px;border:1px solid #4a5775 !important;border-radius:6px;background:#111c38 !important;color:#fff !important;padding:6px 12px 0;font:inherit;font-size:1rem}
+.exdk .xr{position:relative;display:flex;align-items:center;gap:12px;height:40px;padding:0 4px;border-bottom:1px solid #8a93a8;font-weight:600;font-size:.9rem}
+.exdk .xr b{margin-left:4px}.exdk .xr i{width:10px;height:10px}
+.exdk .xr input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.exdk .xc{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 30px 0 16px;border-bottom:1px solid #8a93a8}
+.exdk .xdl{display:block;width:100%;height:48px;margin-top:20px;border:0;border-radius:24px;background:#14275b;color:#fff;font:inherit;font-weight:800}
+.exdk .xdl:disabled{opacity:.5}
+.xdg{display:grid;justify-items:center;gap:10px;width:min(68vw,300px);padding:28px 20px;border-radius:24px;background:#111c38;color:#fff}
+.xdg button{height:40px;padding:0 22px;border:0;border-radius:20px;background:#16286b;color:#fff;font:inherit;font-weight:600}
+.xdg button.no{background:#ff5252}
+`;
 export default function ExportMatches({name,stages,rounds,matches,stageId,roundId,coverUrl,t,onClose,onMsg,kind="matches",players,gid,groupName}:Props){
 const [step,setStep]=useState<"menu"|"scope"|"image">("menu");const [scope,setScope]=useState<"stage"|"round">(roundId?"round":"stage");
 const [wk,setWk]=useState<WK>("DYNAMIC");const [showT,setShowT]=useState(true);const [tt,setTt]=useState(name);const [showR,setShowR]=useState(true);const [rt,setRt]=useState("");
 const [sd,setSd]=useState(false);const [ty,setTy]=useState<"1"|"2"|"3"|"4">("1");const [bg,setBg]=useState(kind==="table"?"#15275a":"#ffffff");const [cov,setCov]=useState(false);const [ab,setAb]=useState(false);
+const [col2,setCol2]=useState("#eaf3fa");const [compact,setCompact]=useState(false);const [ready,setReady]=useState(false);
 const cv=useRef<HTMLCanvasElement>(null);const cache=useRef(new Map<string,HTMLImageElement|null>());
 const stage=stages.find(s=>s.id===stageId);const round=rounds.find(r=>r.id===roundId);
 const rn=(rid:string)=>rounds.find(r=>r.id===rid)?.name??"";const ri=(rid:string)=>rounds.findIndex(r=>r.id===rid);
@@ -115,30 +145,30 @@ const bgc=/^#[0-9a-f]{6}$/i.test(bg)?bg:"#15275a";const kk=parseInt(bgc.slice(1)
 const s=CW/800,P=(v:number)=>v*s;
 const covH=covImg?P(220):0,barH=showT?P(46):0,cardTop=covH+barH;
 const rowsTop=cardTop+P(71);
-const pitch=CH?Math.max(P(32),Math.min(P(70),Math.floor((CH-rowsTop-P(28))/Math.max(n,1)))):P(41);
-const rh=pitch*0.855;const H=Math.max(CH,Math.ceil(rowsTop+Math.max(n,1)*pitch+P(28)));c.width=CW;c.height=H;
+const pitch=CH?Math.max(P(32),Math.min(P(70),Math.floor((CH-rowsTop-P(44))/Math.max(n,1)))):P(compact?33:41);
+const rh=pitch*0.855;const H=Math.max(CH,Math.ceil(rowsTop+Math.max(n,1)*pitch+P(44)));c.width=CW;c.height=H;
 const x=c.getContext("2d");if(!x)return;
 x.fillStyle="#ffffff";x.fillRect(0,0,CW,H);
 if(covImg){const k2=Math.max(CW/covImg.width,covH/covImg.height);const w=covImg.width*k2,h=covImg.height*k2;x.save();x.beginPath();x.rect(0,0,CW,covH);x.clip();x.drawImage(covImg,(CW-w)/2,(covH-h)/2,w,h);x.restore()}
 if(showT){x.fillStyle=bgc;x.fillRect(0,covH,CW,barH);x.fillStyle=barLight?"#14203f":"#ffffff";x.font=`700 ${P(22)}px ${FONT}`;x.textAlign="center";x.textBaseline="middle";x.fillText(tt,CW/2,covH+barH/2,CW-P(40))}
-x.strokeStyle="#dfe3ea";x.lineWidth=Math.max(1,s);x.strokeRect(0.5,cardTop,CW-1,H-cardTop-0.5);
+x.strokeStyle="#dfe3ea";x.lineWidth=Math.max(1,s);x.strokeRect(0.5,cardTop,CW-1,H-cardTop-P(24));
 x.textBaseline="middle";x.textAlign="center";
-if(showR){x.fillStyle="#1c2a6e";x.font=`500 ${P(15)}px ${FONT}`;x.fillText((t.leaderboard.toUpperCase()+(rt?" · "+rt.toUpperCase():"")),CW/2,cardTop+P(28),CW-P(40))}
+x.fillStyle="#1c2a6e";x.font=`400 ${P(15)}px ${FONT}`;x.fillText(t.leaderboard.toUpperCase(),CW/2,cardTop+P(28),CW-P(40));
 const X0=P(17),RW=P(57),TX=P(74),NX=P(274),CWc=P(56.5);
 x.fillStyle="#1b1f3a";x.font=`700 ${P(14.5)}px ${FONT}`;
-x.fillText("Rank",X0+RW/2,cardTop+P(55));x.textAlign="left";x.fillText("TEAM",P(83),cardTop+P(55));x.textAlign="center";
+x.fillText("Rank",X0+RW/2,cardTop+P(55));x.fillStyle="#222222";x.font=`400 ${P(14.5)}px ${FONT}`;x.textAlign="left";x.fillText("TEAM",P(83),cardTop+P(55));x.textAlign="center";
 HEAD.forEach((h,j)=>x.fillText(h,NX+CWc*(j+0.5),cardTop+P(55)));
-const line="#e2e6ed";const shade=ty==="2"?"#ffffff":"#eaf3fa";
+const line="#e2e6ed";const shade=ty==="2"?"#ffffff":col2;
 rows.forEach((r,i)=>{const y0=rowsTop+i*pitch,cy=y0+rh/2;const zb=ty==="3"&&i%2===1?"#f4f7fb":"#ffffff";
 x.fillStyle=bgc;x.fillRect(X0,y0,RW,rh);
 x.fillStyle=zb;x.fillRect(TX,y0,NX-TX,rh);
 nums(r).forEach((v,j)=>{x.fillStyle=ty!=="2"&&ty!=="3"&&j%2===0?shade:zb;x.fillRect(NX+CWc*j,y0,CWc,rh)});
 x.strokeStyle=line;x.lineWidth=Math.max(1,s*0.8);x.beginPath();x.moveTo(TX,y0+0.5);x.lineTo(NX+CWc*9,y0+0.5);x.moveTo(TX,y0+rh);x.lineTo(NX+CWc*9,y0+rh);x.stroke();
-x.fillStyle=barLight?"#14203f":"#ffffff";x.font=`700 ${P(15)}px ${FONT}`;x.textAlign="center";x.fillText(String(i+1),X0+RW/2,cy);
+x.fillStyle=barLight?"#14203f":"#ffffff";x.font=`400 ${P(15)}px ${FONT}`;x.textAlign="center";x.fillText(String(i+1),X0+RW/2,cy);
 const cs=Math.min(P(30),rh*0.86),cx=P(84),im=imgs[i];
 if(im){const k3=Math.min(cs/im.width,cs/im.height);const w=im.width*k3,h=im.height*k3;x.drawImage(im,cx+(cs-w)/2,cy-h/2,w,h)}
 else{x.fillStyle="#eef1f6";x.fillRect(cx,cy-cs/2,cs,cs);x.fillStyle="#1c2a6e";x.font=`700 ${cs*0.4}px ${FONT}`;x.fillText(String(r.name||"?").slice(0,2).toUpperCase(),cx+cs/2,cy)}
-const nm=String(r.name||t.tbd);x.fillStyle="#222222";x.font=`500 ${P(15)}px ${FONT}`;x.textAlign="left";x.fillText(ab?abbr(nm):nm,P(121),cy,NX-P(121)-P(8));
+const nm=String(r.name||t.tbd);x.fillStyle="#222222";x.font=`400 ${P(15)}px ${FONT}`;x.textAlign="left";x.fillText(ab?abbr(nm):nm,P(121),cy,NX-P(121)-P(8));
 x.textAlign="center";nums(r).forEach((v,j)=>x.fillText(String(v),NX+CWc*(j+0.5),cy))});
 x.textBaseline="alphabetic"};
 const draw=async(c:HTMLCanvasElement,off:()=>boolean)=>{
@@ -170,7 +200,7 @@ const dn=m.status==="done";x.fillStyle=dn?fg:gr;x.font=dn?`800 50px ${FONT}`:`40
 const sides:[number,string,HTMLImageElement|null][]=[[cx1,String(m.homeName||t.tbd),imgs[i][0]],[cx2,String(m.awayName||t.tbd),imgs[i][1]]];
 sides.forEach(([cx,nm,im])=>{crest(x,cx,cy,r,nm,im);x.fillStyle=fg;x.font=`500 ${fs}px ${FONT}`;x.textAlign="center";x.textBaseline="alphabetic";x.fillText(ab?abbr(nm):nm,cx,y0+rowH*0.82,CW*0.3)});
 const done=m.status==="done";x.fillStyle=done?fg:gr;x.font=done?`800 52px ${FONT}`:`400 26px ${FONT}`;x.textAlign="center";x.textBaseline="middle";x.fillText(score(m),CW/2,y0+rowH*0.52);if(done){x.fillStyle="#e3131b";x.font=`800 20px ${FONT}`;x.fillText("CLOSED",CW/2,y0+rowH*0.76)}x.textBaseline="alphabetic"})};
-useEffect(()=>{if(step!=="image")return;let off=false;const c=cv.current;if(c)void draw(c,()=>off);return()=>{off=true}},[step,wk,ty,showT,tt,showR,rt,bg,cov,ab,scope,matches,kind,players,gid]);
+useEffect(()=>{if(step!=="image")return;let off=false;const c=cv.current;if(c){setReady(false);void draw(c,()=>off).finally(()=>{if(!off)setReady(true)})}return()=>{off=true}},[step,wk,ty,showT,tt,showR,rt,bg,col2,compact,cov,ab,scope,matches,kind,players,gid]);
 const blob=()=>new Promise<Blob|null>(res=>{const c=cv.current;if(!c)return res(null);try{c.toBlob(b=>res(b),"image/png")}catch{res(null)}});
 const doOpen=async()=>{const w=window.open("","_blank");const b=await blob();if(!b){w?.close();return onMsg(t.err)}if(w)w.location.href=URL.createObjectURL(b);else save(b,`${name}-${label}.png`);setSd(false)};
 const doShare=async()=>{const b=await blob();if(!b)return onMsg(t.err);const f=new File([b],`${name}-${label}.png`,{type:"image/png"});try{if(typeof navigator.canShare==="function"&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:name});else save(b,f.name)}catch{/* an soke */}setSd(false)};
@@ -181,6 +211,26 @@ if(step==="scope")return<div className="exscrim" onClick={onClose}><div classNam
 <label className="chk"><input type="radio" checked={scope==="stage"} onChange={()=>setScope("stage")}/>{stage?.name}</label>
 {roundId&&<label className="chk"><input type="radio" checked={scope==="round"} onChange={()=>setScope("round")}/>{round?.name}</label>}
 <div className="exact"><button className="btn sm" onClick={()=>setStep("image")}>{t.exImage}</button></div></div></div>;
+if(kind==="table"){const en=t.lang==="Hausa";
+const color=(v:string,set:(x:string)=>void)=><label className="xr"><Ic d="M4 20l1-4L15 6l3 3L8 19zM14 5l5 5M16 4a2.1 2.1 0 0 1 4 4"/><span>{en?"Table color":"Launin table"}</span><b>{en?"Edit":"Canza"}</b><i style={{background:v}}/><input type="color" value={v} onChange={e=>set(e.target.value)}/></label>;
+const check=(l:string,v:boolean,set:(x:boolean)=>void,off?:boolean)=><label className="xc"><span>{l}</span><input type="checkbox" checked={v} disabled={off} onChange={e=>set(e.target.checked)}/></label>;
+return<div className="exfull exdk"><style>{XCSS}</style>
+<header className="ch"><div className="chr"><button className="ib" onClick={onClose} aria-label={t.cancel}><Ic d={IC.back}/></button><h1>{t.table}</h1><button className="ib" onClick={()=>setSd(true)} aria-label={t.share}><Ic d={IC.share}/></button></div></header>
+<div className="xin">
+<div className="xpv"><canvas ref={cv} style={{visibility:ready?"visible":"hidden"}}/>{!ready&&<i className="xsp"/>}</div>
+<p className="xh">{t.exType}</p>
+<select className="xsel" value={ty} onChange={e=>setTy(e.target.value as "1"|"2"|"3"|"4")} aria-label={t.exType}>{["1","2","3","4"].map(k=><option key={k} value={k}>{t.exOpt} {k}</option>)}</select>
+<div className="xw"><p className="xh">{t.exWidth}</p><div>{(Object.keys(SIZES) as WK[]).map(k=><button key={k} type="button" className={wk===k?"on":""} onClick={()=>setWk(k)}>{wk===k?"✓  ":""}{k}</button>)}</div></div>
+<div className="xt"><input type="checkbox" checked={showT} onChange={e=>setShowT(e.target.checked)} aria-label={t.exTitle}/><label><span>{t.exTitle}</span><input value={tt} onChange={e=>setTt(e.target.value)}/></label></div>
+{color(bg,setBg)}
+{ty==="1"&&color(col2,setCol2)}
+{ty==="1"&&check(en?"Compact":"Matse layuka",compact,setCompact)}
+{check(t.cover,cov,setCov,!coverUrl)}
+{check(t.exAbbr,ab,setAb)}
+<button type="button" className="xdl" disabled={!ready} onClick={download}>{t.exDl}</button>
+</div>
+{sd&&<div className="exscrim" onClick={()=>setSd(false)}><div className="xdg" role="dialog" onClick={e=>e.stopPropagation()}>{ready?<><button type="button" onClick={doOpen}>{t.exOpen}</button><button type="button" onClick={doShare}>{t.share}</button></>:<><i className="xsp"/><button type="button" className="no" onClick={()=>setSd(false)}>{t.cancel}</button></>}</div></div>}
+</div>}
 return<div className="exfull"><header className="ch"><div className="chr"><button className="ib" onClick={onClose} aria-label={t.cancel}><Ic d={IC.back}/></button><h1>{kind==="table"?t.leaderboard:t.games}</h1><button className="ib" onClick={()=>setSd(true)} aria-label={t.share}><Ic d={IC.share}/></button></div></header>
 <div className="expv"><canvas ref={cv}/></div>
 <div className="sform">

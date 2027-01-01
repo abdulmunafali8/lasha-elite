@@ -11,7 +11,6 @@ import {useLang} from "./i18n";
 import {useLive} from "./hooks";
 import TeamPage from "./TeamPage";
 import MatchView from "./MatchView";
-import Players from "./Players";
 import Generate from "./Generate";
 import Bracket from "./Bracket";
 import MatchSheet from "./MatchSheet";
@@ -243,7 +242,7 @@ export default function CompetitionPage({id}:{id:string}){
   const label:Record<Tab,string>={cats:t.cats,home:t.home,games:t.games,table:t.table,ranking:t.ranking,videos:t.mediaT};
 
   return(
-    <div className="app">
+    <div className={"app"+(tab==="table"?" lb":"")}>
       <header className="ch" style={c.color?{background:c.color}:undefined}>
         <div className="chr">
           <a className="ib" href={xk.parentId?"#/competition/"+xk.parentId:"#/"} aria-label={t.home}><Ic d={IC.back}/></a>
@@ -547,11 +546,12 @@ export default function CompetitionPage({id}:{id:string}){
                     <col className="c-g"/>
                     <col className="c-g"/>
                     <col className="c-gd"/>
+                    <col className="c-gd"/>
                   </colgroup>
                   <thead>
                     <tr>
                       <th className="l">{t.players}</th>
-                      {["PTS","MP","W","D","L","GF","GA","GD"].map(h=><th key={h}>{h}</th>)}
+                      {["PTS","MP","W","D","L","F","A","GD","%"].map(h=><th key={h}>{h}</th>)}
                     </tr>
                   </thead>
                   <tbody>
@@ -574,14 +574,17 @@ export default function CompetitionPage({id}:{id:string}){
                         <td>{r.gf}</td>
                         <td>{r.ga}</td>
                         <td>{r.gd}</td>
+                        <td>{r.mp?Math.round(r.pts/(r.mp*3)*100):0}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+                <p className="lbkey">{t.lang==="Hausa"
+                  ?"Pts points · MP matches played · W wins · D draws · L losses · F goals for · A goals against · GD goal difference · % points won"
+                  :"Pts maki · MP wasannin da aka buga · W nasara · D canjaras · L rashin nasara · F ƙwallayen da aka ci · A ƙwallayen da aka zura mata · GD bambancin ƙwallaye · % kason makin da aka samu"}</p>
               </div>
             );
           })()}
-          {owner&&user&&<Players cid={id} uid={user.uid} t={t}/>}
         </section>
       )}
 

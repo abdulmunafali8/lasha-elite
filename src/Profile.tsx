@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,FormEvent} from "react";
 import {EmailAuthProvider,GoogleAuthProvider,User,deleteUser,onAuthStateChanged,reauthenticateWithCredential,reauthenticateWithPopup,signOut,updateProfile} from "firebase/auth";
-import {doc,getDoc,setDoc} from "firebase/firestore";
+import {doc,getDoc,setDoc,updateDoc} from "firebase/firestore";
 import {getDownloadURL,getStorage,ref,uploadBytesResumable} from "firebase/storage";
 import {auth,db,uploadImg} from "./firebase";
 import ImagePick from "./ImagePick";
@@ -187,7 +187,8 @@ const patch:Record<string,unknown>={name:n,country,region};
 if(file&&photoURL){patch.photoURL=photoURL}
 await setDoc(doc(db,"users",user.uid),patch,{merge:true});
 if(file&&photoURL){setFsPhoto(photoURL)}
-await setDoc(doc(db,"organizers",user.uid),{name:n,country,region},{merge:true}).catch(()=>{});
+if(role==="organizer"||role==="superadmin")await setDoc(doc(db,"organizers",user.uid),{name:n,country,region},{merge:true}).catch(()=>{});
+else await updateDoc(doc(db,"organizers",user.uid),{name:n,country,region}).catch(()=>{});
 try{localStorage.setItem("uCountry",country);localStorage.setItem("uState",region)}catch{}
 setOrigC(country);setOrigR(region);
 setFile(null);setPhase("ok");flash(L.done);tm.current.push(window.setTimeout(()=>setPhase("idle"),1800))}

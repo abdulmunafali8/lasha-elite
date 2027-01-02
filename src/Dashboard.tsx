@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {onAuthStateChanged,signOut,User} from "firebase/auth";
-import {collection,doc,getDoc,query,where,orderBy,limit,updateDoc,setDoc,arrayRemove} from "firebase/firestore";
+import {collection,doc,getDoc,query,where,orderBy,limit,updateDoc,setDoc,arrayRemove,deleteField} from "firebase/firestore";
 import "./desktop.css";
 import {useBack} from "./useBack";
 import {askConfirm} from "./dialog";
@@ -115,6 +115,7 @@ export default function Dashboard(){
   const {t,toggle,lang}=useLang();
   const [user,setUser]=useState<User|null>(null);
   const [photo,setPhoto]=useState("");
+  const [authReady,setAuthReady]=useState(false);
   const [q,setQ]=useState("");
   const [uCountry,setUCountry]=useState(()=>{try{return localStorage.getItem("uCountry")||"NG"}catch{return"NG"}});
   const [uState,setUState]=useState(()=>{try{return localStorage.getItem("uState")||""}catch{return""}});
@@ -160,6 +161,7 @@ export default function Dashboard(){
   useEffect(()=>{
     return onAuthStateChanged(auth,async u=>{
       setUser(u);
+      setAuthReady(true);
       setIsAdmin(false);
       setPhoto("");
       if(u){
@@ -392,6 +394,18 @@ export default function Dashboard(){
       {user&&<Item d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" label={t.signout} onClick={()=>{close();signOut(auth)}} danger/>}
     </div>
   </>);
+
+  /* Shafin "Championships I follow" (#/following) */
+  if(location.hash==="#/following"){
+    const leave=async(c:Competition)=>{if(!user||!(await askConfirm(`${ha?"A daina bin":"Unfollow"} ${c.name}?`,{danger:true})))return;
+      try{await updateDoc(doc(db,"competitions",c.id),{followers:arrayRemove(user.uid),["followerInfo."+user.uid]:deleteField()})}catch{alert(t.err)}};
+    return(<div className="app cf-app cf-fol"><style>{CF}</style><div className="cf">
+      <header className="ch"><div className="chr"><a className="ib" href="#/" aria-label={t.home}>←</a><h1>{t.follow}</h1></div></header>
+      <div className="cf-list">{!authReady?<p className="muted">{t.loading}</p>:!user?<p className="muted">{t.login} <a href="#/signin">{t.btnIn} →</a></p>:state(follow)??follow.d.map(c=>{const n=c.followers?.length??0;return<div key={c.id} className="cf-o">
+        <a href={`#/competition/${c.id}`}><span className="cf-big"><Logo url={c.logoUrl} name={c.name}/></span><span className="cf-t"><b>{c.name}</b>{c.organizerName&&<p>{c.organizerName}</p>}<small><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d={IC.trophy}/></svg>{n} {n===1?t.followerOne:t.followers}</small></span></a>
+        <span className="cf-s"><a href={`#/competition/${c.id}`} aria-label={t.open_}>›</a><button type="button" className="cf-rm" aria-label={t.remove} onClick={()=>leave(c)}><i/></button></span></div>})}</div>
+    </div></div>);
+  }
 
   return(<div className={"app cf-app"+(wide?" desk":"")+(all?" cf-all":"")+(all==="follow"?" cf-fol":"")}><style>{CF}</style>
     {fs&&<div className="sf-modal">

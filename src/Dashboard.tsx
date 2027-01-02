@@ -57,7 +57,13 @@ const Item=({d,label,href,onClick,badge,on,danger}:{d:string;label:string;href?:
 
 const CF=`
 .cf-app>header.dh{position:sticky;top:0;z-index:30;padding-bottom:16px}
-.cf-app>.search.ds{margin-top:12px}
+.cf .cf-sb{display:block}
+.cf-dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+@media (max-width:1023px){
+html body .cf-app>header.dh,html body .app.cf-app header.dh{background:#15275a;box-shadow:none}
+html body .cf-app .cf-sb{background:linear-gradient(#15275a 0 50%,transparent 50%)}
+html body .cf-app .cf-sb .search.ds{margin:0 7.3vw;position:relative}
+}
 .cf-app.cf-all>header.dh{margin:0}
 html body .cf .cf-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
 html body .cf h2{font-size:1.35rem;margin:0}
@@ -319,7 +325,7 @@ export default function Dashboard(){
   const headEl=(<header className="dh"><button aria-label={t.menu} className="ib" onClick={()=>setMenu(true)}><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div className="brand"><svg viewBox="0 0 48 40" width="44" height="37" aria-hidden="true"><path d="M3 12c0 14 8 22 19 24-4-5-6-11-5-18z" fill="#17c25b"/><path d="M45 12c0 14-8 22-19 24 4-5 6-11 5-18z" fill="#17c25b"/><path d="M16 14h16l-1 8c-.6 4-3 6-7 6s-6.4-2-7-6zM21 28h6v4h4v3H17v-3h4z" fill="#fff"/><path d="M17 11l3-5 4 4 4-4 3 5z" fill="#f5c542"/></svg><b>LASHA</b><span>ELITE</span></div>
   <a aria-label={t.notifs} className="ib bell" href="#/notifications"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2H9.6A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.7V3.5a2 2 0 0 0-4 0v.8A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>{unread>0&&<em className="badge">{unread}</em>}</a></header>);
 
-  const searchEl=(<div className="search ds"><svg className="si" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><input value={q} onChange={e=>setQ(e.target.value)} placeholder={t.search} aria-label={t.search}/><button className="fb" aria-label={t.flT} onClick={()=>{setDr(flt);setFs(true)}}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button></div>);
+  const searchEl=(<div className="cf-sb"><div className="search ds"><svg className="si" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><input value={q} onChange={e=>setQ(e.target.value)} placeholder={t.search} aria-label={t.search}/><button className="fb" style={{position:"relative"}} aria-label={t.flT} onClick={()=>{setDr(flt);setFs(true)}}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>{(flt.c||flt.r||flt.l||flt.loc||flt.d||flt.k!=="all")&&<i className="cf-dot"/>}</button></div></div>);
 
   const T=ha?{follow:"Masu shiryawa da nake bi",view:"Duka"}:{follow:"Organizers I follow",view:"View all"};
   const openLoc=()=>{setTmpC(uCountry);setTmpS(uState||"Abia");setTmpL(uLang);setTmpLoc(coords);setDlg("loc")};
@@ -475,7 +481,7 @@ export default function Dashboard(){
       {!(SUPPORT.email||SUPPORT.whatsapp||SUPPORT.telegram)&&<p className="ct-none">{t.none}</p>}
     </div></div>}
 
-    {wide?<div className="shell"><nav className="drawer side" aria-label={t.menu}><div className="sbrand"><b>LASHA</b><span>ELITE</span></div>{navInner}</nav><div className="dmain">{all==="follow"?folEl:<>{headEl}{all?allEl:<>{searchEl}{mainEl}</>}</>}</div></div>
-      :all==="follow"?folEl:<>{headEl}{menu&&<div className="scrim" onClick={close}><nav className="drawer" onClick={e=>e.stopPropagation()}>{navInner}</nav></div>}{all?allEl:<>{searchEl}{mainEl}</>}</>}
+    {wide?<div className="shell"><nav className="drawer side" aria-label={t.menu}><div className="sbrand"><b>LASHA</b><span>ELITE</span></div>{navInner}</nav><div className="dmain">{all==="follow"?folEl:<>{headEl}{all?<>{searchEl}{allEl}</>:<>{searchEl}{mainEl}</>}</>}</div></div>
+      :all==="follow"?folEl:<>{headEl}{menu&&<div className="scrim" onClick={close}><nav className="drawer" onClick={e=>e.stopPropagation()}>{navInner}</nav></div>}{all?<>{searchEl}{allEl}</>:<>{searchEl}{mainEl}</>}</>}
   </div>);
 }
